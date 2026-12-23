@@ -3,6 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import type { Resource } from './resource-file.ts';
 import { isApproved, watchedVideos, type Status } from './link-rules.ts';
 import { factConfirmed, shownLinks, type Approvals } from './rules.ts';
+import { safetyReady, safetyVersion } from './safety.ts';
+import { OPTIONAL } from './path.ts';
+import { LESSON_LIST, SAFETY_LESSONS } from '../lessons/children/index.ts';
+import type { Lesson } from '../lessons/children/types.ts';
 import { fingerprint, recordingApproved, recordingId, spokenLang, type Lang, type WordFile } from './words.ts';
 
 const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
@@ -64,8 +68,21 @@ export function linksFor(place?: string): ShownLink[] {
 export const LINK_PICTURES: Record<string, string> = {
   'kakko-song-krv-creations': 'i-song', 'kakko-song-super-child': 'i-song', 'matra-and-barakhadi-rasik-education': 'i-video',
   'read-along-by-google-app': 'i-read', 'read-along-by-google-website': 'i-mouth', 'storyweaver-gujarati-stories': 'i-story',
-  'gujarati-textbooks-std-1-to-8': 'i-book', 'state-examination-board-gujarat': 'i-exam', 'navodaya-vidyalaya': 'i-school',
+  'learnenglish-kids-british-council': 'i-english', 'pratham-open-school': 'i-video', 'be-internet-awesome-google': 'i-shield',
+  'gujarati-textbooks-std-1-to-8': 'i-book', 'gujarati-textbooks-std-9-to-12': 'i-book', 'vande-gujarat': 'i-tv', 'khan-academy-gujarati-maths': 'i-math', 'khan-academy-india': 'i-math', 'phet-in-gujarati': 'i-lab',
+  'vijay-nakiya': 'i-video', 'learn-english-with-sameer': 'i-video', 'sameer-60-day-beginner-playlist': 'i-video', gujlish: 'i-video',
+  'state-examination-board-gujarat': 'i-exam', 'navodaya-vidyalaya': 'i-school',
   'national-scholarship-portal': 'i-money', 'digital-gujarat': 'i-office', mysy: 'i-money',
+};
+/**
+ * What to choose on the other website, by link. The page before the link shows the one that fits:
+ * /go/vande-gujarat/?tip=channel.7 shows the words tip.channel.7.
+ */
+const numbers = (what: string, from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => `${what}.${from + i}`);
+export const TIPS: Record<string, string[]> = {
+  'storyweaver-gujarati-stories': ['level.1', 'level.2'], 'read-along-by-google-app': ['english'], 'read-along-by-google-website': ['english'],
+  'gujarati-textbooks-std-1-to-8': numbers('std', 1, 8), 'gujarati-textbooks-std-9-to-12': numbers('std', 9, 12),
+  'vande-gujarat': numbers('channel', 5, 12), 'khan-academy-gujarati-maths': numbers('std', 1, 10), 'khan-academy-india': numbers('std', 5, 12),
 };
 export const pictureFor = (id: string) => {
   const p = LINK_PICTURES[id];
@@ -109,3 +126,15 @@ export function playlistVideos(r: Resource, what: string): { n: number; embed: s
   return Array.from({ length: Number(/(\d+) videos/.exec(what)?.[1] ?? 0) }, (_, i) => ({ n: i + 1, embed: `${EMBED}/videoseries?list=${list}&index=${i + 1}` }));
 }
 export const EMBED = 'https://www.youtube-nocookie.com/embed';
+
+/** Safety lessons: the version of each, and whether both approvals are there (src/lib/safety.ts). */
+const picture = (name: string) => readFileSync(`src/art/${name}.svg`, 'utf8');
+export const safety = Object.fromEntries(SAFETY_LESSONS.map((l) => {
+  const version = safetyVersion(l, words.gu, words.en, picture);
+  return [l.id, { version, ready: safetyReady(l, version, approvals.safety[l.id], approvals.lines, words.gu) }];
+}));
+/** The lessons of this build. A safety lesson without its approvals is on the test site only. */
+export const lessonsShown: Lesson[] = LESSON_LIST.filter((l) => MODE === 'test' || !l.safety || safety[l.id].ready);
+export const isShown = (id: string) => lessonsShown.some((l) => l.id === id);
+/** The optional steps this build really has. The phone needs to know, so that it never sends a child to a page that is not there. */
+export const optionalSteps: string[] = OPTIONAL.filter((s) => (s === 'school' ? linksFor('school').length > 0 : s === 'hand' || isShown(s)));

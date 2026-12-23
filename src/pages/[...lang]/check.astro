@@ -1,10 +1,12 @@
 ---
 // The check desk. Test site only. It sends nothing by itself and has no form (SPEC section 13).
 import Page from '../../layouts/Page.astro';
-import { approvals, bothLanguages, langOf, linksFor, MODE, recording, resources, status, t, words } from '../../lib/site.ts';
+import { approvals, bothLanguages, href, langOf, linksFor, MODE, recording, resources, safety, status, t, words } from '../../lib/site.ts';
 import { videoMark } from '../../lib/link-rules.ts';
 import { fingerprint, gujaratiLines, lineApproved, spokenLang } from '../../lib/words.ts';
 import { HELPLINES } from '../../lib/helplines.ts';
+import { safetyApproved, safetyKeys } from '../../lib/safety.ts';
+import { SAFETY_LESSONS } from '../../lessons/children/index.ts';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 export const getStaticPaths = () => (MODE === 'test' ? bothLanguages() : []);
 const lang = langOf(Astro.params.lang);
@@ -50,18 +52,24 @@ const recordings = (['gu', 'en'] as const).flatMap((l) => (existsSync(`public/au
   <ul class="list">{HELPLINES.map((h) => <li><label class="tick"><input type="checkbox" data-tick="helplines" data-id={h.number} data-value="{}" /><span><b>{h.number}</b> {t(lang, h.key)}</span></label></li>)}</ul>
   <h3>{t(lang, 'desk.recordings')}</h3>
   {recordings.length ? <ul class="list">{recordings.map((r) => <li><label class="tick"><input type="checkbox" data-tick="recordings" data-id={r.id} data-value={JSON.stringify({ approvedText: r.text, approvedFile: r.file })} /><span>{r.id}: {r.text}</span></label></li>)}</ul> : <p>{t(lang, 'desk.none')}</p>}
-  <h3>{t(lang, 'desk.safety')}</h3><p>{t(lang, 'desk.none')}</p>
+  <h3>{t(lang, 'desk.safety')}</h3><p>{t(lang, 'desk.safety.how')}</p>
+  <div class="row who"><label>{t(lang, 'desk.safety.who')}<input type="text" maxlength="5" size="5" autocomplete="off" data-safety-who /></label>
+    <label class="btn"><input type="radio" name="role" value="teacher" />{t(lang, 'desk.safety.teacher')}</label><label class="btn"><input type="radio" name="role" value="health worker" />{t(lang, 'desk.safety.health')}</label></div>
+  <ul class="list safety">{SAFETY_LESSONS.map((l) => <li><a class="btn" href={href(lang, `lesson/${l.id}/`)}>{t(lang, 'desk.safety.see')}</a>
+    <ol>{safetyKeys(l).map((k) => <li><b lang="gu">{t('gu', k)}</b><span class="small" lang="en">{t('en', k)}</span></li>)}</ol>
+    <label class="tick"><input type="checkbox" data-tick="safety" data-id={l.id} data-value={JSON.stringify({ approvedVersion: safety[l.id].version })} /><span>{t(lang, 'desk.tickall')}{safetyApproved(approvals.safety[l.id], safety[l.id].version) && <em>{t(lang, 'desk.done')}</em>}</span></label></li>)}</ul>
   <h3>{t(lang, 'desk.copy')}</h3><p>{t(lang, 'desk.paste')}</p>
   <textarea rows="4" data-paste spellcheck="false" aria-label={t(lang, 'desk.paste')}></textarea>
   <button type="button" class="btn main wide" data-copy>{t(lang, 'desk.copy')}</button>
   <p role="status" class="voice" data-message></p>
   <textarea readonly rows="8" data-out aria-label={t(lang, 'desk.copy')} hidden></textarea>
-  <script type="application/json" data-words set:html={JSON.stringify({ copied: t(lang, 'desk.copied'), need: t(lang, 'desk.need'), badfile: t(lang, 'desk.badfile'), opened: t(lang, 'desk.opened'), notopened: t(lang, 'desk.notopened') })} />
+  <script type="application/json" data-words set:html={JSON.stringify({ copied: t(lang, 'desk.copied'), need: t(lang, 'desk.need'), badfile: t(lang, 'desk.badfile'), needrole: t(lang, 'desk.safety.need'), opened: t(lang, 'desk.opened'), notopened: t(lang, 'desk.notopened') })} />
   <style>
     h2 { margin: 28px 0 6px; } h3 { margin: 18px 0 8px; font-size: 21px; }
     .list { list-style: none; display: grid; gap: 10px; }
     .list li { background: var(--white); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }
     .list li.line { grid-template-columns: 1fr auto; align-items: center; }
+    .safety { margin-top: 12px; } .safety ol { display: grid; gap: 8px; padding-left: 26px; } .safety ol li { background: none; padding: 0; display: list-item; }
     .small { display: block; font-size: 18px; font-weight: 500; overflow-wrap: anywhere; }
     .tick { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; min-height: 48px; min-width: 0; } .tick.sub { padding-left: 24px; font-size: 18px; }
     input[type='checkbox'], input[type='radio'] { width: 28px; height: 28px; accent-color: var(--field); }

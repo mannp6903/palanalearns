@@ -74,6 +74,7 @@ Six speakers side by side do not fit on a 360px phone, so:
 - **The top row** has four places: Home (with the child's animal on it; on Home itself, the animal), **Listen**, language, Help. **Listen** reads the top buttons and the page's arrow buttons aloud, one by one, and lights each one up.
 - **Answer pictures** have no written word, because the word would give the answer away. The question has a speaker.
 - **Lesson circles** show only the letter or picture of the lesson. A tap opens the lesson, and the lesson speaks.
+- **Things to count** (each one speaks its number when tapped), the **class numbers** 1 to 12 in Help with school (a child knows this number from school), and the **small pictures in the story maker** (the question above them has a speaker) also stand alone.
 - **Playlist numbers** are only a number, with one speaker for the question above them.
 - **The kite on Home** is itself the one big button, with its speaker beside it.
 
@@ -108,14 +109,16 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 | Home | `/` | 1 | First visit: big kite button only. Later: map with kite, one next-step button, then School / Make / Explore |
 | Animal picker | `/animals/` | 1 | 8 animals. Tap one to start or continue as that child |
 | Lesson | `/lesson/<id>/` | 1 | Swipe cards |
-| Stage | `/stage/<n>/` | 1 (Stage 1) | Our lessons, "I made this", world-class skills, and outside links last, so that nothing jumps when they appear |
-| Make something | `/make/` | 1 | Phase 1: kite game. Phase 3: projects by interest |
+| Stage | `/stage/<n>/` | 1 (Stage 1), 2 (Stages 0, 2 and 3) | Our lessons, "I made this", world-class skills, and outside links last, so that nothing jumps when they appear. Stage 1 has three parts that open and close: first letters, other letters, barakhadi. The part with the next lesson is open |
+| Make something | `/make/` | 1 | Phase 1: kite game. Phase 2: story maker and talk maker. Phase 3: projects by interest |
+| Story maker | `/make/story/` | 2 | "I made this" of Stage 2. See section 11 |
+| Talk maker | `/make/talk/` | 2 | "I made this" of Stage 3. See section 11 |
 | Kite game | `/make/kite-game/` | 1 | See section 11 |
 | Going outside | `/go/<link id>/` | 1 | Signs, how to come back, one button to open |
 | Help | `/help/` | 1 | 1098, 112, 14416 |
 | Parents and helpers | `/parents/` | 1 | Section 14 |
 | Check desk | `/check/` | 1 | **Test build only.** Section 13 |
-| Daily plan | on Home | 2 | Learn one, do one, show one (about 15 minutes) |
+| Daily plan | on Home | 2 | Learn one, do one, show one (about 15 minutes). "Do" is a different thing away from the phone for each day of the week. Each part gets a green tick when it is done. It starts fresh every day. Nothing is counted, and nothing is said about days that were missed |
 | Help with school | `/school/`, `/school/<std>/` | 2 | Section 10 |
 | What do you love? | `/love/` | 3 | 8 pictures |
 | Explore | `/explore/`, `/explore/<topic>/` | 3 | Picture topics, at most 6 items each |
@@ -130,7 +133,9 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 3. The path begins at the right place. No extra page in between.
 
 ### Next visits
-Home already knows the last animal. The big button is the next step. Tapping the animal changes child.
+Home already knows the last animal. The big button is the next step: the kite shows the letter or picture of the next lesson. Tapping the animal changes child.
+
+**The map (Phase 2)** is under the kite. The child's animal stands in the open field and holds the string. Four places: My home (Stage 0), School (Stage 1), Lake and fields with the milk dairy (Stage 2), Bus stand (Stage 3). The place of the next lesson shines. A cloud lies on a place the child has not reached yet. A tap on it still opens the stage page, where a tap on a lesson says kindly what comes first. Under the map: the 3D or simple village button (only on phones that can do 3D), the daily plan, Help with school, Make something.
 
 ### Going to an outside link
 1. The child taps a link picture. Our own `/go/` page opens. Nothing outside has loaded.
@@ -143,11 +148,11 @@ The site counts active minutes per animal, on the phone. After 15 minutes, at th
 
 ## 8. Learning path
 
-A stage is reached by finishing the one before or by the starting game. A child may always open anything already unlocked, and may open Stage 0 at any time. **Stage 0 is for everyone:** from Phase 2, wherever a child starts, Home offers the first Stage 0 lesson as the next step after any three finished activities (lessons, kite game or school help), then mixes in the others until Stage 0 is done. Safety lessons that are not approved yet are skipped, and each one is offered as soon as it is approved, even to a child who finished Stage 0 before. Outside links in a stage are extra: the child never needs one to move on.
+A stage is reached by finishing the one before or by the starting game. A child may always open anything already unlocked, and may open Stage 0 at any time. **Stage 0 is for everyone:** from Phase 2, wherever a child starts, Home offers the first Stage 0 lesson as the next step after any three finished activities (lessons, kite game or school help), then mixes in the others until Stage 0 is done. Safety lessons that are not approved yet are skipped, and each one is offered as soon as it is approved, even to a child who finished Stage 0 before. The order is: I can ask, My body, I can try again, My phone, Teasing, When I am sad, then the helping hand on paper. Outside links in a stage are extra: the child never needs one to move on.
 
 | Stage | Place on the map | Our own lessons | Outside links (names as in the resource file) |
 |---|---|---|---|
-| **0** Confidence and safety | Home in Palana | Safety lessons, "I can ask", "I can try again". **Safety lessons need a teacher or health worker** | The helplines (1098, 112, 14416). Be Internet Awesome (8-12, English, behind the "for bigger children" door) |
+| **0** Confidence and safety | Home in Palana | "I can ask", "I can try again", and four safety lessons: my body, my phone, teasing, when I am sad. **Safety lessons need a teacher or health worker** | The helplines (1098, 112, 14416). Be Internet Awesome (8-12, English, behind the "for bigger children" door) |
 | **1** Gujarati letters | School | 10 letters (Phase 1), remaining letters, barakhadi (Phase 2) | Kakko song (Krv Creations), Kakko song (Super Child), Matra and barakhadi (Rasik Education), Gujarati textbooks Std 1 to 8, StoryWeaver Gujarati Level 1, Read Along app and website |
 | **2** Fluent reading and numbers | Lake and big tree; fields and milk dairy | Numbers, counting with real things, short stories | StoryWeaver Gujarati Levels 2 to 4, Pratham Open School, Khan Academy Gujarati maths, Vande Gujarat |
 | **3** English from zero | Bus stand | First words, first sentences, speaking games | Read Along in English, LearnEnglish Kids. **StoryWeaver is left out here for now:** the resource file has its Gujarati and Hindi pages but no English page, and we never add a link from memory. The owner is asked in `docs/review-list.md`. For 12+: Vijay Nakiya, Learn English with Sameer, Sameer 60-day playlist, GujLish |
@@ -200,9 +205,9 @@ At most 6 cards. Each is: hear it, tap one of three pictures, or tap "Show me" (
 | All right | | | Stage 4 |
 
 - It stops at the first miss and starts teaching at once, kindly. It never shows a level, a score or a wrong mark.
-- It can be corrected later: if the child misses two cards in the first lesson, Home offers an easier step.
+- It can be corrected later: if the child misses two cards in the first lesson, Home offers something easier: the place just before in this table, not the very beginning. If that is still too hard, Home offers it again. What was open stays open.
 - **In Phase 1** only Stage 1 exists. A child who starts higher gets the kite game as the next step, and the Stage 1 word cards.
-- **In Phase 2** a child who starts at Stage 4 gets "Help with school" and the kite game until Stage 4 is built in Phase 3.
+- **In Phase 2** a child who starts at Stage 4 gets "Help with school", the kite game, the talk maker and the story maker until Stage 4 is built in Phase 3. If no school link can be shown, Help with school is left out and no button leads to it.
 
 ## 9. "What do you love?" (Phase 3)
 
@@ -232,7 +237,7 @@ Choose a big number from 1 to 12, then see at most 6 cards. The class filters by
 | Khan Academy Gujarati maths | Std 1 to 4 and 6 to 10 | Std 5, 11 and 12 get Khan Academy India |
 | PhET in Gujarati | Std 3 to 12 | |
 | G-Shala | Std 1 to 12, in Phase 3, always the last card | "Ask an adult" sign: needs a mobile number and student ID |
-| Exams and scholarships (one card) | Std 5 and up | Inside: only the items whose Std in section M matches, such as State Examination Board for Std 5 to 8. "Ask an adult" sign where an account is needed |
+| Exams and scholarships (one card that opens) | Std 5 and up | Inside: only the items whose Std in section M matches, such as State Examination Board for Std 5 to 8. "Ask an adult" sign where an account is needed |
 
 ## 11. Phase 1 content
 
@@ -272,6 +277,26 @@ Choose a big number from 1 to 12, then see at most 6 cards. The class filters by
 5. **Show:** give the phone to someone at home. Watch them play. Change one thing to make it better.
 
 It teaches rules, testing and improving. No scores against others, no lives, no cutting other kites. Settings stay on the phone.
+
+## 11b. Phase 2 content (all drafts)
+
+**Remaining letters (25), in this order:** અ છ પ ડ ત ણ, લ ટ ચ ખ ઘ ધ, હ ય ળ શ ફ ભ, થ ઝ ઠ ઢ ષ ક્ષ જ્ઞ. We found no official source for the order, so **the owner confirms it with a teacher**. Each lesson is like the first ten. Letters that start no easy word (ણ, ળ, ક્ષ) use a word that has the letter inside. After every six or seven letters comes a word lesson. Words use only letters and signs that were taught before, and a test checks this.
+
+**Barakhadi (11 lessons):** one sign at a time (કા, કિ, કી, કુ, કૂ, કે, કૈ, કો, કૌ, કં), then all together. The child sees the plain letter become the new one, traces it, taps and hears it on other letters, finds it by sound, and reads a word. The vowel letter that belongs to it (આ, ઇ and so on) comes in the same lesson.
+
+**Numbers (7 lessons)** with Gujarati figures: count to 3, 5, 7 and 10 by tapping things one by one, put together, take away, then 11 to 20. Each has something to do with real things at home, such as spoons, stones or beans. **"How did you count? Explain it to someone at home."**
+
+**Four short stories,** five pictures each, one line on each. The child reads first, and the speaker reads afterwards. The stories use only letters and signs from Stage 1, and no joined letters (such as સ્ત), because no lesson teaches those yet. A word the child met with its picture, such as છત્રી, is fine. Then one question, then "read it aloud to someone at home".
+
+**English from zero (8 lessons):** hello, animals, my things, colours and numbers, "This is a ...", "I like ...", "I can ...", my talk. Every English line has its meaning under it. Speaking games: say it softly like a rabbit, loudly like an elephant, like a lion. No microphone.
+
+**Stage 0:** each lesson has a picture and one line per card, something to say aloud, and a question. When all answers are good, all are praised. Every safety lesson ends with the same three lines: "It is not your fault. Tell an adult you trust. Call 1098, it is free." The sadness lesson also has a card for 14416. Every number that a safety lesson names has its call button on the same card.
+
+**I made this:**
+- Stage 0: the helping hand is drawn on paper, never typed in, so no names reach the phone.
+- Stage 1: the poster shows the first 10 letters big. When the child has written more, it shows all 35.
+- Stage 2: **story maker.** Four pictures. For each: where, who, who else, what. The child tells the story aloud at home. The picture can be saved on the phone.
+- Stage 3: **talk maker.** Choose three things I like, two things I can do, one thing I want to learn. The page puts them between a greeting and a thank-you. Then the child speaks while a kite climbs for two minutes. It is not a test: the child may say the lines again and again. Then "now speak in front of everyone at home".
 
 ## 12. Links
 
@@ -368,6 +393,7 @@ Use initials, not full names, because the project is public.
 
 **Check desk (`/check/`, test build only)** has two simple lists:
 - **For the helper in Palana:** links to open. Tap, look, mark "opened" or "not opened", then send the result to the owner with the phone's own share button.
+- **For a teacher or health worker:** every line of each safety lesson in both languages, and a button to look at the lesson with its pictures. Their initials and their work (teacher or health worker) are typed separately from the owner's.
 - **For the owner:** everything in the table above: links, watched videos, Gujarati lines, safety lessons, recordings, facts and helpline calls. First paste the file as it is now on GitHub, so nothing newer gets lost. Tick, then copy one ready block to paste over everything in `approvals.json` on GitHub. The desk fills in the exact address, text, version and file mark by itself, so nobody has to work them out. The person's initials and the date are typed by the owner. A teacher or health worker can use the same page and send their block to the owner.
 
 It sends nothing by itself. It uses no form and no server.
@@ -408,7 +434,7 @@ With audio for every part:
 
 ## 16. Saved on the phone
 
-`localStorage`, with names starting `palana:` because the free test address is shared with other projects. For each animal: starting place, finished lessons, poster drawings, kite game settings, active minutes today, interests. Also the last animal and language. A "start again" button on the animal page clears one animal, after asking. If storage is full or blocked, the site still works and just does not remember.
+`localStorage`, with names starting `palana:` because the free test address is shared with other projects. For each animal: starting place, finished lessons, poster drawings, kite game settings, active minutes today, which parts of today's plan are done, the four-picture story, the chosen lines of the talk, interests (Phase 3). Also the last animal, the language, and whether this phone uses the simple village. A "start again" button on the animal page clears one animal, after asking. If storage is full or blocked, the site still works and just does not remember.
 
 ## 17. Children's privacy and safety
 
@@ -422,7 +448,7 @@ With audio for every part:
 
 - **Astro**, static, TypeScript. No database. It sends plain light pages, which suits cheap phones.
 - **Packages:** Astro and its official add-ons (`@astrojs/check`), Three.js (Phase 2), Playwright, Lighthouse, one QR library (Phase 4), plus `typescript`, `@types/node`, `@types/three`. Ask before adding anything else. Unit tests use Node's own test runner.
-- Every page carries a strict safety rule in its own code (Content-Security-Policy): our own scripts, pictures and sounds only. Only video pages may hold a `youtube-nocookie.com` frame. So even a mistake in our code cannot contact another website.
+- Every page carries a strict safety rule in its own code (Content-Security-Policy): our own scripts, pictures and sounds only. No code inside a page, except one short line on Home that is allowed by its exact text: it looks if a child was here before, so the right Home shows at once and nothing jumps. Only video pages may hold a `youtube-nocookie.com` frame. So even a mistake in our code cannot contact another website.
 - `npm audit` may list a build tool (`svgo` inside Astro). It only reads our own pictures while building and never reaches a phone. Do not "fix" it by going back to an old Astro.
 - Pin Playwright to the version that matches the installed browser on the coding machine (1.63.0 on 23 December 2026).
 - **Offline (Phase 4):** a small service worker of our own. It saves our own pages and lessons only, never outside content.
@@ -434,9 +460,9 @@ docs/            palana-resources.md  review-list.md  audio-script.md
 src/data/        resources.json  link-status.json  approvals.json
 src/i18n/        gu.json  en.json
 src/lib/         progress, audio, link rules, starting game, day timer
-src/lessons/     card types and lesson content
+src/lessons/     card types, lesson content, scenes
 src/components/  button with picture and speaker, signs, header
-src/three/       village (Phase 2)
+src/three/       village
 src/pages/       pages for both languages
 public/audio/    gu/ and en/ recordings
 scripts/         build rules, link checker, audio list
@@ -447,10 +473,12 @@ tests/           unit, build (live rules), browser, fixtures (pretend data)
 **Room for later:** content is grouped by audience (`children` today). A new audience can be added as a new folder and map area without changing the children's pages.
 
 ### 3D (Phase 2)
-- Three.js without React, only for the Home village map and level rewards. Lessons stay 2D.
+- Three.js without React, only for the Home village map. Lessons stay 2D. **Level rewards stay 2D for now** (the kite rises, stars and pictures appear): a second 3D scene would make lessons heavier on cheap phones.
 - 2D Home shows first (under 200 KB), then the 3D loads after it. The site works fully without 3D.
 - Models are drawn by code, so there are no model files. Limits: under 25,000 polygons (target 10,000), no 3D file over 1 MB, 30 frames a second on a cheap Android phone.
-- **Stay in 2D when:** data saver is on, "reduce motion" is on, the connection is slow, the phone has no WebGL or less than 2 GB memory, or the 3D runs under 30 frames a second for 3 seconds. That last choice is remembered. A picture button also switches between 2D and 3D.
+- **Stay in 2D when:** data saver is on, "reduce motion" is on, the connection is slow, the phone has no WebGL, no graphics chip or less than 2 GB memory, or the 3D runs under 30 frames a second for 3 seconds (under 15 in the first frames: at once). That last choice is remembered. A picture button also switches between 2D and 3D, and the child's choice is remembered too.
+- A new child does not download the 3D at all. A child who was here before gets it after the page is ready.
+- On the test site the number in the corner of the map is the frame speed, and `?3d=keep` at the end of the address shows 3D even when it is slow.
 - 3D stops drawing when it is not on the screen.
 - The map buttons are normal page buttons over the picture, so they work the same with and without 3D.
 
@@ -480,8 +508,9 @@ Fix the cause of any failure, repeat until they pass, and show the output.
    - Links older than 35 days, and links marked moved, changed, dead or not opened, are hidden on the phone, also on `/go/` pages and with the phone clock set back.
    - A video plays only after a tap, stops at its end, and does not lead anywhere else.
    - Help on every page with the right numbers.
+   - Every lesson card fits on the screen, also on a short phone (360 by 640), with Next in sight, because a small child does not know how to scroll.
    - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline.
-4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D.
+4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D. Home is measured twice: as a new child sees it, and as a child who was here before sees it (map and daily plan).
 5. **Screenshots** of every page at 360px, in both languages. Look at them, compare with sections 5 and 6, list the differences, fix them.
 6. **A subagent** reviews the work against this file and the hard rules. It reports only gaps in correctness, child safety or requirements, not style.
 

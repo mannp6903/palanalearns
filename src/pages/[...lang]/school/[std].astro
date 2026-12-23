@@ -1,0 +1,29 @@
+---
+import Page from '../../../layouts/Page.astro';
+import Say from '../../../components/Say.astro';
+import LinkTile from '../../../components/LinkTile.astro';
+import Door from '../../../components/Door.astro';
+import Pic from '../../../components/Pic.astro';
+import { bothLanguages, href, langOf, linksFor, optionalSteps, t } from '../../../lib/site.ts';
+import { schoolCards, STDS } from '../../../lib/school.ts';
+export const getStaticPaths = () => (optionalSteps.includes('school') ? bothLanguages().flatMap((l) => STDS.map((std) => ({ params: { ...l.params, std: String(std) } }))) : []);
+const lang = langOf(Astro.params.lang);
+const std = Number(Astro.params.std);
+const { cards, exams } = schoolCards(linksFor('school'), std);
+---
+<Page lang={lang} title={`std.${std}`} path={`school/${std}/`} bank={['go.phone']}>
+  <div class="ask"><h1>{t(lang, `std.${std}`)}</h1><Say lang={lang} keys={[`std.${std}`]} /></div>
+  <div class="class-cards">
+    <div class="stack" data-links hidden>{cards.map(({ link, tip }) => <LinkTile lang={lang} link={link} tip={tip} />)}</div>
+    {exams.length > 0 && <Door lang={lang} links={exams} title="school.exams" pic="i-exam" />}
+    {/* Nothing to show today: all links are resting, or there is no internet. */}
+    <div data-no-link hidden class="none"><Pic name="i-clouds" /><div class="ask" data-when="online"><p>{t(lang, 'go.gone')}</p><Say lang={lang} keys={['go.gone']} /></div><div class="ask" data-when="offline" hidden><p>{t(lang, 'go.nonet')}</p><Say lang={lang} keys={['go.nonet']} /></div></div>
+  </div>
+  <div class="pair other"><a class="btn" href={href(lang, 'school/')}><Pic name="i-back" /><span>{t(lang, 'school.pick')}</span></a><Say lang={lang} keys={['school.pick']} /></div>
+  <style>
+    .class-cards { margin-top: 14px; min-height: 480px; }
+    .other { margin-top: 22px; }
+    .none { display: grid; justify-items: center; gap: 12px; margin-top: 40px; } .none > :global(.pic) { width: 110px; }
+  </style>
+  <script>import { finish, lastAnimal } from '../../../client/store.ts'; finish(lastAnimal(), 'school');</script>
+</Page>

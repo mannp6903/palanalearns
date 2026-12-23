@@ -16,7 +16,8 @@ export const problemsOn = (page: Page, where: string): Promise<string[]> => page
     if (r.width < 47.99 || r.height < 47.99) out.push(`${path}: too small ${Math.round(r.width)}x${Math.round(r.height)} "${name(e)}"`);
     if (!name(e) && !(e as HTMLInputElement).labels?.length) out.push(`${path}: button without a name`);
     // Answers and choices are pictures or letters by themselves: a word or a speaker on them would give the answer away.
-    if (e.matches('.say, [data-option], [data-meet], [data-video]:not(.open), [data-shape], [data-colour], [data-read-all], input, .path a')) continue;
+    // Also things to count, the four small pictures of the child's story, and the class number a child knows from school.
+    if (e.matches('.say, [data-option], [data-meet], [data-video]:not(.open), [data-shape], [data-colour], [data-read-all], input, .path a, .numbers a, [data-count] button, [data-frame], [data-pick]')) continue;
     if (!e.querySelector('svg, img')) out.push(`${path}: no picture "${name(e)}"`);
     // Each piece of text by itself. Numbers, the child's own animal, the letter of the next lesson and test labels are signs, not words.
     // Hidden words (.sr) are for screen readers.
@@ -25,6 +26,9 @@ export const problemsOn = (page: Page, where: string): Promise<string[]> => page
     if (!pieces.length && !e.querySelector('[data-face-name]')?.textContent) out.push(`${path}: no word "${name(e)}"`);
     for (const t of pieces) if (!heard.some((h) => h.includes(t))) out.push(`${path}: no speaker says "${t.slice(0, 40)}"`);
   }
+  // In a lesson the cards scroll above the arrows. What is scrolled away is not on the screen, so it cannot cover anything.
+  const area = document.querySelector('.cards')?.getBoundingClientRect();
+  if (area) for (const b of boxes) if (b.e.closest('.cards')) b.r = new DOMRect(b.r.x, Math.max(b.r.y, area.top), b.r.width, Math.max(0, Math.min(b.r.bottom, area.bottom) - Math.max(b.r.y, area.top)));
   for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
     const [x, y] = [boxes[a], boxes[b]];
     if (x.e.contains(y.e) || y.e.contains(x.e) || x.e.closest('.kite-place') || y.e.closest('.kite-place')) continue;

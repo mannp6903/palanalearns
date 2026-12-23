@@ -21,7 +21,7 @@ export function sourceProblems(mode: 'test' | 'live', today: string, approvalsFi
     ...HELPLINES.filter((h) => !helplineNumbers(md).has(h.number)).map((h) => `Helpline ${h.number} is not in the resource file`),
     ...['1098', '112', '14416'].filter((n) => !HELPLINES.some((h) => h.child && h.number === n)).map((n) => `The Help page must show ${n}`),
   ];
-  for (const r of list) for (const k of [r.nameKey, r.tipKey, ...r.warningKeys]) if (k && !gu[k]) problems.push(`Words missing for ${r.id}: ${k}`);
+  for (const r of list) for (const k of [r.nameKey, ...r.warningKeys]) if (k && !gu[k]) problems.push(`Words missing for ${r.id}: ${k}`);
   if (!existsSync('docs/audio-script.md') || readFileSync('docs/audio-script.md', 'utf8') !== audioScript(gu, en)) problems.push('docs/audio-script.md is out of date. Run: npm run audio-script');
   const review = readFileSync('docs/review-list.md', 'utf8');
   if (review !== withLines(review, gu, en)) problems.push('The Gujarati lines in docs/review-list.md are out of date. Run: npm run audio-script');

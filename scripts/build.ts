@@ -52,6 +52,8 @@ for (const file of pages) {
   bad.push(...checkPage(name, readFileSync(file, 'utf8'), { urls: desk ? new Set(list.map((r) => r.url)) : urls, numbers: helplineNumbers(readFileSync(RESOURCE_FILE, 'utf8')), words }));
 }
 for (const file of globSync(`${out}/**/*.{js,css,json,svg}`)) bad.push(...checkPage(relative(out, file), readFileSync(file, 'utf8').replace(/>[^<]*</g, '><'), { urls, numbers: new Set(), words }));
+// The 3D village must stay light: no file over 1 MB (SPEC section 18).
+for (const f of globSync(`${out}/**/*.{js,glb,gltf,bin}`)) if (statSync(f).size > 1024 * 1024) bad.push(`${relative(out, f)}: ${(statSync(f).size / 1024 / 1024).toFixed(2)} MB, the limit for one file is 1 MB`);
 if (mode === 'live') {
   for (const f of pages) if (/not approved|class="pending"|class="ribbon"/i.test(readFileSync(f, 'utf8'))) bad.push(`${relative(out, f)}: shows a test label on the live site`);
   if (existsSync(`${out}/check`)) bad.push('The check desk is on the live site');

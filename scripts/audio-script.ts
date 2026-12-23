@@ -4,18 +4,21 @@ import { gujaratiLines, spokenLang, type WordFile } from '../src/lib/words.ts';
 
 const USE: Record<string, string> = {
   site: 'Name of the site', ui: 'Buttons on every page', home: 'Home', animals: 'Choosing an animal', animal: 'Animal names', do: 'What to do on a card', yes: 'Praise', try: 'Kind help after a miss',
-  start: 'Starting game', lesson: 'End of a lesson', letter: 'Letter sounds', word: 'Picture words and reading words', line: 'Starting game', en: 'English inside the starting game', stage1: 'Stage 1', stage: 'Stage page', skill: 'World-class skills',
+  start: 'Starting game', lesson: 'End of a lesson', letter: 'Letter sounds', word: 'Picture words and reading words', num: 'Numbers', digit: 'Figures. They are spoken as the number words', line: 'Starting game', en: 'English words and sentences', mean: 'What the English means',
+  map: 'Places on the village map', plan: 'Daily plan on Home', stage0: 'Stage 0', stage1: 'Stage 1', stage2: 'Stage 2', stage3: 'Stage 3', stage: 'Stage page', me: 'Stage 0: I can ask, I can try again', safe: 'Safety lessons. Also need a teacher or health worker',
+  story: 'Short stories', eng: 'Things to do with English', tale: 'My own story', talk: 'My English talk', school: 'Help with school', std: 'Help with school: the class', door: 'Door for bigger children', tip: 'What to choose on an outside website', skill: 'World-class skills',
   made: 'I made this', day: 'End of the day', go: 'Before an outside website', sign: 'Signs on links', video: 'Videos', link: 'Names of links', make: 'Make something', kite: 'Kite game', help: 'Help page', parents: 'Parents page', fact: 'Parents page. Record only after a school confirms it',
 };
-export const SILENT = /^(desk|test|pic)\.|^site\.about$/;
+export const SILENT = /^(desk|test|pic|digit)\.|^site\.about$/;
 export function audioScript(gu: WordFile, en: WordFile): string {
   const row = (n: number, key: string, lang: 'gu' | 'en', text: string) => `| ${n} | \`${lang}/${key}.m4a\` | ${text} | ${USE[key.split('.')[0]] ?? ''} | ${existsSync(`public/audio/${lang}/${key}.m4a`) ? 'yes' : 'no'} |`;
   const g = gujaratiLines(gu, en).filter(([k]) => !SILENT.test(k));
   const e = Object.entries(gu).filter(([k, v]) => !SILENT.test(k) && spokenLang(v) === 'en');
   const seconds = Math.round(g.reduce((s, [, v]) => s + 1 + v.length / 11, 0) / 60);
   // What a child who cannot read needs comes first.
-  const early = (k: string) => /^(letter|word|line|do|yes|try|start|lesson|home|animals|animal|ui)\./.test(k);
-  const first = g.filter(([k]) => early(k)), later = g.filter(([k]) => !early(k));
+  const early = (k: string) => /^(letter|word|num|line|do|yes|try|start|lesson|home|animals|animal|ui)\./.test(k);
+  const next = (k: string) => /^(map|plan|stage\d?|me|safe|story|eng|mean|made|tale|talk|day|skill|school|std)\./.test(k);
+  const first = g.filter(([k]) => early(k)), second = g.filter(([k]) => next(k)), later = g.filter(([k]) => !early(k) && !next(k));
   let n = 0;
   const head = '| No. | File name | Line | Where it is used | Recorded |\n|---|---|---|---|---|';
   return `# Audio to record
@@ -26,19 +29,24 @@ Made automatically by \`npm run audio-script\`. Do not edit by hand.
 
 How: a quiet room, one person, a warm and slow voice, phone about 20 cm from the mouth. One file for each line, saved with the exact file name below, in \`public/audio/\`.
 
-There are ${g.length} Gujarati lines, about ${seconds} minutes of speaking in all. **Record the first list first.** A child who cannot read needs those ${first.length} lines most.
+There are ${g.length} Gujarati lines, about ${seconds} minutes of speaking in all. **Record them in this order.** The first list (${first.length} lines) is for Home and all letters, words and numbers: a child who cannot read needs it most. The second (${second.length}) is for the map, today, Stages 0, 2 and 3 and Help with school. The third (${later.length}) is for parents, help, links and the kite game. Record safety lessons (names that start with "safe.") only after a teacher or health worker has approved them.
 
-## Gujarati, first
+## Gujarati, first: Home, letters, words, numbers
 
 ${head}
 ${first.map(([k, v]) => row(++n, k, 'gu', v)).join('\n')}
 
-## Gujarati, after that
+## Gujarati, second: map, today, Stages 0, 2 and 3, Help with school
+
+${head}
+${second.map(([k, v]) => row(++n, k, 'gu', v)).join('\n')}
+
+## Gujarati, third: parents, help, links, kite game
 
 ${head}
 ${later.map(([k, v]) => row(++n, k, 'gu', v)).join('\n')}
 
-## English words inside Gujarati lessons
+## English words and sentences inside Gujarati lessons
 
 The phone's own English voice reads these if there is no recording.
 

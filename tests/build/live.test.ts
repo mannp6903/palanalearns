@@ -53,10 +53,23 @@ test('live builds', { concurrency: 2 }, async (t) => {
       assert.doesNotMatch(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000|25,000/);
       assert.match(readFileSync(`${r.dir}/help/index.html`, 'utf8'), /tel:1098/);
     }),
+    t.test('a safety lesson needs a teacher or health worker for exactly this version, and a native speaker for every line', async () => {
+      const a = everythingApproved();
+      delete a.safety['safe-body']; a.safety['safe-phone'].approvedVersion = 'old'; a.lines['safe.tease.1'].approvedText = 'જૂનું';
+      const r = await build('safety', { PALANA_APPROVALS: save(a) });
+      assert.equal(r.code, 0, r.text);
+      for (const id of ['safe-body', 'safe-phone', 'safe-tease']) {
+        assert.equal(existsSync(`${r.dir}/lesson/${id}`), false, id);
+        for (const { f, html } of pages(r.dir)) assert.ok(!html.includes(id), `${f} still has ${id}`);
+      }
+      assert.ok(existsSync(`${r.dir}/lesson/safe-sad/index.html`)); assert.ok(existsSync(`${r.dir}/lesson/me-ask/index.html`));
+    }),
     t.test('36 days after the last check no outside link is left, and our own lessons are still there', async () => {
       const r = await build('late', { PALANA_APPROVALS: save(everythingApproved()), PALANA_TODAY: '2027-01-28' });
-      assert.equal(r.code, 0, r.text); assert.match(r.text, /Links shown: 0 of 12/);
+      assert.equal(r.code, 0, r.text); assert.match(r.text, /Links shown: 0 of 24/);
       assert.equal(existsSync(`${r.dir}/go`), false); assert.ok(existsSync(`${r.dir}/lesson/ma/index.html`));
+      // Help with school is only links, so it goes away with them, and no button leads to it.
+      assert.equal(existsSync(`${r.dir}/school`), false); for (const { f, html } of pages(r.dir)) assert.doesNotMatch(html, /href="[^"]*school\//, f);
     }),
     t.test('a Gujarati line that changed after it was approved stops the live build', async () => {
       const a = everythingApproved(); a.lines['letter.ma'].approvedText = 'જૂનું';

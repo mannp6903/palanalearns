@@ -1,23 +1,10 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { problemsOn } from './controls.ts';
-import { ALL_LESSONS, paint, pretendVoices, remember, said } from './helpers.ts';
+import { card, finishLesson, paint, pretendVoices, remember, said, saved } from './helpers.ts';
+import { ALL_LESSONS, LESSONS, LETTERS, nextStep, stepsFor } from '../../src/lib/path.ts';
 
-const card = (page: Page) => page.locator('.card:not([hidden])');
-const saved = (page: Page, a: string) => page.evaluate((x) => JSON.parse(localStorage.getItem(`palana:a:${x}`) ?? 'null'), a);
-
-async function finishLesson(page: Page) {
-  for (let i = 0; i < 9; i++) {
-    const type = await card(page).getAttribute('data-card');
-    if (type === 'surprise') return;
-    if (type === 'meet' || type === 'see') await card(page).locator('[data-meet]').click();
-    if (type === 'trace' || type === 'memory') await paint(page);
-    if (type === 'find' || type === 'choose' || type === 'read') await card(page).locator('[data-right]').click();
-    if (type === 'say') await card(page).locator('[data-said]').click();
-    if (type !== 'memory') await expect(page.locator('[data-next]')).toHaveClass(/ready/);
-    await page.locator('[data-next]').click();
-  }
-  throw new Error('The lesson did not end');
-}
+const ADDRESS: Record<string, string> = { kite: 'make/kite-game/', made: 'stage/1/#made', hand: 'stage/0/#made', story: 'make/story/', talk: 'make/talk/', school: 'school/' };
+const addressOf = (step: string) => `/${ADDRESS[step] ?? `lesson/${step}/`}`;
 
 test('two taps to the first lesson, it speaks by itself, and a child can finish it', async ({ page }) => {
   await pretendVoices(page);
@@ -34,7 +21,7 @@ test('two taps to the first lesson, it speaks by itself, and a child can finish 
   await expect(page.locator('[data-finish]')).toHaveAttribute('href', '/lesson/ma/');
   expect((await saved(page, 'mor')).done).toEqual(['ga']);
   await page.reload(); await page.goto('./');
-  await expect(page.locator('[data-step=ma]')).toBeVisible();
+  await expect(page.locator('[data-kite-letter]')).toHaveText('મ');
   await expect(page.locator('[data-main]')).toHaveAttribute('href', '/lesson/ma/');
 });
 
@@ -55,26 +42,29 @@ test('the first card is ready within 10 seconds on a slow connection', async ({ 
   expect(s).toBeLessThan(10);
 });
 
-// The 14 lessons are shared out over 5 tests, so they run side by side. Each one must also lead to the next.
-for (let part = 0; part < 5; part++) test(`every lesson can be finished and leads to the next one (${part + 1} of 5)`, async ({ page }) => {
+// All lessons of Stages 0 to 3, shared out over some tests, so they run side by side. Each one must also lead to the right next step.
+const PARTS = 10;
+for (let part = 0; part < PARTS; part++) test(`every lesson can be finished and leads to the next step (${part + 1} of ${PARTS})`, async ({ page }) => {
+  test.setTimeout(60_000);
   await pretendVoices(page);
+  await page.goto('help/');
   for (const [n, id] of ALL_LESSONS.entries()) {
-    if (n % 5 !== part) continue;
-    await page.goto('help/');
-    await page.evaluate((done) => { localStorage.setItem('palana:last', 'unt'); localStorage.setItem('palana:a:unt', JSON.stringify({ start: 'ga', done, traces: {} })); }, ALL_LESSONS.slice(0, n));
+    if (n % PARTS !== part) continue;
+    // A child who has done everything before this lesson.
+    const steps = stepsFor('ga'), done = steps.slice(0, Math.max(0, steps.indexOf(id)));
+    await page.evaluate((d) => { localStorage.setItem('palana:last', 'unt'); localStorage.setItem('palana:a:unt', JSON.stringify({ start: 'ga', done: d, traces: {} })); }, done);
     await page.goto(`lesson/${id}/`);
     await finishLesson(page);
     const s = await saved(page, 'unt');
-    expect(s.done).toEqual(ALL_LESSONS.slice(0, n + 1));
-    if (!id.startsWith('words')) expect(Object.keys(s.traces)).toContain(id);
-    await page.locator('[data-finish]').click();
-    await expect(page).toHaveURL(n === ALL_LESSONS.length - 1 ? /stage\/1\/#made$/ : new RegExp(`lesson/${ALL_LESSONS[n + 1]}/$`));
+    expect(s.done).toEqual([...done, id]); expect(s.day.learn).toBe(true);
+    if (await page.locator('[data-card=trace][data-keep]').count()) expect(Object.keys(s.traces)).toContain(id);
+    const next = nextStep({ start: 'ga', done: s.done }); expect(next).not.toBe(id);
+    await expect(page.locator('[data-finish]')).toHaveAttribute('href', addressOf(next));
   }
 });
 
-test('after the last lesson: the poster of the child\'s own letters, kept on the phone, then the kite game', async ({ page }) => {
-  const letters = ALL_LESSONS.filter((l) => !l.startsWith('words'));
-  await remember(page, 'unt', { start: 'ga', done: ALL_LESSONS, traces: Object.fromEntries(letters.map((l) => [l, [[10, 10, 90, 90]]])) });
+test('after the first letters: the poster of the child\'s own letters, kept on the phone', async ({ page }) => {
+  await remember(page, 'unt', { start: 'ga', done: [...LESSONS, 'me-ask', 'safe-body'], traces: Object.fromEntries(LETTERS.map((l) => [l, [[10, 10, 90, 90]]])) });
   await page.goto('stage/1/#made');
   await expect(page.locator('[data-poster]')).toBeVisible();
   const download = page.waitForEvent('download');
@@ -82,13 +72,13 @@ test('after the last lesson: the poster of the child\'s own letters, kept on the
   expect((await download).suggestedFilename()).toBe('palana.png');
   await expect.poll(async () => (await saved(page, 'unt')).done).toContain('made');
   await page.goto('./');
-  await expect(page.locator('[data-main]')).toHaveAttribute('href', '/make/kite-game/');
+  await expect(page.locator('[data-main]')).not.toHaveAttribute('href', /#made/);
 });
 
 const places: [name: string, right: number, address: RegExp][] = [
   ['miss on card 1 starts at the first letter', 0, /lesson\/ga\/$/], ['miss on card 2 starts at the first letter', 1, /lesson\/ga\/$/],
-  ['miss on card 3 starts at the first words', 2, /lesson\/words-1\/$/], ['miss on card 4 goes to the kite game for now', 3, /make\/kite-game\/$/],
-  ['miss on card 6 goes to the kite game for now', 5, /make\/kite-game\/$/], ['all six right goes to the kite game for now', 6, /make\/kite-game\/$/],
+  ['miss on card 3 starts at the first words', 2, /lesson\/words-1\/$/], ['miss on card 4 starts at numbers and stories', 3, /lesson\/num-1\/$/],
+  ['miss on card 5 starts at English', 4, /lesson\/en-1\/$/], ['miss on card 6 starts at English', 5, /lesson\/en-1\/$/], ['all six right goes to Help with school', 6, /school\/$/],
 ];
 for (const [name, right, address] of places) test(`starting game: ${name}`, async ({ page }) => {
   await pretendVoices(page);
@@ -103,9 +93,9 @@ for (const [name, right, address] of places) test(`starting game: ${name}`, asyn
 test('brothers and sisters: two animals keep separate progress, and "start again" clears only one', async ({ page }) => {
   await page.addInitScript(() => { if (!localStorage.length) { localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga', 'ma'], traces: {} })); localStorage.setItem('palana:a:unt', JSON.stringify({ start: 'ga', done: ['ga'], traces: {} })); } });
   await page.goto('animals/'); await page.locator('[data-animal=mor] a').click();
-  await expect(page.locator('[data-step=na]')).toBeVisible();
+  await expect(page.locator('[data-kite-letter]')).toHaveText('ન');
   await page.goto('animals/'); await page.locator('[data-animal=unt] a').click();
-  await expect(page.locator('[data-step=ma]')).toBeVisible();
+  await expect(page.locator('[data-kite-letter]')).toHaveText('મ');
   await page.goto('animals/'); await page.locator('[data-ask]').click(); await page.locator('[data-no]').click();
   expect(await saved(page, 'unt')).not.toBeNull();
   await page.locator('[data-ask]').click(); await page.locator('[data-yes]').click(); await page.waitForLoadState();
@@ -146,10 +136,10 @@ test('one short line of writing is kept, also after a refresh', async ({ page })
   await page.reload(); expect((await saved(page, 'popat')).traces.ma).toHaveLength(1);
 });
 test('a child who wrote no letter is not stuck at "I made this"', async ({ page }) => {
-  await pretendVoices(page); await remember(page, 'unt', { start: 'ga', done: ALL_LESSONS, traces: {} });
+  await pretendVoices(page); await remember(page, 'unt', { start: 'ga', done: [...LESSONS, 'me-ask'], traces: {} });
   await page.goto('./'); await page.locator('[data-main]').click(); await expect(page).toHaveURL(/stage\/1\/#made$/);
   await expect(page.locator('[data-made-empty] a')).toHaveAttribute('href', '/lesson/ga/'); expect(await problemsOn(page, 'made, empty')).toEqual([]);
-  await page.goto('./'); await expect(page.locator('[data-main]')).toHaveAttribute('href', '/make/kite-game/');
+  await page.goto('./'); await expect(page.locator('[data-main]')).not.toHaveAttribute('href', /#made/);
 });
 
 test('swipe and arrows both work, and tracing does not turn the page', async ({ page }) => {
@@ -171,6 +161,15 @@ test('two missed cards in the first lesson: Home offers something easier', async
   await page.goto('./'); await page.locator('[data-easier] a').click();
   await expect(card(page)).toHaveAttribute('data-card', 'meet');
   expect((await saved(page, 'mor')).start).toBe('ga');
+});
+test('something easier goes down one place, and what was open stays open', async ({ page }) => {
+  await remember(page, 'mor', { start: 'stage-3', done: ['en-1'], easier: true, traces: {} });
+  const locked = async (n: number) => { await page.goto(`stage/${n}/`); await expect(page.locator('[data-lesson-id].now')).toHaveCount(1); return page.locator('[data-lesson-id].shut').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.lessonId)); };
+  const before = [await locked(1), await locked(2), await locked(3)];
+  await page.goto('./'); await page.locator('[data-easier] a').click(); await expect(page).toHaveURL(/lesson\/num-1\/$/);
+  expect(await saved(page, 'mor')).toMatchObject({ start: 'stage-2', top: 'stage-3', easier: false });
+  expect([await locked(1), await locked(2), await locked(3)]).toEqual(before); expect(before[0]).toEqual([]); expect(before[1]).toEqual([]);
+  await page.goto('./'); await expect(page.locator('[data-easier]')).toBeHidden();
 });
 
 test('locked lessons stay kind, open ones open', async ({ page }) => {

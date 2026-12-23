@@ -85,6 +85,8 @@ test('live: no link is shown without approval', () => {
 });
 test('typing mistakes in the approvals file are caught', () => {
   assert.match(checkApprovalsShape({ ...none, lines: { a: { approvedBy: 'A Full Name', approvedOn: 'today', approvedText: 'x' } } }).join(), /date.*initials/s);
+  assert.match(checkApprovalsShape({ ...none, safety: { 'safe-sad': { approvedBy: 'AB', approvedOn: '2027-01-02', role: 'friend', approvedVersion: 'x' } } }).join(), /needs a role/);
+  assert.deepEqual(checkApprovalsShape({ ...none, safety: { 'safe-sad': { approvedBy: 'AB', approvedOn: '2027-01-02', role: 'teacher', approvedVersion: 'x' } } }), []);
 });
 test('Gujarati typed into code stops the build', () => assert.equal(checkCodeForWords([{ name: 'x.ts', text: 'const a = "ગ"' }]).length, 1));
 test('one language never reads the other', () => { assert.equal(spokenLang('મગર'), 'gu'); assert.equal(spokenLang('ball'), 'en'); });

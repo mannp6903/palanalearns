@@ -1,5 +1,5 @@
 // Shared by the browser tests and the screenshots.
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 export type Voices = 'both' | 'english' | 'none';
 /** This computer has no Gujarati voice, so tests use a pretend one that writes down what it was asked to say. */
@@ -26,7 +26,42 @@ export async function remember(page: Page, animal: string, record: object) {
 export async function paint(page: Page, share = 1) {
   const b = (await page.locator('.card:not([hidden]) canvas').boundingBox())!;
   await page.mouse.move(b.x + 20, b.y + 20); await page.mouse.down();
-  for (let y = 0; y <= share; y += 0.09) { await page.mouse.move(b.x + b.width * 0.06, b.y + b.height * (0.05 + y * 0.9)); await page.mouse.move(b.x + b.width * 0.94, b.y + b.height * (0.05 + y * 0.9), { steps: 5 }); }
+  for (let y = 0; y <= share; y += 0.09) { await page.mouse.move(b.x + b.width * 0.06, b.y + b.height * (0.05 + y * 0.9)); await page.mouse.move(b.x + b.width * 0.94, b.y + b.height * (0.05 + y * 0.9), { steps: 2 }); }
   await page.mouse.up();
 }
-export const ALL_LESSONS = ['ga', 'ma', 'na', 'ja', 'words-1', 'va', 'ra', 'sa', 'da', 'words-2', 'words-3', 'ka', 'ba', 'words-4'];
+/** A phone with a graphics chip that says it is fine. This computer has none, so 3D would never start here by itself. */
+export const goodChip = (page: Page) => page.addInitScript(() => {
+  const real = HTMLCanvasElement.prototype.getContext, ask = WebGL2RenderingContext.prototype.getParameter;
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, o?: object) { return real.call(this, kind as 'webgl2', { ...o, failIfMajorPerformanceCaveat: false }); } as typeof real;
+  WebGL2RenderingContext.prototype.getParameter = function (n: number) { return n === 0x9246 ? 'Pretend chip' : ask.call(this, n); };
+});
+/** Lets this computer draw 3D without a graphics chip, only for tests and pictures. */
+export const DRAW_3D = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
+export const card = (page: Page) => page.locator('.card:not([hidden])');
+export const saved = (page: Page, a: string) => page.evaluate((x) => JSON.parse(localStorage.getItem(`palana:a:${x}`) ?? 'null'), a);
+/** Does what one card asks, like a child who gets it right. Returns the kind of card. */
+export async function doCard(page: Page): Promise<string> {
+  const now = card(page), type = (await now.getAttribute('data-card'))!;
+  switch (type) {
+    case 'surprise': return type;
+    case 'trace': await paint(page); break;
+    case 'memory': await paint(page); return type; // the child decides when it is good enough
+    case 'say': case 'speak': case 'act': await now.locator('[data-said]').click(); break;
+    case 'chart': for (const b of await now.locator('[data-meet]').all()) await b.click(); break;
+    case 'count': for (const b of await now.locator('[data-count] button').all()) await b.click(); break;
+    case 'order': {
+      const words = (JSON.parse((await now.locator('[data-order]').getAttribute('data-order'))!) as [string, string][])[0][1].split(' ');
+      for (const w of words) await now.locator('.word-button:enabled').filter({ hasText: new RegExp(`^${w.replace(/[.?]/g, '\\$&')}$`) }).first().click();
+      await expect(now.locator('[data-line]')).toHaveText(words.join('')); break;
+    }
+    case 'tell': case 'safe': return type; // only to read or hear
+    default: await now.locator(type === 'meet' || type === 'see' || type === 'sign' || type === 'english' ? '[data-meet]' : '[data-right]').first().click();
+  }
+  await expect(page.locator('[data-next]')).toHaveClass(/ready/);
+  return type;
+}
+export async function finishLesson(page: Page) {
+  for (let i = 0; i < 9; i++) { if (await doCard(page) === 'surprise') return; await page.locator('[data-next]').click(); }
+  throw new Error('The lesson did not end');
+}

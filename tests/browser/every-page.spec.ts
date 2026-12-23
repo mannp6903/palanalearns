@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { problemsOn } from './controls.ts';
-import { ALL_LESSONS, pretendVoices, remember } from './helpers.ts';
+import { doCard, pretendVoices, remember } from './helpers.ts';
+import { ALL_LESSONS, LESSONS } from '../../src/lib/path.ts';
 import { CHILD_PAGES, PAGES } from './pages.ts';
 
 const child = { start: 'ga', done: ['ga', 'ma', 'na'], traces: { ga: [[10, 10, 90, 90]] } };
 // The pages are shared out over a few tests, so they run side by side.
 const share = <T>(list: T[], n: number) => Array.from({ length: n }, (_, i) => list.filter((_, j) => j % n === i));
 
-share(PAGES, 4).forEach((pages, i) => test(`no cookies and no other website, on every page (${i + 1} of 4)`, async ({ page, context }) => {
+share(PAGES, 8).forEach((pages, i) => test(`no cookies and no other website, on every page (${i + 1} of 8)`, async ({ page, context }) => {
   const outside: string[] = [], errors: string[] = [];
   page.on('request', (r) => { if (!/^(http:\/\/localhost:4322\/|data:|blob:)/.test(r.url())) outside.push(`${page.url()} -> ${r.url()}`); });
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
@@ -18,29 +19,52 @@ share(PAGES, 4).forEach((pages, i) => test(`no cookies and no other website, on 
   expect(await page.evaluate(() => document.cookie)).toBe('');
 }));
 
-share(CHILD_PAGES, 4).forEach((pages, i) => test(`buttons, text and Help, on every page (${i + 1} of 4)`, async ({ page }) => {
+share(CHILD_PAGES, 8).forEach((pages, i) => test(`buttons, text and Help, on every page (${i + 1} of 8)`, async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', child);
   const problems: string[] = [];
   for (const p of pages) { await page.goto(p); await page.waitForTimeout(80); problems.push(...(await problemsOn(page, p))); }
   expect(problems).toEqual([]);
 }));
 
+// Many phones show only about 640px of a page. Nothing on a card may be out of sight, because a small child does not know how to scroll.
+share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).forEach((pages, i) => test(`every card fits on the screen, with Next in sight, on a short phone too (${i + 1} of 4)`, async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} });
+  const problems: string[] = [];
+  for (const p of pages) {
+    await page.setViewportSize({ width: 360, height: 640 }); await page.goto(p);
+    for (const height of [640, 740]) { await page.setViewportSize({ width: 360, height }); problems.push(...(await page.evaluate((where) => {
+      const box = document.querySelector<HTMLElement>('.cards')!, cards = [...box.children] as HTMLElement[]; const out: string[] = [];
+      for (const c of cards) {
+        for (const x of cards) x.hidden = x !== c;
+        const next = document.querySelector('[data-next]')!.getBoundingClientRect();
+        if (box.scrollHeight > box.clientHeight + 1) out.push(`${where} card ${cards.indexOf(c) + 1}: ${box.scrollHeight - box.clientHeight}px too tall`);
+        if (next.bottom > innerHeight || document.documentElement.scrollHeight > innerHeight) out.push(`${where} card ${cards.indexOf(c) + 1}: Next is out of sight`);
+      }
+      return out;
+    }, `${p} at ${height}px`))); }
+  }
+  expect(problems).toEqual([]);
+}));
+
 // The same rules on everything that opens later: each lesson card, each question, each step of the kite game, a video.
 for (const lang of ['', 'en/']) {
-  test(`buttons and speakers on every lesson card (${lang || 'gu/'})`, async ({ page }) => {
-    await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ALL_LESSONS, traces: {} });
+  // Lessons that together have every kind of card, before and after the child has answered.
+  for (const ids of [['ja', 'words-2', 'nna', 'bara-i'], ['bara-all', 'num-4', 'num-5', 'num-6'], ['num-7', 'story-3', 'en-2', 'en-5', 'en-8'], ['me-ask', 'me-again', 'safe-body', 'safe-phone', 'safe-tease', 'safe-sad']]) test(`buttons and speakers on every card of ${ids.join(', ')} (${lang || 'gu/'})`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: [...LESSONS], traces: {} });
     const problems: string[] = [];
-    for (const id of ['ja', 'words-2']) {
+    for (const id of ids) {
       await page.goto(`${lang}lesson/${id}/`);
       for (let i = 1; ; i++) {
-        problems.push(...(await problemsOn(page, `${lang}${id} card ${i}`)));
-        if (!(await page.locator('[data-next]').isVisible())) break;
-        await page.locator('[data-next]').click(); await page.waitForTimeout(320);
+        await page.waitForTimeout(320); problems.push(...(await problemsOn(page, `${lang}${id} card ${i}`)));
+        if (await doCard(page) === 'surprise') break;
+        problems.push(...(await problemsOn(page, `${lang}${id} card ${i}, answered`))); await page.locator('[data-next]').click();
       }
     }
     expect(problems).toEqual([]);
   });
   test(`buttons and speakers in questions, the starting game, the poster and a video (${lang || 'gu/'})`, async ({ page }) => {
+    test.setTimeout(60_000);
     const problems: string[] = []; const look = async (where: string) => { problems.push(...(await problemsOn(page, lang + where))); };
     await pretendVoices(page); await page.route(/^https?:\/\/(?!localhost)/, (r) => r.fulfill({ contentType: 'text/html', body: 'player' }));
     await page.goto(`${lang}animals/`); await page.locator('[data-animal=mor] a').click();
@@ -50,6 +74,14 @@ for (const lang of ['', 'en/']) {
     await page.goto(`${lang}animals/`); await page.locator('[data-ask]').click(); await expect(page.locator('dialog[open]')).toBeVisible(); await look('question: start again');
     await page.goto(`${lang}lesson/ma/`); await page.evaluate(() => document.querySelector<HTMLDialogElement>('[data-day]')!.showModal()); await look('well done for today');
     await page.goto(`${lang}stage/1/#made`); await look('poster');
+    for (const b of await page.locator('[data-fold]').all()) { await b.click(); await look('a part of Stage 1'); }
+    await page.goto(`${lang}stage/3/`); await page.locator('[data-door]').click(); await look('the door for bigger children');
+    await page.goto(`${lang}school/9/`); await page.locator('[data-door]').click(); await look('exams');
+    await page.goto(`${lang}`); for (const p of ['act', 'show']) { await page.locator(`[data-open=${p}]`).click(); await look(`today: ${p}`); await page.locator(`[data-mark=${p}]`).click(); }
+    await page.goto(`${lang}make/story/`); for (const b of await page.locator('[data-tab]').all()) { await b.click(); await look('story maker'); }
+    for (let i = 0; i < 4; i++) await page.locator('[data-on]').click(); await look('story, finished');
+    await page.goto(`${lang}make/talk/?t=900`); for (const n of [3, 2, 1]) { for (let i = 0; i < n; i++) await page.locator('section:not([hidden]) > .stack [data-choice]').nth(i).click(); await look(`talk: choose ${n}`); await page.locator('[data-on]').click(); }
+    await look('talk, ready'); await page.locator('[data-start]').click(); await look('talk, speaking'); await expect(page.locator('[data-after]')).toBeVisible(); await look('talk, finished');
     await page.goto(`${lang}go/kakko-song-super-child/`); await look('before the video'); await page.locator('[data-video]').click(); await look('video');
     await page.evaluate(() => { document.querySelector<HTMLElement>('[data-screen]')!.hidden = true; document.querySelector<HTMLElement>('[data-after]')!.hidden = false; }); await look('after the video');
     expect(problems).toEqual([]);
@@ -65,7 +97,7 @@ for (const lang of ['', 'en/']) {
   });
 }
 
-share(CHILD_PAGES.filter((p) => !p.startsWith('en/')), 3).forEach((pages, i) => test(`the language switch works on every page, both ways (${i + 1} of 3)`, async ({ page }) => {
+share(CHILD_PAGES.filter((p) => !p.startsWith('en/')), 8).forEach((pages, i) => test(`the language switch works on every page, both ways (${i + 1} of 8)`, async ({ page }) => {
   await remember(page, 'mor', child);
   for (const p of pages) {
     await page.goto(p); await expect(page.locator('html')).toHaveAttribute('lang', 'gu');

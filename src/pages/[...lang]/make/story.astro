@@ -1,0 +1,63 @@
+---
+// "I made this" of Stage 2: my own four-picture story. The child chooses the pictures and tells the story aloud.
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
+import { pictureUrl } from '../../../lib/pictures.ts';
+import { TALE } from '../../../lessons/scenes.ts';
+import { ANIMALS } from '../../../client/animals.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+const NOTHING = 'i-no';
+const parts = [
+  { id: 'place', word: 'tale.place', pic: 'bg-field', list: [...TALE.places] },
+  { id: 'who', word: 'tale.who', pic: 's-hathi', list: [...TALE.who] },
+  { id: 'friend', word: 'tale.friend', pic: 'saslu', list: [NOTHING, ...TALE.who] },
+  { id: 'thing', word: 'tale.thing', pic: 'dado', list: [NOTHING, ...TALE.things] },
+];
+const nameOf = (pic: string) => { const id = pic.replace(/^s-/, ''); return t(lang, (ANIMALS as readonly string[]).includes(id) ? `animal.${id}` : `pic.${id}`); };
+const urls = JSON.stringify({ places: TALE.places.map(pictureUrl), who: TALE.who.map(pictureUrl), things: TALE.things.map(pictureUrl) });
+---
+<Page lang={lang} title="tale.title" path="make/story/" class="tale" bank={['tale.1', 'tale.2', 'tale.3', 'tale.4', 'tale.tell', 'tale.pick', 'yes.1']}>
+  <div class="ask"><h1>{t(lang, 'tale.title')}</h1><Say lang={lang} keys={['tale.title', 'tale.pick']} /></div>
+  <div data-build data-urls={urls}>
+    <div class="strip">{[1, 2, 3, 4].map((n) => <button type="button" data-frame={n - 1} aria-label={`${n}: ${t(lang, `tale.${n}`)}`}><span class="mini-scene" data-mini></span><b>{n}</b></button>)}</div>
+    <div class="scene-box" data-scene></div>
+    {[1, 2, 3, 4].map((n) => <div class="ask" data-ask={n - 1} hidden={n > 1}><p>{t(lang, `tale.${n}`)}</p><Say lang={lang} keys={[`tale.${n}`]} /></div>)}
+    <div class="tabs">{parts.map((p) => <button type="button" data-tab={p.id} aria-pressed={p.id === 'who' ? 'true' : 'false'} data-read={sounds(lang, p.word)}><Pic name={p.pic} /><span>{t(lang, p.word)}</span></button>)}</div>
+    {parts.map((p) => <div class="choices" data-choices={p.id} hidden={p.id !== 'who'}>{p.list.map((pic, i) => <button type="button" data-pick={p.list[0] === NOTHING ? i - 1 : i} aria-pressed="false" aria-label={nameOf(pic)}><Pic name={pic} /></button>)}</div>)}
+    <div class="pair go-on"><button type="button" class="btn main" data-on><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button><Say lang={lang} keys={['ui.next']} /></div>
+  </div>
+  <div data-done-story hidden class="finished">
+    <canvas data-poster width="1000" height="760" role="img" aria-label={t(lang, 'tale.title')} data-title={t(lang, 'tale.title')}></canvas>
+    <div class="ask"><p>{t(lang, 'tale.tell')}</p><Say lang={lang} keys={['tale.tell']} /></div>
+    <div class="pair"><button type="button" class="btn main" data-told><Pic name="i-yes" /><span>{t(lang, 'tale.told')}</span></button><Say lang={lang} keys={['tale.told']} /></div>
+    <p class="note" data-note role="status"></p>
+    <div class="pair"><button type="button" class="btn" data-keep><Pic name="i-save" /><span>{t(lang, 'made.save')}</span></button><Say lang={lang} keys={['made.save']} /></div>
+    <div class="pair"><button type="button" class="btn" data-change><Pic name="i-pencil" /><span>{t(lang, 'tale.pick')}</span></button><Say lang={lang} keys={['tale.pick']} /></div>
+    <div class="pair"><a class="btn" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div>
+  </div>
+  <style is:global>
+    .tale .strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+    .tale .strip button { position: relative; border: 4px solid var(--white); border-radius: 14px; overflow: hidden; min-height: 52px; background: var(--white); }
+    .tale .strip button[aria-current='true'] { border-color: var(--pink); }
+    .tale .strip b { position: absolute; left: 2px; top: 0; background: var(--white); border-radius: 8px; padding: 0 6px; font-size: 18px; line-height: 1.3; }
+    .tale .scene-box, .tale .mini-scene { position: relative; display: block; aspect-ratio: 320 / 200; overflow: hidden; background: var(--white); }
+    .tale .scene-box { border-radius: 22px; border-bottom: 5px solid var(--line); margin-bottom: 8px; }
+    .tale .scene-box img, .tale .mini-scene img { position: absolute; display: block; }
+    .tale .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+    .tale .tabs button { min-height: 76px; border-radius: 16px; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 18px; line-height: 1.25; font-weight: 700; background: rgb(255 255 255 / .55); padding: 4px 2px; }
+    .tale .tabs button[aria-pressed='true'] { background: var(--white); box-shadow: 0 0 0 4px var(--ink); }
+    .tale .tabs .pic { height: 34px; width: auto; max-width: 52px; }
+    .tale .choices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; min-height: 124px; align-content: start; }
+    .tale .choices button { background: var(--white); border-radius: 14px; border: 4px solid var(--white); min-height: 58px; padding: 3px; display: grid; place-items: center; }
+    .tale .choices button[aria-pressed='true'] { border-color: var(--field); background: #EAF7EE; }
+    .tale .choices .pic { height: 44px; width: auto; max-width: 100%; }
+    .tale .go-on { margin-top: 10px; } .tale .go-on .btn { flex: 1; min-height: 72px; }
+    .tale .finished { display: grid; justify-items: center; gap: 14px; margin-top: 10px; } .tale .finished[hidden] { display: none; }
+    .tale canvas { width: 100%; height: auto; border-radius: 20px; border-bottom: 6px solid var(--line); }
+    .tale .note { min-height: 30px; font-size: 24px; font-weight: 800; text-align: center; }
+  </style>
+  <script>import '../../../client/tale.ts';</script>
+</Page>

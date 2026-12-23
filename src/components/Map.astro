@@ -1,0 +1,30 @@
+---
+// The village map on Home: four places, one for each stage. The places are ordinary page buttons over the picture,
+// so they work the same with and without 3D (src/three/village.ts draws behind them).
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import { href, t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const places = [
+  { id: 'school', stage: 1 }, { id: 'lake', stage: 2 },
+  { id: 'home', stage: 0 }, { id: 'bus', stage: 3 },
+];
+---
+<div class="map" data-map>
+  <Pic name="map" class="map-ground" />
+  <canvas class="map-3d" data-village hidden aria-hidden="true"></canvas>
+  <svg class="map-string" viewBox="0 0 360 340" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M180 0Q196 84 186 158" fill="none" stroke="#14274A" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
+  <span class="flyer" data-face></span>
+  {places.map(({ id, stage }) => <div class={`place at-${id}`} data-place={stage}>
+    <a class="place-main" href={href(lang, `stage/${stage}/`)}><Pic name={`p-${id}`} class="place-pic" /><span class="place-cloud"><Pic name="i-clouds" /></span><span class="place-word">{t(lang, `map.${id}`)}</span></a>
+    <Say lang={lang} keys={[`map.${id}`]} />
+  </div>)}
+  <span class="frames" data-frames hidden></span>
+</div>
+<div class="map-switch pair" data-switch-3d hidden>
+  <button type="button" class="btn small" data-to-3d><Pic name="i-3d" /><span>{t(lang, 'map.3d')}</span></button>
+  <button type="button" class="btn small" data-to-2d hidden><Pic name="i-2d" /><span>{t(lang, 'map.2d')}</span></button>
+  <span data-say-3d><Say lang={lang} keys={['map.3d']} /></span><span data-say-2d hidden><Say lang={lang} keys={['map.2d']} /></span>
+</div>

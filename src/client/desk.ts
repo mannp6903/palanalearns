@@ -5,7 +5,7 @@ import { onVoices, voiceFor } from './sound.ts';
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const all = <T extends HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 const json = (s: string) => JSON.parse($(s).textContent!);
-const words = json('[data-words]') as Record<'copied' | 'need' | 'badfile' | 'opened' | 'notopened', string>;
+const words = json('[data-words]') as Record<'copied' | 'need' | 'needrole' | 'badfile' | 'opened' | 'notopened', string>;
 const message = (m: string) => { $('[data-message]').textContent = m; };
 
 onVoices(() => { const yes = !!voiceFor('gu'); $('[data-voice="yes"]').hidden = !yes; $('[data-voice="no"]').hidden = yes; });
@@ -36,6 +36,9 @@ for (const b of all('[data-tick-all]')) b.onclick = () => b.parentElement!.query
 $('[data-copy]').onclick = () => {
   const who = $<HTMLInputElement>('[data-who]').value.trim(), when = $<HTMLInputElement>('[data-when]').value;
   if (!who || !when) return message(words.need);
+  // A safety lesson carries the initials and the work of the teacher or health worker, not of the owner.
+  const expert = $<HTMLInputElement>('[data-safety-who]').value.trim(), role = document.querySelector<HTMLInputElement>('[name=role]:checked')?.value;
+  if (document.querySelector('[data-tick=safety]:checked') && (!expert || !role)) return message(words.needrole);
   // The newest file from GitHub is the start, so nothing that was approved or taken away in the meantime gets lost.
   let now: Record<string, Record<string, object>>;
   try {
@@ -53,7 +56,7 @@ $('[data-copy]').onclick = () => {
       const videos = seen.map((w) => w.dataset.video).filter(Boolean);
       if (videos.length) extra.watchedVideos = videos;
     }
-    now[part][id] = part === 'facts' ? { confirmedBy: who, confirmedOn: when } : part === 'helplines' ? { calledOn: when } : { approvedBy: who, approvedOn: when, ...value, ...extra };
+    now[part][id] = part === 'facts' ? { confirmedBy: who, confirmedOn: when } : part === 'helplines' ? { calledOn: when } : part === 'safety' ? { approvedBy: expert, approvedOn: when, role, ...value } : { approvedBy: who, approvedOn: when, ...value, ...extra };
   }
   give(JSON.stringify(now, null, 2), false);
 };

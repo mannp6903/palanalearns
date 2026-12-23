@@ -7,6 +7,6 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'always' },
   devToolbar: { enabled: false },
-  // No code inside the page itself, so the page's safety rules (CSP) can forbid it.
+  // No code inside the page itself, so the page's safety rules (CSP) can forbid it. The one line on Home is allowed by its exact text.
   vite: { build: { assetsInlineLimit: 0 } },
 });

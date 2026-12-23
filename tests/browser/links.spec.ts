@@ -12,16 +12,16 @@ const outside = async (page: Page) => { const seen: string[] = []; await page.ro
 test('an outside link opens our own page first, then opens in the same tab, and Back comes home', async ({ page, context }) => {
   const seen = await outside(page); await news(page, {}); await page.clock.setFixedTime('2026-12-24T10:00:00Z');
   await page.goto('stage/1/'); await page.locator(`[data-link=${STORY}] a`).click();
-  await expect(page).toHaveURL(new RegExp(`/go/${STORY}/$`)); await expect(page.locator('.sign-list li')).not.toHaveCount(0); expect(seen).toEqual([]);
+  await expect(page).toHaveURL(new RegExp(`/go/${STORY}/(\\?tip=[\\w.]+)?$`)); await expect(page.locator('.sign-list li')).not.toHaveCount(0); expect(seen).toEqual([]);
   await page.locator('[data-open]').click(); await expect(page).toHaveTitle('Outside');
   expect(context.pages()).toHaveLength(1); expect(seen[0]).toBe(resources.find((r) => r.id === STORY)!.url);
-  await page.goBack(); await expect(page).toHaveURL(new RegExp(`/go/${STORY}/$`));
+  await page.goBack(); await expect(page).toHaveURL(new RegExp(`/go/${STORY}/(\\?tip=[\\w.]+)?$`));
 });
 
 test('a link shows for 35 days, then hides itself, also on its own page', async ({ page }) => {
   await news(page, {});
   await page.clock.setFixedTime('2027-01-27T06:00:00Z'); await page.goto('stage/1/'); await expect(page.locator(`[data-link=${STORY}]`)).toBeVisible();
-  await page.clock.setFixedTime('2027-01-28T06:00:00Z'); await page.goto('stage/1/'); await expect(page.locator('[data-link]:visible')).toHaveCount(0); await expect(page.locator('[data-links]')).toBeHidden();
+  await page.clock.setFixedTime('2027-01-28T06:00:00Z'); await page.goto('stage/1/'); await expect(page.locator('[data-link]:visible')).toHaveCount(0); await expect(page.locator('[data-links]:visible')).toHaveCount(0);
   await page.goto(`go/${STORY}/`); await expect(page.locator('[data-open]')).toBeHidden(); await expect(page.locator('[data-no-link]')).toBeVisible();
   await page.goto('parents/'); await expect(page.locator('[data-link]:visible')).toHaveCount(0); await expect(page.locator('a[href="tel:1098"]')).toBeVisible();
 });
@@ -48,7 +48,7 @@ test('offline: outside links hide, our lessons stay, and a downloaded app says "
   await pretendVoices(page); await news(page, {}); await page.clock.setFixedTime('2026-12-24T10:00:00Z');
   for (const p of ['stage/1/', 'go/read-along-by-google-app/', 'go/kakko-song-super-child/']) { await page.goto(p); await expect(page.locator('[data-link]:visible').first()).toBeVisible(); await expect(page.getByText('આ ઍપ ફોનમાંથી ખોલો')).toHaveCount(p.includes('kakko') ? 0 : 1); await expect(page.locator('[data-phone-note]:visible')).toHaveCount(0); }
   await page.goto('stage/1/'); await context.setOffline(true);
-  await expect(page.locator('[data-link]:visible')).toHaveCount(1); await expect(page.locator('.path a')).toHaveCount(14);
+  await expect(page.locator('[data-link]:visible')).toHaveCount(1); await expect(page.locator('.path a')).toHaveCount(54);
   // Its button stays here and says where to find the app. It must never open the browser's own error page.
   await expect(page.locator('[data-link] [data-phone-note]:visible')).toHaveText('આ ઍપ ફોનમાંથી ખોલો');
   await page.locator('[data-link=read-along-by-google-app] a').click(); await expect(page).toHaveURL(/stage\/1\/$/); await expect.poll(async () => (await said(page)).map((s) => s.text)).toContain('આ ઍપ ફોનમાંથી ખોલો');
@@ -119,7 +119,7 @@ test('check desk: the owner gets the whole file back, with the new ticks and eve
   const block = JSON.parse(await page.locator('[data-out]').inputValue());
   expect(block.links['kakko-song-super-child']).toEqual({ approvedBy: 'AB', approvedOn: '2026-12-30', approvedUrl: resources.find((r) => r.id === 'kakko-song-super-child')!.url, watchedOn: '2026-12-30' });
   expect(block.links.mysy).toEqual(before.links.mysy); expect(Object.keys(block.links)).toHaveLength(2);
-  expect(block.lines['ui.home']).toEqual(before.lines['ui.home']); expect(Object.keys(block.lines)).toHaveLength(11); expect(block.lines['letter.ga'].approvedText).toBe('ગ');
+  expect(block.lines['ui.home']).toEqual(before.lines['ui.home']); expect(Object.keys(block.lines)).toHaveLength(1 + Object.keys(JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'))).filter((k) => k.startsWith('letter.')).length); expect(block.lines['letter.ga'].approvedText).toBe('ગ');
   await expect(page.locator('[data-tick=lines][data-id="ui.switch"]')).toHaveAttribute('data-value', '{"approvedText":"ગુજરાતી"}');
 });
 test('the test site is hidden from search and says TEST', async ({ page }) => { await page.goto('./'); await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/); await expect(page.locator('.ribbon')).toBeVisible(); });

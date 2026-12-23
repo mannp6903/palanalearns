@@ -3,36 +3,107 @@
 import Pic from './Pic.astro';
 import Say from './Say.astro';
 import Kite from './Kite.astro';
-import { sounds, t } from '../lib/site.ts';
+import Scene from './Scene.astro';
+import Helplines from './Helplines.astro';
+import { other, sounds, t } from '../lib/site.ts';
 import type { Lang } from '../lib/words.ts';
-import type { Card } from '../lessons/children/stage-1.ts';
+import { ALL_LETTERS } from '../lib/path.ts';
+import type { Card, Option } from '../lessons/children/types.ts';
 interface Props { lang: Lang; card: Card; n: number }
 const { lang, card, n } = Astro.props;
-const ASK = { meet: 'do.meet', see: 'do.look', trace: 'do.trace', memory: 'do.memory', find: 'do.tapLetter', choose: 'do.choose', say: 'do.say', read: 'do.readWord', surprise: 'lesson.up' } as const;
-const ask = ASK[card.type];
-const letter = 'letter' in card ? `letter.${card.letter}` : '';
-const word = 'word' in card ? `word.${card.word}` : '';
-const auto = ({ meet: [word], see: [letter, word], trace: [ask, letter], memory: [ask, letter], find: [ask, letter], choose: [ask, letter], say: [ask, letter, word], read: [ask], surprise: [ask] } as Record<string, string[]>)[card.type];
-const hear = ({ meet: [ask, word], see: [letter, word], choose: [ask, letter], find: [ask, letter], say: [ask, letter, word], trace: [ask, letter], memory: [ask, letter] } as Record<string, string[]>)[card.type] ?? [ask];
-const options = card.type === 'find' ? [card.letter, ...card.others] : card.type === 'choose' || card.type === 'read' ? [card.word, ...card.others] : [];
+// "d5" is the number five: the figure is written, the word is spoken.
+const isNumber = (l: string) => /^d\d+$/.test(l);
+const shown = (l: string) => (isNumber(l) ? `digit.${l.slice(1)}` : `letter.${l}`);
+const spoken = (l: string) => (isNumber(l) ? `num.${l.slice(1)}` : `letter.${l}`);
+const inLang = (key: string) => other(lang, key) ?? lang;
+
+const letter = 'letter' in card ? card.letter : '';
+const [see, hearIt] = letter ? [shown(letter), spoken(letter)] : ['', ''];
+const word = 'word' in card && card.word ? `word.${card.word}` : '';
+const number = isNumber(letter);
+const story = card.type === 'tell' && card.line.startsWith('story.');
+const change = card.type === 'sum' ? Math.abs(card.change) : 0;
+const total = card.type === 'sum' ? card.from + card.change : 0;
+
+// What to do, what the card says by itself, and what its speaker says.
+const [ask, auto, hear]: [string, string[], string[]] = (() => {
+  switch (card.type) {
+    case 'meet': return ['do.meet', [word], ['do.meet', word]];
+    case 'see': return ['do.look', [hearIt, ...(word ? [word] : [])], [hearIt, ...(word ? [word] : [])]];
+    case 'trace': case 'memory': { const a = card.type === 'memory' ? 'do.memory' : number ? 'do.traceNum' : 'do.trace'; return [a, [a, hearIt], [a, hearIt]]; }
+    case 'find': { const a = number ? 'do.tapNumber' : 'do.tapLetter'; return [a, [a, hearIt], [a, hearIt]]; }
+    case 'choose': { const a = card.inside ? 'do.chooseIn' : 'do.choose'; return [a, [a, hearIt], [a, hearIt]]; }
+    case 'say': return ['do.say', ['do.say', hearIt, word], ['do.say', hearIt, word]];
+    case 'read': return ['do.readWord', ['do.readWord'], ['do.readWord']];
+    case 'surprise': return ['lesson.up', ['lesson.up'], ['lesson.up']];
+    case 'sign': { const all = ['do.sign', `letter.${card.base}`, `letter.${card.made}`]; return ['do.sign', all, all]; }
+    case 'chart': return [card.ask, [card.ask], [card.ask]];
+    // A story is read by the child first. The speaker reads it afterwards.
+    case 'tell': return [card.line, story ? (n === 0 ? ['do.story'] : []) : [card.line, ...(card.mean ? [card.mean] : [])], [card.line, ...(card.mean ? [card.mean] : [])]];
+    case 'pick': return [card.ask, [card.ask, ...(card.hear ? [card.hear] : [])], [card.ask]];
+    case 'speak': { const a = card.how === 'lion' ? 'do.lion' : card.how === 'soft' ? 'do.soft' : 'do.speak'; return [a, [a, card.line], [a, card.line, ...(card.mean ? [card.mean] : [])]]; }
+    case 'act': return ['do.act', ['do.act', card.line], ['do.act', card.line]];
+    case 'count': return ['do.count', ['do.count'], ['do.count']];
+    case 'howmany': return ['do.howMany', ['do.howMany'], ['do.howMany']];
+    case 'sum': { const a = card.change > 0 ? 'do.add' : 'do.take'; return [a, [a], [a]]; }
+    case 'english': return ['do.english', [card.line, card.mean], ['do.english', card.line, card.mean]];
+    case 'order': return ['do.order', ['do.order', card.line], ['do.order']];
+    case 'safe': return ['do.safe', ['do.safe', ...card.lines], ['do.safe', ...card.lines]];
+  }
+})();
+const letters = card.type === 'find' ? [card.letter, ...card.others] : card.type === 'howmany' ? [card.n, ...card.others].map((x) => `d${x}`) : card.type === 'sum' ? [total, ...card.others].map((x) => `d${x}`) : [];
+const pics = card.type === 'choose' || card.type === 'read' ? [card.word, ...card.others] : [];
+const options: Option[] = card.type === 'pick' ? card.options : [];
+const lines = options.some((o) => o.pic && o.key); // a picture and a line: one under the other, each with a speaker
+const many = card.type === 'count' ? card.n : card.type === 'howmany' ? card.n : 0;
+const wide = (x: number) => (x <= 3 ? 'few' : x <= 6 ? 'some' : 'lots');
 ---
-<section class={`card card-${card.type}`} data-card={card.type} data-letter={'letter' in card ? card.letter : undefined} data-auto={sounds(lang, ...auto)} aria-label={t(lang, ask)} hidden={n > 0} tabindex="-1">
-  <div class="ask"><h2>{t(lang, ask)}</h2><Say lang={lang} keys={hear} /></div>
+<section class={`card card-${card.type}`} data-card={card.type} data-letter={letter || undefined} data-keep={ALL_LETTERS.includes(letter) ? '' : undefined} data-auto={sounds(lang, ...auto)} aria-label={t(lang, ask)} hidden={n > 0} tabindex="-1">
+  {card.type === 'tell' && <Scene name={card.scene} />}
+  <div class="ask"><h2 class:list={[story && 'story-line', card.type === 'tell' && card.mean && 'en-line']} lang={other(lang, ask)}>{t(lang, ask)}</h2><Say lang={lang} keys={hear} /></div>
+  {card.type === 'tell' && card.mean && <p class="mean">{t(lang, card.mean)}</p>}
+
   {card.type === 'meet' && <button type="button" class="big-pic" data-meet={sounds(lang, word)}><Pic name={card.word} /><span class="big-word" lang="gu">{t(lang, word)}</span></button>}
-  {card.type === 'see' && <div class="see"><span class="see-pic"><Pic name={card.word} /></span><button type="button" class="letter" lang="gu" data-meet={sounds(lang, letter)}>{t(lang, letter)}</button><p class="big-word" lang="gu">{t(lang, word)}</p></div>}
-  {(card.type === 'trace' || card.type === 'memory') && <div class="paper"><canvas data-paper data-glyph={t(lang, letter)} aria-label={t(lang, ask)} role="img"></canvas><p class="note" data-note role="status"></p>
+  {card.type === 'see' && <div class="see">{card.word && <span class="see-pic"><Pic name={card.word} /></span>}<button type="button" class="letter" lang="gu" data-meet={sounds(lang, hearIt)}>{t(lang, see)}</button>{word && <p class="big-word" lang="gu">{t(lang, word)}</p>}</div>}
+  {(card.type === 'trace' || card.type === 'memory') && <div class="paper"><canvas data-paper data-glyph={t(lang, see)} aria-label={t(lang, ask)} role="img"></canvas><p class="note" data-note role="status"></p>
     <div class="row"><span class="pair"><button type="button" class="btn small" data-clean><Pic name="i-clean" /><span>{t(lang, 'ui.clean')}</span></button><Say lang={lang} keys={['ui.clean']} /></span>
       {card.type === 'memory' && <span class="pair"><button type="button" class="btn small" data-reveal><Pic name="i-yes" /><span>{t(lang, 'ui.show')}</span></button><Say lang={lang} keys={['ui.show']} /></span>}</div></div>}
   {/* The question is a sound. On a phone without sound the letter is written instead. */}
-  {card.type === 'find' && <div class="hear"><Say lang={lang} keys={[letter]} class="huge" /><p class="read-word only-silent" lang="gu">{t(lang, letter)}</p></div>}
-  {card.type === 'choose' && <p class="letter mid" lang="gu">{t(lang, letter)}</p>}
+  {card.type === 'find' && <div class="hear"><Say lang={lang} keys={[hearIt]} class="huge" /><p class="read-word only-silent" lang="gu">{t(lang, number ? hearIt : see)}</p></div>}
+  {card.type === 'choose' && <p class="letter mid" lang="gu">{t(lang, see)}</p>}
   {card.type === 'read' && <p class="read-word" lang="gu">{t(lang, word)}</p>}
-  {options.length > 0 && <div class:list={['options', card.type === 'find' && 'letters']} data-options>
-    {options.map((o, i) => card.type === 'find'
-      ? <button type="button" class="option" lang="gu" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, `letter.${o}`)}>{t(lang, `letter.${o}`)}</button>
-      : <button type="button" class="option" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, `word.${o}`)} aria-label={t(lang, `pic.${o}`)}><Pic name={o} /></button>)}
-  </div>}
-  {options.length > 0 && <p class="note" data-note role="status"></p>}
-  {card.type === 'say' && <div class="say-card"><p class="letter" lang="gu">{t(lang, letter)}</p><p class="big-word" lang="gu">{t(lang, word)}</p><div class="pair"><button type="button" class="btn" data-said><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><Say lang={lang} keys={['do.said']} /></div><p class="note" data-note role="status"></p></div>}
+  {card.type === 'say' && <div class="say-card"><p class="letter" lang="gu">{t(lang, see)}</p><p class="big-word" lang="gu">{t(lang, word)}</p><div class="pair"><button type="button" class="btn" data-said><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><Say lang={lang} keys={['do.said']} /></div><p class="note" data-note role="status"></p></div>}
   {card.type === 'surprise' && <div class="party" data-party><span class="party-face" data-face></span><Kite class="party-kite" /><span class="bits" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <Pic name={i % 3 ? 'i-star' : card.pic} />)}</span></div>}
+
+  {card.type === 'sign' && <div class="sign"><button type="button" class="letter from" lang="gu" data-meet={sounds(lang, `letter.${card.base}`)}>{t(lang, `letter.${card.base}`)}</button><Pic name="i-next" class="ink" /><button type="button" class="letter to" lang="gu" data-meet={sounds(lang, `letter.${card.made}`)}>{t(lang, `letter.${card.made}`)}</button></div>}
+  {card.type === 'chart' && <div class:list={['chart', card.letters.length <= 4 ? 'four' : card.letters.length <= 10 ? 'five' : 'many']} data-tap-all>{card.letters.map((l) => <button type="button" lang="gu" data-meet={sounds(lang, spoken(l))}>{t(lang, shown(l))}</button>)}</div>}
+
+  {card.type === 'count' && <div class="count-card"><div class:list={['things', wide(card.n)]} data-count={sounds(lang, ...Array.from({ length: card.n }, (_, i) => `num.${i + 1}`))} data-figures={JSON.stringify(Array.from({ length: card.n }, (_, i) => t(lang, `digit.${i + 1}`)))}>{Array.from({ length: card.n }, () => <button type="button" aria-label={t(lang, `pic.${card.pic}`)}><Pic name={card.pic} /></button>)}</div><p class="total" lang="gu" data-total aria-live="polite"></p></div>}
+  {card.type === 'howmany' && <div class:list={['things', wide(many)]}>{Array.from({ length: card.n }, () => <span><Pic name={card.pic} /></span>)}</div>}
+  {card.type === 'sum' && <div class="sum">
+    <div class="heap">{Array.from({ length: card.from }, (_, i) => <span class:list={[card.change < 0 && i >= total && 'gone']}><Pic name={card.pic} /></span>)}</div>
+    {card.change > 0 && <Pic name="plus" class="mark" />}
+    {card.change > 0 && <div class="heap">{Array.from({ length: change }, () => <span><Pic name={card.pic} /></span>)}</div>}
+    <p class="written" lang="gu"><b>{t(lang, `digit.${card.from}`)}</b><svg viewBox="0 0 30 30" aria-hidden="true"><path d={card.change > 0 ? 'M15 5v20M5 15h20' : 'M5 15h20'} /></svg><b>{t(lang, `digit.${change}`)}</b><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M5 10h20M5 20h20" /></svg><b>?</b></p></div>}
+
+  {card.type === 'pick' && card.scene && <Scene name={card.scene} />}
+  {card.type === 'pick' && card.hear && <div class="hear"><Say lang={lang} keys={[card.hear]} class="huge" /><p class="read-word only-silent" lang={inLang(card.hear)}>{t(lang, card.hear)}</p></div>}
+  {card.type === 'pick' && card.show && <div class="hear"><p class:list={['read-word', t(lang, card.show).includes(' ') && 'long']} lang={inLang(card.show)}>{t(lang, card.show)}</p></div>}
+
+  {letters.length > 0 && <div class="options letters" data-options>{letters.map((o, i) => <button type="button" class="option" lang="gu" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, spoken(o))}>{t(lang, shown(o))}</button>)}</div>}
+  {pics.length > 0 && <div class="options" data-options>{pics.map((o, i) => <button type="button" class="option" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, `word.${o}`)} aria-label={t(lang, `pic.${o}`)}><Pic name={o} /></button>)}</div>}
+  {card.type === 'pick' && !lines && <div class:list={['options', !options[0].pic && 'letters']} data-options data-good={card.good ? sounds(lang, card.good) : undefined}>{options.map((o) => (o.pic
+    ? <button type="button" class="option" data-option data-right={o.right ? '' : undefined} aria-label={t(lang, `pic.${o.pic}`)}><Pic name={o.pic} /></button>
+    : <button type="button" class="option" lang="gu" data-option data-right={o.right ? '' : undefined}>{t(lang, o.key!)}</button>))}</div>}
+  {lines && card.type === 'pick' && <div class="stack answers" data-options data-good={card.good ? sounds(lang, card.good) : undefined}>{options.map((o) => <div class="tile"><button type="button" class="tile-main" data-option data-right={o.right ? '' : undefined} data-hear={sounds(lang, o.key!)}><Pic name={o.pic!} /><span class="word">{t(lang, o.key!)}</span></button><Say lang={lang} keys={[o.key!]} /></div>)}</div>}
+  {(letters.length > 0 || pics.length > 0 || options.length > 0) && <p class="note" data-note role="status"></p>}
+
+  {card.type === 'speak' && <div class="say-card">{card.scene && <Scene name={card.scene} />}<div class="how"><Pic name={card.how === 'lion' ? 'sinh' : card.how === 'soft' ? 'saslu' : 'hathi'} /><p class="big-word" lang={other(lang, card.line)}>{t(lang, card.line)}</p></div>{card.mean && <p class="mean">{t(lang, card.mean)}</p>}
+    <div class="pair"><button type="button" class="btn" data-said><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><Say lang={lang} keys={['do.said']} /></div><p class="note" data-note role="status"></p></div>}
+  {card.type === 'act' && <div class="say-card"><Scene name={card.scene} /><p class="act-line">{t(lang, card.line)}</p>
+    <div class="pair"><button type="button" class="btn" data-said><Pic name="i-yes" /><span>{t(lang, 'do.did')}</span></button><Say lang={lang} keys={['do.did']} /></div><p class="note" data-note role="status"></p></div>}
+  {card.type === 'english' && <div class="say-card"><button type="button" class="big-pic" data-meet={sounds(lang, card.line)}><Pic name={card.pic} /><span class="big-word en-word" lang="en">{t(lang, card.line)}</span></button><p class="mean" lang={other(lang, card.mean)}>{t(lang, card.mean)}</p></div>}
+  {/* The words of the line are taken apart on the phone (src/client/lesson.ts). */}
+  {card.type === 'order' && <div class="order" data-order={sounds(lang, card.line)}><span class="order-pic"><Pic name={card.pic} /></span><p class="mean">{t(lang, card.mean)}</p><Say lang={lang} keys={[card.line]} class="mid-say" /><div class="line" lang="en" data-line aria-live="polite"></div><div class="words" lang="en" data-words></div><p class="note" data-note role="status"></p></div>}
+  {card.type === 'safe' && <div class="safe">{card.scene && <Scene name={card.scene} />}<ul>{card.lines.map((l) => <li><Pic name="i-yes" /><span>{t(lang, l)}</span></li>)}</ul><Helplines lang={lang} only={card.number} /></div>}
 </section>

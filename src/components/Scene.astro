@@ -1,0 +1,10 @@
+---
+// A big picture made of our own small ones (src/lessons/scenes.ts). Decoration: the line under it says what happens.
+import { SCENES } from '../lessons/scenes.ts';
+import { drawing } from '../lib/art.ts';
+interface Props { name: string }
+const scene = SCENES[Astro.props.name];
+if (!scene) throw new Error(`No scene called ${Astro.props.name}`);
+const pieces = scene.on.map(([pic, x, y, size, flip]) => `<g transform="translate(${flip ? x + size : x} ${y}) scale(${flip ? '-' : ''}${size / 120} ${size / 120})">${drawing(pic)}</g>`).join('');
+---
+<svg class="scene" viewBox="0 0 320 200" aria-hidden="true" focusable="false" set:html={drawing(scene.bg) + pieces} />

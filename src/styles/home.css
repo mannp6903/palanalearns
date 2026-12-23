@@ -20,10 +20,48 @@
 .village { display: block; width: 100%; height: 100%; }
 .places { background: var(--field); padding: 4px 16px 20px; }
 .home .foot { background: var(--field); color: var(--white); }
-.known .kite-place { width: 212px; }
-.known .sky { min-height: 340px; }
-.known .kite-string { height: calc(100% + 92px); }
-.known .ground { height: 140px; }
+.kite-pic { display: block; width: 78px; height: 78px; padding: 8px; background: var(--white); border-radius: 50%; }
+.places { padding: 4px 16px 20px; }
+/* First visit: only the big kite. Later: the map and today. */
+html:not(.known) :is([data-back], [data-step=next]), .known :is([data-new], [data-step=new]) { display: none !important; }
+.known .kite-place { width: 186px; margin: 0 0 -26px; transform: translateY(calc((.5 - var(--up)) * 24px)); z-index: 2; }
+.known .sky { min-height: 0; flex: none; }
+.known .kite-face b { font-size: 26px; } .known .kite-face .kite-letter { font-size: 70px; }
+.known .kite-pic { width: 70px; height: 70px; }
+.known .kite-say { bottom: 44px; }
+
+/* The map */
+.map { position: relative; height: 344px; }
+.map .map-ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The land in 3D starts a little higher, so the hills stand in the sky */
+.map-3d { position: absolute; left: 0; top: -56px; width: 100%; height: calc(100% + 56px); pointer-events: none; }
+.map-string { position: absolute; left: 0; top: -14px; width: 100%; height: calc(100% + 14px); pointer-events: none; }
+.map .flyer { left: 50%; margin-left: -36px; top: 134px; bottom: auto; width: 72px; height: 72px; }
+.place { position: absolute; width: 46%; display: flex; align-items: flex-end; gap: 4px; }
+.at-school { left: 6px; top: 10px; } .at-lake { right: 6px; top: 10px; }
+.at-home { left: 6px; bottom: 8px; } .at-bus { right: 6px; bottom: 8px; }
+.place-main { position: relative; flex: 1; min-width: 0; display: grid; justify-items: center; border-radius: 20px; }
+.place-pic { width: 100%; max-width: 150px; }
+.place-word { max-width: 100%; background: var(--white); border-radius: 12px; border-bottom: 4px solid var(--line); padding: 1px 8px; font-size: 18px; line-height: 1.35; font-weight: 800; text-align: center; margin-top: -4px; }
+.place-main:active { transform: translateY(3px); }
+.place-cloud { display: none; position: absolute; left: 50%; top: 4%; width: 48%; margin-left: -24%; pointer-events: none; }
+.far .place-cloud { display: block; }
+.now .place-word { background: var(--marigold); border-bottom-color: #C98A00; box-shadow: 0 0 0 4px var(--white); }
+.in-3d .place-pic { visibility: hidden; } .in-3d .map-ground { visibility: hidden; }
+.map-switch { background: var(--field); padding: 12px 16px 4px; }
+.map-switch .btn { min-height: 52px; font-size: 18px; padding: 4px 14px; }
+.frames { position: absolute; left: 4px; top: 0; font-size: 18px; background: var(--white); border-radius: 8px; padding: 0 6px; }
+
+/* Today */
+.today .lead { margin-top: 10px; color: var(--white); }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.three .tile { position: relative; flex-direction: column; padding: 0 0 8px; gap: 0; }
+.three .tile-main { width: 100%; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 4px 4px; text-align: center; }
+.three .tile-main > .pic { width: 52px; } .three .word { font-size: 20px; }
+.three .tick { position: absolute; right: 4px; top: 4px; width: 30px; visibility: hidden; } .three .done .tick { visibility: visible; }
+.panel { background: var(--white); border-radius: 20px; border-bottom: 5px solid var(--line); padding: 14px 12px; margin-top: 10px; display: grid; gap: 12px; }
+.panel .ask p { font-size: 22px; }
+.all-done { background: var(--marigold); border-radius: 20px; padding: 10px 12px; margin-top: 10px; } .all-done > .pic { width: 44px; flex: none; } .all-done p { font-size: 20px; }
 @media (prefers-reduced-motion: no-preference) {
   .kite-button .kite { animation: sway 5s ease-in-out infinite; transform-origin: 50% 90%; }
   @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }

@@ -3,7 +3,7 @@
 import Page from '../../../layouts/Page.astro';
 import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
-import { bothLanguages, EMBED, href, langOf, linksFor, pictureFor, playlistVideos, signsFor, t, type ShownLink } from '../../../lib/site.ts';
+import { bothLanguages, EMBED, href, langOf, linksFor, pictureFor, playlistVideos, signsFor, t, TIPS, type ShownLink } from '../../../lib/site.ts';
 import { parseRows, slug } from '../../../lib/resource-file.ts';
 import { readFileSync } from 'node:fs';
 export const getStaticPaths = () => bothLanguages().flatMap((l) => linksFor().map((link) => ({ params: { ...l.params, id: link.id }, props: { link } })));
@@ -14,8 +14,9 @@ const playable = link.kind === 'youtube-video' || link.kind === 'youtube-playlis
 const embed = link.kind === 'youtube-video' ? `${EMBED}/${new URL(link.url).searchParams.get('v')}` : '';
 const what = parseRows(readFileSync('docs/palana-resources.md', 'utf8')).find((r) => slug(r.name) === link.id)!.what;
 const videos = link.kind === 'youtube-playlist' ? playlistVideos(link, what) : [];
-const adultPage = link.places.every((p) => p === 'parents');
-const say = [link.nameKey!, ...(link.tipKey ? [link.tipKey] : []), ...signs.map((s) => s.key), ...(playable ? [link.kind === 'youtube-playlist' ? 'video.pick' : 'video.play'] : ['go.back', 'go.open'])];
+const adultPage = link.places.every((p) => p === 'parents' || p === 'school') && link.places.includes('parents');
+const tips = TIPS[link.id] ?? [];
+const say = [link.nameKey!, ...signs.map((s) => s.key), ...(playable ? [link.kind === 'youtube-playlist' ? 'video.pick' : 'video.play'] : ['go.back', 'go.open'])];
 ---
 <Page lang={lang} title="go.title" path={`go/${link.id}/`} class="go" video={playable} bank={['video.done', 'go.phone', 'home.go']}>
   <div hidden data-link={link.id} data-opened={link.opened} {...(link.kind === 'app' && link.data === 'OFF' ? { 'data-phone': '' } : {})}>
@@ -23,7 +24,8 @@ const say = [link.nameKey!, ...(link.tipKey ? [link.tipKey] : []), ...signs.map(
     {!link.approved && <p class="center"><span class="pending">{t(lang, 'test.pending')}</span></p>}
     <div data-before>
       <span class="hero"><Pic name={pictureFor(link.id)} /></span>
-      {link.tipKey && <p class="tip"><Pic name="i-check" />{t(lang, link.tipKey)}</p>}
+      {/* What to choose over there. The phone shows the one that fits the page the child came from. */}
+      {tips.map((k) => <p class="tip" data-tip={k} hidden><Pic name="i-check" /><span>{t(lang, `tip.${k}`)}</span><Say lang={lang} keys={[`tip.${k}`]} /></p>)}
       <ul class="sign-list">{signs.map((s) => <li><Pic name={s.pic} /><span>{t(lang, s.key)}</span></li>)}</ul>
       {!playable && <p class="back"><Pic name="i-phoneback" /><span>{t(lang, 'go.back')}</span></p>}
       {link.kind === 'youtube-playlist'

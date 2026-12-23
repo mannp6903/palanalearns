@@ -21,10 +21,10 @@
   "kind": "site",
   "sourceNote": "Best source to copy, translate and print with credit. Read-aloud videos are BY-NC-ND: link only",
   "places": [
-   "stage-1"
+   "stage-1",
+   "stage-2"
   ],
   "nameKey": "link.storyweaver-gujarati-stories.name",
-  "tipKey": "link.storyweaver-gujarati-stories.tip",
   "warningKeys": []
  },
  {
@@ -51,10 +51,10 @@
   "kind": "app",
   "sourceNote": "Works offline after download",
   "places": [
-   "stage-1"
+   "stage-1",
+   "stage-3"
   ],
   "nameKey": "link.read-along-by-google-app.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -81,10 +81,10 @@
   "kind": "site",
   "sourceNote": "",
   "places": [
-   "stage-1"
+   "stage-1",
+   "stage-3"
   ],
   "nameKey": "link.read-along-by-google-website.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -111,10 +111,10 @@
   "kind": "site",
   "sourceNote": "Official board site. Opened from India",
   "places": [
-   "stage-1"
+   "stage-1",
+   "school"
   ],
   "nameKey": "link.gujarati-textbooks-std-1-to-8.name",
-  "tipKey": "link.gujarati-textbooks-std-1-to-8.tip",
   "warningKeys": []
  },
  {
@@ -142,7 +142,6 @@
    "stage-1"
   ],
   "nameKey": "link.kakko-song-krv-creations.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -170,7 +169,6 @@
    "stage-1"
   ],
   "nameKey": "link.kakko-song-super-child.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -198,7 +196,6 @@
    "stage-1"
   ],
   "nameKey": "link.matra-and-barakhadi-rasik-education.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -222,9 +219,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Free downloads",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-2"
+  ],
+  "nameKey": "link.pratham-open-school.name",
   "warningKeys": []
  },
  {
@@ -250,7 +248,6 @@
   "sourceNote": "New address",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -276,7 +273,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -302,7 +298,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -328,7 +323,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -355,7 +349,6 @@
   "sourceNote": "May show ads",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -379,7 +372,6 @@
   "sourceNote": "Check which books are in Gujarati",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -405,7 +397,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -430,9 +421,10 @@
   "openFromIndia": false,
   "kind": "youtube-channel",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-3"
+  ],
+  "nameKey": "link.vijay-nakiya.name",
   "warningKeys": []
  },
  {
@@ -457,9 +449,10 @@
   "openFromIndia": false,
   "kind": "youtube-channel",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-3"
+  ],
+  "nameKey": "link.learn-english-with-sameer.name",
   "warningKeys": []
  },
  {
@@ -484,9 +477,10 @@
   "openFromIndia": false,
   "kind": "youtube-playlist",
   "sourceNote": "21 videos are up, not 60",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-3"
+  ],
+  "nameKey": "link.sameer-60-day-beginner-playlist.name",
   "warningKeys": []
  },
  {
@@ -511,9 +505,10 @@
   "openFromIndia": false,
   "kind": "youtube-channel",
   "sourceNote": "Older videos, still up",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-3"
+  ],
+  "nameKey": "link.gujlish.name",
   "warningKeys": []
  },
  {
@@ -540,7 +535,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -564,9 +558,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-3"
+  ],
+  "nameKey": "link.learnenglish-kids-british-council.name",
   "warningKeys": []
  },
  {
@@ -592,7 +587,6 @@
   "sourceNote": "Also advertises paid tutoring",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -618,7 +612,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -644,7 +637,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -670,7 +662,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -697,7 +688,6 @@
   "sourceNote": "Opened from India",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -721,9 +711,11 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Has Class 1-4 and Class 6-10 courses in Gujarati",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-2",
+   "school"
+  ],
+  "nameKey": "link.khan-academy-gujarati-maths.name",
   "warningKeys": []
  },
  {
@@ -749,7 +741,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -775,9 +766,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "school"
+  ],
+  "nameKey": "link.khan-academy-india.name",
   "warningKeys": []
  },
  {
@@ -803,7 +795,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -829,7 +820,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -853,9 +843,11 @@
   "openFromIndia": true,
   "kind": "site",
   "sourceNote": "Channel 5 = Std 1-5. Channels 6 to 12 = same Std number. Opened from India",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-2",
+   "school"
+  ],
+  "nameKey": "link.vande-gujarat.name",
   "warningKeys": []
  },
  {
@@ -881,9 +873,10 @@
   "openFromIndia": true,
   "kind": "site",
   "sourceNote": "Opened from India",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "school"
+  ],
+  "nameKey": "link.gujarati-textbooks-std-9-to-12.name",
   "warningKeys": []
  },
  {
@@ -910,7 +903,6 @@
   "sourceNote": "Needs mobile number and student ID",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -937,7 +929,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -963,7 +954,6 @@
   "sourceNote": "Opened from India",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -989,7 +979,6 @@
   "sourceNote": "Opened from India",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1017,7 +1006,6 @@
   "sourceNote": "Play Store says it contains ads",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1045,7 +1033,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1071,7 +1058,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1098,7 +1084,6 @@
   "sourceNote": "Opened from India",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1122,7 +1107,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1146,9 +1130,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Can be embedded",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "school"
+  ],
+  "nameKey": "link.phet-in-gujarati.name",
   "warningKeys": []
  },
  {
@@ -1175,7 +1160,6 @@
   "sourceNote": "Picture instructions",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1202,7 +1186,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1229,7 +1212,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1253,7 +1235,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1280,7 +1261,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1306,7 +1286,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1330,9 +1309,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Good match for kids who use Instagram and games",
-  "places": [],
-  "nameKey": null,
-  "tipKey": null,
+  "places": [
+   "stage-0"
+  ],
+  "nameKey": "link.be-internet-awesome-google.name",
   "warningKeys": []
  },
  {
@@ -1360,7 +1340,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1387,7 +1366,6 @@
   "sourceNote": "For parents and helpers",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1414,7 +1392,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1438,7 +1415,6 @@
   "sourceNote": "New address",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1465,7 +1441,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1492,7 +1467,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1519,7 +1493,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1545,7 +1518,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1571,7 +1543,6 @@
   "sourceNote": "Made for a computer, not a phone",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1597,7 +1568,6 @@
   "sourceNote": "New name and address",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1623,7 +1593,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1649,7 +1618,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1673,7 +1641,6 @@
   "sourceNote": "Tablet or larger phone is best",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1700,7 +1667,6 @@
   "sourceNote": "No Gujarati menus. Account only needed to share",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1728,7 +1694,6 @@
   "sourceNote": "Pick the course version in Gujarati",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1752,7 +1717,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1778,7 +1742,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1804,7 +1767,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1830,7 +1792,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1856,7 +1817,6 @@
   "sourceNote": "Learning is free, the edX certificate is paid",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1882,7 +1842,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1908,7 +1867,6 @@
   "sourceNote": "Learning is free, the exam has a fee",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1935,7 +1893,6 @@
   "sourceNote": "Learning is free, the exam has a fee",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1959,7 +1916,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -1985,7 +1941,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2011,7 +1966,6 @@
   "sourceNote": "A teacher can make accounts",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2039,7 +1993,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2066,7 +2019,6 @@
   "sourceNote": "Search for SOAR on the site",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2092,7 +2044,6 @@
   "sourceNote": "Choose the free ones",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2118,7 +2069,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2144,7 +2094,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2170,7 +2119,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2196,7 +2144,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2222,7 +2169,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2248,7 +2194,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2274,7 +2219,6 @@
   "sourceNote": "Only the short courses are free",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2300,7 +2244,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2326,7 +2269,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2352,7 +2294,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2376,7 +2317,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2403,7 +2343,6 @@
   "sourceNote": "Free for schools; a teacher signs up",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2428,10 +2367,10 @@
   "kind": "site",
   "sourceNote": "Only trust this site for exam dates",
   "places": [
+   "school",
    "parents"
   ],
   "nameKey": "link.state-examination-board-gujarat.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2457,10 +2396,10 @@
   "kind": "site",
   "sourceNote": "Opened from India",
   "places": [
+   "school",
    "parents"
   ],
   "nameKey": "link.navodaya-vidyalaya.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2486,10 +2425,10 @@
   "kind": "site",
   "sourceNote": "",
   "places": [
+   "school",
    "parents"
   ],
   "nameKey": "link.national-scholarship-portal.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2515,10 +2454,10 @@
   "kind": "site",
   "sourceNote": "Opened from India",
   "places": [
+   "school",
    "parents"
   ],
   "nameKey": "link.digital-gujarat.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2544,10 +2483,10 @@
   "kind": "site",
   "sourceNote": "New address. Opened from India",
   "places": [
+   "school",
    "parents"
   ],
   "nameKey": "link.mysy.name",
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2574,7 +2513,6 @@
   "sourceNote": "Opened from India",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2601,7 +2539,6 @@
   "sourceNote": "Opened from India",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2627,7 +2564,6 @@
   "sourceNote": "Opens only in some countries, India included",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2653,7 +2589,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2680,7 +2615,6 @@
   "sourceNote": "Not free: exam fees. Beware of fake NIOS sites. Opened from India",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2708,7 +2642,6 @@
   "sourceNote": "",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2732,7 +2665,6 @@
   "sourceNote": "New address",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2760,7 +2692,6 @@
   "sourceNote": "One computer can serve a whole group",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2784,7 +2715,6 @@
   "sourceNote": "Check if a Gujarati file is available",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  },
  {
@@ -2810,7 +2740,6 @@
   "sourceNote": "Best guide for a volunteer",
   "places": [],
   "nameKey": null,
-  "tipKey": null,
   "warningKeys": []
  }
 ]

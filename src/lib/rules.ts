@@ -1,11 +1,12 @@
 // The build rules (SPEC section 20, check 1). Each returns a list of problems. An empty list means it passed.
-import { allowedForChildren, behindDoor, derive, parseRows, type Area, type Resource } from './resource-file.ts';
+import { allowedForChildren, derive, parseRows, type Resource } from './resource-file.ts';
 import { isApproved, isOpenable, watchedVideos, type LinkApproval, type Status } from './link-rules.ts';
+import { ROLES, type SafetyApproval } from './safety.ts';
 import { gujaratiLines, hasGujarati, lineApproved, type LineApproval, type RecordingApproval, type WordFile } from './words.ts';
 
 export interface Approvals {
   links: Record<string, LinkApproval>; lines: Record<string, LineApproval>;
-  safety: Record<string, unknown>;
+  safety: Record<string, SafetyApproval>;
   recordings: Record<string, RecordingApproval>;
   facts: Record<string, { confirmedBy: string; confirmedOn: string }>;
   helplines: Record<string, { calledOn: string }>;
@@ -29,7 +30,6 @@ export function checkPlaces(list: Resource[]): string[] {
   for (const r of list) for (const place of r.places) {
     if (/^stage-[0-3]$/.test(place) && r.account) out.push(`${r.id} needs an account, so it cannot be in ${place}`);
     if (place !== 'parents' && !allowedForChildren(r)) out.push(`${r.id} is for ${r.audience === 'child' ? r.ageText : r.audience + 's'}, so it cannot be on the child page ${place}`);
-    if (place === 'stage-1' && behindDoor(r, place as Area)) out.push(`${r.id} needs the "for bigger children" door, which ${place} does not have yet`);
   }
   return out;
 }
@@ -38,12 +38,14 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** A scholarship amount is shown only when a named person confirmed it on a real day. */
 export const factConfirmed = (f: { confirmedBy?: string; confirmedOn?: string } | undefined) => !!f?.confirmedBy?.trim() && DAY.test(f.confirmedOn ?? '');
 
-/** Lines the live site can do without: owner's tools, unconfirmed facts, names of links that are not shown. */
+/** Lines the live site can do without: owner's tools, unconfirmed facts, names of links that are not shown, safety lessons. */
 export function neededLive(key: string, shownLinks: Set<string>, approvals: Approvals): boolean {
   if (key.startsWith('desk.') || key.startsWith('test.')) return false;
   const fact = /^fact\.([^.]+)/.exec(key)?.[1];
   if (fact) return factConfirmed(approvals.facts[fact]);
-  const link = /^link\.(.+)\.(name|tip)$/.exec(key)?.[1];
+  // A safety lesson without its approvals is left out, so its lines cannot be missing (src/lib/safety.ts).
+  if (key.startsWith('safe.')) return false;
+  const link = /^link\.(.+)\.name$/.exec(key)?.[1];
   if (link) return shownLinks.has(link);
   return true;
 }
@@ -63,10 +65,11 @@ export function checkApprovalsShape(a: Approvals): string[] {
   const out: string[] = [];
   for (const part of ['links', 'lines', 'safety', 'recordings', 'facts', 'helplines'] as const)
     if (typeof a[part] !== 'object' || a[part] === null) out.push(`approvals.json: "${part}" is missing`);
-  for (const part of ['links', 'lines', 'recordings'] as const) for (const [k, v] of Object.entries(a[part] ?? {})) {
+  for (const part of ['links', 'lines', 'safety', 'recordings'] as const) for (const [k, v] of Object.entries(a[part] ?? {})) {
     if (!DAY.test(v.approvedOn ?? '')) out.push(`approvals.json: ${part} ${k} needs a date like 2026-12-31`);
     if (!v.approvedBy?.trim() || v.approvedBy.length > 5) out.push(`approvals.json: ${part} ${k} needs initials only (up to 5 letters)`);
   }
+  for (const [k, v] of Object.entries(a.safety ?? {})) if (!ROLES.includes(v.role)) out.push(`approvals.json: safety ${k} needs a role: ${ROLES.join(' or ')}`);
   for (const [k, v] of Object.entries(a.facts ?? {})) if (!factConfirmed(v) || v.confirmedBy.length > 5) out.push(`approvals.json: facts ${k} needs initials (up to 5 letters) and a date like 2026-12-31`);
   for (const [k, v] of Object.entries(a.helplines ?? {})) if (!DAY.test(v.calledOn ?? '')) out.push(`approvals.json: helplines ${k} needs a date like 2026-12-31`);
   return out;

@@ -1,0 +1,20 @@
+---
+// The outside links of one stage. Items for bigger children wait behind the door (SPEC section 8).
+// Always the last part of a page, because links appear only after the phone has checked them, and then nothing jumps.
+import LinkTile from './LinkTile.astro';
+import Door from './Door.astro';
+import Say from './Say.astro';
+import { linksFor, t } from '../lib/site.ts';
+import { behindDoor, type Area } from '../lib/resource-file.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; area: Area; tips?: Record<string, string> }
+const { lang, area, tips = {} } = Astro.props;
+const links = linksFor(area);
+const open = links.filter((l) => !behindDoor(l, area));
+const shut = links.filter((l) => behindDoor(l, area));
+---
+{links.length > 0 && <section data-links hidden>
+  <div class="lead"><h2>{t(lang, 'stage.more')}</h2><Say lang={lang} keys={['stage.more']} /></div>
+  {open.length > 0 && <div class="grid">{open.map((link) => <LinkTile lang={lang} link={link} tip={tips[link.id]} />)}</div>}
+  {shut.length > 0 && <Door lang={lang} links={shut} title="door.title" pic="i-lock" age />}
+</section>}

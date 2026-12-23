@@ -1,5 +1,10 @@
 // Turns a step on the path into one of our own addresses.
-const { base, lang } = document.documentElement.dataset;
+import { nextStep, type Child } from '../lib/path.ts';
+
+const { base, lang, has } = document.documentElement.dataset;
 const root = base! + (lang === 'en' ? 'en/' : '');
-export const stepAddress = (step: string) => root + (step === 'kite' ? 'make/kite-game/' : step === 'made' ? 'stage/1/#made' : `lesson/${step}/`);
+const PLACES: Record<string, string> = { kite: 'make/kite-game/', made: 'stage/1/#made', hand: 'stage/0/#made', story: 'make/story/', talk: 'make/talk/', school: 'school/' };
+export const stepAddress = (step: string) => root + (PLACES[step] ?? `lesson/${step}/`);
+/** The next step for this child, from the steps that this build of the site really has. */
+export const nextFor = (child: Child) => nextStep(child, (has ?? '').split(' '));
 export const home = root;

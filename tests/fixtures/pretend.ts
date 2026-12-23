@@ -7,6 +7,8 @@ import type { Approvals } from '../../src/lib/rules.ts';
 import type { Status } from '../../src/lib/link-rules.ts';
 import type { Resource } from '../../src/lib/resource-file.ts';
 import { gujaratiLines } from '../../src/lib/words.ts';
+import { safetyVersion } from '../../src/lib/safety.ts';
+import { SAFETY_LESSONS } from '../../src/lessons/children/index.ts';
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
 export const DAY = '2026-12-24';
@@ -16,7 +18,8 @@ export function everythingApproved(): Approvals {
   return {
     links: Object.fromEntries(list.filter((r) => r.places.length).map((r) => [r.id, { ...who, approvedUrl: r.url, ...(r.kind.startsWith('youtube') ? { watchedOn: DAY } : {}) }])),
     lines: Object.fromEntries(gujaratiLines(gu, en).map(([k, v]) => [k, { ...who, approvedText: v }])),
-    safety: {}, recordings: {}, helplines: {},
+    safety: Object.fromEntries(SAFETY_LESSONS.map((l) => [l.id, { ...who, role: 'teacher', approvedVersion: safetyVersion(l, gu, en, (n) => readFileSync(`src/art/${n}.svg`, 'utf8')) }])),
+    recordings: {}, helplines: {},
     facts: Object.fromEntries(Object.keys(gu).filter((k) => k.startsWith('fact.')).map((k) => [k.split('.')[1], { confirmedBy: 'TEST', confirmedOn: DAY }])),
   };
 }

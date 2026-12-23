@@ -1,8 +1,7 @@
 // One video at a time, only after a tap. When it ends, the player goes away at once,
 // so the child never sees suggested videos and the next one never starts by itself.
-import { nextStep } from '../lib/path.ts';
 import { lastAnimal, load } from './store.ts';
-import { stepAddress } from './steps.ts';
+import { nextFor, stepAddress } from './steps.ts';
 import { sayKeys, stop } from './sound.ts';
 import { showLinks } from './links.ts';
 
@@ -57,4 +56,4 @@ addEventListener('message', (e) => {
 document.querySelectorAll<HTMLElement>('[data-video]').forEach((b) => b.addEventListener('click', () => open(b.dataset.video!)));
 document.addEventListener('palana:stop-video', () => close(false));
 $('[data-shut]').addEventListener('click', () => close(false));
-if (lastAnimal()) $<HTMLAnchorElement>('[data-next-step]').href = stepAddress(nextStep(load(lastAnimal())));
+if (lastAnimal()) $<HTMLAnchorElement>('[data-next-step]').href = stepAddress(nextFor(load(lastAnimal())));

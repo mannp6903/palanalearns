@@ -1,7 +1,11 @@
-.lesson main { padding: 0 12px 10px; }
+/* A lesson fills the screen exactly. The arrows are always at the bottom. A card that is too tall scrolls above them, so nothing ever lies over an answer. */
+html:has(.lesson) { height: 100%; }
+.lesson { height: 100%; min-height: 0; }
+.lesson main { padding: 0 12px 10px; min-height: 0; }
 /* A card slides in from the side. It is cut off at the edge of the screen, so the page never gets wider than the phone. */
-.cards { flex: 1; display: flex; touch-action: pan-y; margin: 0 -12px; padding: 0 12px; overflow-x: clip; }
+.cards { flex: 1; display: flex; touch-action: pan-y; margin: 0 -12px; padding: 0 12px; min-height: 0; overflow: hidden auto; }
 .card { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; outline: none; }
+.card > * { flex-shrink: 0; } /* never squeezed flat: a card that is too tall must show up in the test, not hide its picture */
 .card .ask { min-height: 64px; }
 /* The thing to do sits in the middle of what is left of the screen */
 .card .ask + * { margin-top: auto; }
@@ -75,4 +79,65 @@
   .big-pic .pic { width: 180px; }
   .paper canvas { width: 232px; }
   .party { height: 290px; }
+}
+
+/* Stories, numbers, barakhadi, English and safety (Phase 2) */
+.scene { display: block; width: 100%; height: auto; border-radius: 24px; border-bottom: 5px solid var(--line); background: var(--white); }
+.card-tell > .scene { margin-top: auto; } .card-tell .ask + * { margin-top: 0; }
+.card .ask h2.story-line { font-size: 28px; line-height: 1.45; } .card .ask h2.en-line { font-size: 30px; }
+.mean { font-size: 22px; line-height: 1.4; font-weight: 600; text-align: center; text-wrap: balance; }
+.sign { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sign .letter { font-size: 112px; line-height: 1.3; min-width: 124px; background: var(--white); border-radius: 26px; border-bottom: 6px solid var(--line); padding: 0 8px; }
+.sign .pic { width: 44px; } .sign .to { border-color: var(--pink); color: var(--pink); }
+.chart { display: grid; gap: 8px; width: 100%; }
+.chart.four { grid-template-columns: repeat(2, minmax(0, 1fr)); } .chart.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } .chart.many { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.chart button { min-height: 72px; font-size: 40px; line-height: 1.4; font-weight: 700; background: var(--white); border-radius: 18px; border: 4px solid var(--white); box-shadow: 0 5px 0 var(--line); }
+.chart.four button { min-height: 116px; font-size: 64px; }
+.chart .heard { border-color: var(--field); background: #EAF7EE; }
+.things { display: grid; gap: 8px; width: 100%; justify-items: center; }
+.things.few { grid-template-columns: repeat(auto-fit, 31%); justify-content: center; } .things.some { grid-template-columns: repeat(3, minmax(0, 1fr)); } .things.lots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.things > * { position: relative; display: grid; place-items: center; width: 100%; min-height: 70px; border-radius: 18px; padding: 4px; }
+.things button { background: var(--white); border-bottom: 5px solid var(--line); }
+.things .pic { width: 100%; max-width: 78px; } .things.lots .pic { max-width: 60px; }
+.things button b { position: absolute; right: -4px; top: -6px; min-width: 34px; height: 34px; padding: 0 6px; border-radius: 17px; background: var(--field); color: var(--white); font-size: 22px; line-height: 34px; font-weight: 800; }
+.things button[data-n] { background: #EAF7EE; }
+.count-card { display: grid; justify-items: center; gap: 4px; width: 100%; }
+.total { min-height: 96px; font-size: 76px; line-height: 1.25; font-weight: 800; }
+.sum { display: grid; justify-items: center; gap: 6px; width: 100%; }
+.heap { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; background: var(--white); border-radius: 20px; padding: 8px 10px; max-width: 100%; }
+.heap span { width: 48px; } .heap .gone { opacity: .28; position: relative; }
+.heap .gone::after { content: ''; position: absolute; inset: 6px; border: 3px dashed var(--ink); border-radius: 50%; }
+.sum .mark { width: 38px; }
+.written { display: flex; align-items: center; gap: 12px; font-size: 48px; line-height: 1.3; font-weight: 800; } .written svg { width: 26px; } .written path { fill: none; stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; }
+.answers { width: 100%; gap: 8px; } .answers .tile-main { border: 4px solid transparent; min-height: 68px; padding-block: 2px; } .answers .tile-main > .pic { width: 48px; }
+/* A question with a picture and three answers: a smaller picture. On a short screen none, because each answer has its own picture. */
+.card-pick:has(.answers > :nth-child(3)) > .scene { width: 206px; } .answers .won { border-color: var(--field); background: #EAF7EE; } .answers .look { border-color: var(--marigold); box-shadow: 0 0 0 4px var(--marigold); }
+.say-card > .scene { width: min(300px, 84vw); }
+.how { display: flex; align-items: center; justify-content: center; gap: 10px; } .how .pic { width: 76px; flex: none; }
+.act-line { font-size: 26px; line-height: 1.4; font-weight: 800; text-align: center; text-wrap: balance; margin: 6px 0; }
+.en-word { text-align: center; }
+.order { display: grid; justify-items: center; gap: 8px; width: 100%; }
+.order-pic { width: 110px; } .mid-say { width: 60px; height: 60px; padding: 13px; }
+.line { min-height: 58px; width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 28px; line-height: 1.4; font-weight: 800; border-bottom: 4px solid var(--ink); }
+.words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.word-button { min-height: 60px; min-width: 60px; padding: 4px 16px; font-size: 26px; font-weight: 800; background: var(--white); border-radius: 18px; border: 4px solid var(--white); box-shadow: 0 5px 0 var(--line); }
+.word-button.look { border-color: var(--marigold); box-shadow: 0 0 0 4px var(--marigold); } .word-button.used { opacity: .3; }
+.safe { width: 100%; display: grid; gap: 10px; } .safe ul { list-style: none; display: grid; gap: 8px; } .safe .scene { width: 80%; justify-self: center; }
+/* The line above already says what this number is for. Without it the call button fits on the screen, above the arrows. */
+.safe .what > span { display: none; } .safe .lines a { min-height: 88px; padding-block: 6px; }
+.safe li { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 18px; padding: 6px 12px; line-height: 1.35; font-weight: 700; } .safe li .pic { width: 38px; flex: none; }
+.draft { text-align: center; }
+
+/* Short screens (a small phone, or a phone with a tall browser bar): smaller pictures, so the button under them can be seen without scrolling. */
+@media (max-height: 700px) {
+  .lesson .top { padding-block: 2px 0; } .lesson .top-item { min-height: 62px; }
+  .card { gap: 6px; } .card .ask { min-height: 56px; }
+  .card > .scene { width: min(280px, 78vw); } .card-pick > .scene, .say-card > .scene { width: min(220px, 62vw); }
+  .card-pick:has(.answers > :nth-child(3)) > .scene { display: none; }
+  .order { gap: 4px; }
+  .paper canvas { width: 226px; } .how .pic { width: 60px; } .act-line { font-size: 24px; margin: 2px 0; }
+  .order-pic { width: 76px; } .mid-say { width: 52px; height: 52px; padding: 11px; } .line { min-height: 46px; font-size: 26px; } .word-button { min-height: 52px; }
+  .safe { gap: 6px; } .safe ul { gap: 5px; } .safe li { padding-block: 4px; }
+  .things.lots { gap: 4px; } .things.lots > span { min-height: 56px; } .things.lots .pic { max-width: 48px; }
+  .arrow { min-height: 68px; }
 }

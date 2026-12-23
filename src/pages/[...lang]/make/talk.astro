@@ -1,0 +1,62 @@
+---
+// "I made this" of Stage 3: my two-minute English talk. The child chooses sentences, practises, and speaks at home.
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import Kite from '../../../components/Kite.astro';
+import { bothLanguages, href, langOf, t } from '../../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+type Line = [id: string, line: string, mean: string, pic: string];
+const steps: { id: string; ask: string; choose: number; lines: Line[] }[] = [
+  { id: 'like', ask: 'talk.like', choose: 3, lines: [['kites', 'en.like.kites', 'mean.like.kites', 'patang'], ['stories', 'en.like.stories', 'mean.like.stories', 'i-story'], ['cricket', 'en.like.cricket', 'mean.like.cricket', 'cricket'], ['animals', 'en.like.animals', 'mean.like.animals', 'hathi'], ['games', 'en.like.games', 'mean.like.games', 'ramakda']] },
+  { id: 'can', ask: 'talk.can', choose: 2, lines: [['read', 'en.can.read', 'mean.can.read', 'reads'], ['draw', 'en.can.draw', 'mean.can.draw', 'i-pencil'], ['run', 'en.iCanRun', 'mean.iCanRun', 'run'], ['jump', 'en.iCanJump', 'mean.iCanJump', 'jump'], ['help', 'en.can.cook', 'mean.can.cook', 'family']] },
+  { id: 'learn', ask: 'talk.learn', choose: 1, lines: [['english', 'en.learn.english', 'mean.learn.english', 'i-english'], ['science', 'en.learn.science', 'mean.learn.science', 'i-lab'], ['computers', 'en.learn.computers', 'mean.learn.computers', 'i-computer']] },
+];
+const before: Line[] = [['hello', 'en.talk.hello', 'mean.talk.hello', 'hello'], ['happy', 'en.talk.happy', 'mean.talk.happy', 'i-mouth'], ['village', 'en.talk.village', 'mean.talk.village', 'gaam']];
+const after: Line[] = [['thanks', 'en.talk.thanks', 'mean.talk.thanks', 'friends']];
+const talk = [...before.map((l) => ({ l, from: '' })), ...steps.flatMap((s) => s.lines.map((l) => ({ l, from: s.id }))), ...after.map((l) => ({ l, from: '' }))];
+---
+<Page lang={lang} title="talk.title" path="make/talk/" class="talk" bank={['talk.like', 'talk.can', 'talk.learn', 'talk.ready', 'talk.going', 'talk.done', 'talk.family', 'yes.1']}>
+  <h1 class="sr">{t(lang, 'talk.title')}</h1>
+  {steps.map((s, i) => <section data-step={s.id} data-choose={s.choose} hidden={i > 0}>
+    <div class="ask"><h2>{t(lang, s.ask)}</h2><Say lang={lang} keys={[s.ask]} /></div>
+    <div class="stack">{s.lines.map(([id, line, mean, pic]) => <div class="tile"><button type="button" class="tile-main" data-choice={id} aria-pressed="false"><Pic name={pic} /><span class="tile-text"><span class="word" lang="en">{t(lang, line)}</span><span class="mean">{t(lang, mean)}</span></span><span class="tick"><Pic name="i-yes" /></span></button><Say lang={lang} keys={[line, mean]} /></div>)}</div>
+  </section>)}
+  <section data-step="talk" hidden>
+    <div class="ask"><h2>{t(lang, 'talk.ready')}</h2><Say lang={lang} keys={['talk.ready', 'talk.tip']} /></div>
+    <p class="tip">{t(lang, 'talk.tip')}</p>
+    <ol class="lines">{talk.map(({ l: [id, line, mean, pic], from }) => <li data-line={from ? `${from}.${id}` : undefined} hidden={!!from}><Pic name={pic} /><span><b lang="en">{t(lang, line)}</b><span class="mean">{t(lang, mean)}</span></span><Say lang={lang} keys={[line]} /></li>)}</ol>
+    <div class="timer" data-timer hidden><span class="rise" data-rise><Kite tail={false} /></span><p data-going role="status">{t(lang, 'talk.going')}</p></div>
+    <div class="pair" data-start-row><button type="button" class="btn main" data-start><Pic name="i-mouth" /><span>{t(lang, 'talk.start')}</span></button><Say lang={lang} keys={['talk.start']} /></div>
+    <div class="after" data-after hidden>
+      <div class="ask"><p>{t(lang, 'talk.done')}</p><Say lang={lang} keys={['talk.done']} /></div>
+      <div class="ask"><p>{t(lang, 'talk.family')}</p><Say lang={lang} keys={['talk.family']} /></div>
+      <div class="pair"><button type="button" class="btn main" data-said-it><Pic name="i-yes" /><span>{t(lang, 'talk.said')}</span></button><Say lang={lang} keys={['talk.said']} /></div>
+      <p class="note" data-note role="status"></p>
+      <div class="pair"><a class="btn" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div>
+    </div>
+  </section>
+  <div class="pair moves" data-moves>
+    <span class="pair" data-back-row hidden><button type="button" class="btn" data-prev><Pic name="i-back" /><span>{t(lang, 'ui.back')}</span></button><Say lang={lang} keys={['ui.back']} /></span>
+    <span class="pair" data-next-row hidden><button type="button" class="btn main" data-on><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button><Say lang={lang} keys={['ui.next']} /></span>
+  </div>
+  <style>
+    .stack { margin-top: 14px; } .word { font-size: 22px; }
+    .mean { font-size: 18px; font-weight: 600; line-height: 1.35; }
+    .tick { width: 36px; flex: none; margin-left: auto; visibility: hidden; }
+    [data-choice][aria-pressed='true'] { background: #EAF7EE; box-shadow: inset 0 0 0 4px var(--field); } [data-choice][aria-pressed='true'] .tick { visibility: visible; }
+    .tip { text-align: center; font-weight: 600; margin: 6px 0; }
+    .lines { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 10px; }
+    .lines li { display: flex; align-items: center; gap: 10px; background: var(--white); border-radius: 18px; padding: 8px 10px; } .lines li > :global(.pic) { width: 46px; flex: none; }
+    .lines li > span { flex: 1; display: grid; } .lines b { font-size: 21px; line-height: 1.3; }
+    .timer { position: sticky; bottom: 8px; z-index: 2; height: 176px; border: 3px solid var(--white); border-radius: 24px; background: #BFE6F7; overflow: hidden; margin: 12px 0; } .timer[hidden] { display: none; }
+    .rise { --up: 0; position: absolute; left: 50%; width: 70px; margin-left: -35px; bottom: calc(34px + var(--up) * 44px); }
+    .timer p { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 20px; font-weight: 800; padding: 0 10px; background: rgb(255 255 255 / .8); }
+    .after { display: grid; gap: 14px; margin-top: 10px; } .after[hidden] { display: none; }
+    .note { min-height: 30px; font-size: 24px; font-weight: 800; text-align: center; }
+    .moves { flex-wrap: wrap; justify-content: space-between; margin-top: 16px; } .moves .btn { padding-inline: 14px; } .moves .main { min-height: 72px; }
+    [data-start] { flex: 1; min-height: 96px; font-size: 26px; }
+  </style>
+  <script>import '../../../client/talk.ts';</script>
+</Page>

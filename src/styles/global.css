@@ -80,5 +80,5 @@ dialog > [data-face] img { display: block; width: 100%; height: 100%; }
 .pending { background: var(--marigold); border-radius: 8px; padding: 0 8px; font-size: 18px; font-weight: 600; }
 @media (prefers-reduced-motion: no-preference) {
   .pop { animation: pop .35s ease-out; }
-  @keyframes pop { from { transform: scale(.7); } 60% { transform: scale(1.06); } }
+  @keyframes pop { from { transform: scale(.88); } 60% { transform: scale(1.06); } }
 }

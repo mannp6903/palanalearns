@@ -6,39 +6,48 @@ import Pic from '../../components/Pic.astro';
 import Say from '../../components/Say.astro';
 import Tile from '../../components/Tile.astro';
 import Village from '../../components/Village.astro';
-import { bothLanguages, href, langOf, t } from '../../lib/site.ts';
-import { LETTERS, WORD_LESSONS } from '../../lib/path.ts';
-import { pictureOf } from '../../lessons/children/stage-1.ts';
+import { bothLanguages, href, langOf, lessonsShown, optionalSteps, t } from '../../lib/site.ts';
+import Map from '../../components/Map.astro';
+import Today from '../../components/Today.astro';
+import { ALL_LETTERS } from '../../lib/path.ts';
+import { pictureUrl } from '../../lib/pictures.ts';
+import { lesson } from '../../lessons/children/index.ts';
 import { ANIMALS } from '../../client/animals.ts';
 export const getStaticPaths = bothLanguages;
 const lang = langOf(Astro.params.lang);
 const names = JSON.stringify(Object.fromEntries(ANIMALS.map((a) => [a, t(lang, `animal.${a}`)])));
+// What the kite shows for each step: the letter, or a picture.
+const sign = (id: string) => (ALL_LETTERS.includes(id) ? `letter.${id}` : id.startsWith('bara-') && id !== 'bara-all' ? `letter.k-${id.slice(5)}` : null);
+const made: Record<string, string> = { kite: 'i-star', made: 'i-pencil', hand: 'stop', story: 'i-story', talk: 'i-mouth', school: 'i-school' };
+const faces = JSON.stringify({
+  ...Object.fromEntries(lessonsShown.map(({ id }) => [id, sign(id) ? { l: t(lang, sign(id)!) } : { p: pictureUrl(lesson(id).pic) }])),
+  ...Object.fromEntries(Object.entries(made).map(([id, pic]) => [id, { p: pictureUrl(pic) }])),
+});
 ---
-<Page lang={lang} title="site.name" home class="home">
+<Page lang={lang} title="site.name" home class="home" bank={["yes.1", "plan.all"]}>
   <div class="sky">
     <h1>{t(lang, 'site.name')}</h1>
     <p class="hello" data-new>{t(lang, 'home.hello')}</p>
-    <svg class="kite-string" data-kite-string viewBox="0 0 360 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M180 200Q256 320 184 397" fill="none" stroke="#14274A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+    <svg class="kite-string" data-new viewBox="0 0 360 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M180 200Q256 320 184 397" fill="none" stroke="#14274A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     <div class="kite-place" data-kite>
       <a class="kite-button" href={href(lang, 'animals/')} data-main><Kite />
         <span class="kite-face" data-step="new"><Pic name="i-play" /><b>{t(lang, 'home.play')}</b></span>
-        {LETTERS.map((l) => <span class="kite-face" data-step={l} hidden><b class="kite-letter" lang="gu">{t(lang, `letter.${l}`)}</b><b>{t(lang, 'home.go')}</b></span>)}
-        {WORD_LESSONS.map((l) => <span class="kite-face" data-step={l} hidden><Pic name={pictureOf(l)} /><b>{t(lang, 'home.go')}</b></span>)}
-        <span class="kite-face" data-step="made" hidden><Pic name="i-pencil" /><b>{t(lang, 'home.go')}</b></span>
-        <span class="kite-face" data-step="kite" hidden><Pic name="i-star" /><b>{t(lang, 'home.go')}</b></span>
+        <span class="kite-face" data-step="next"><b class="kite-letter" lang="gu" data-kite-letter hidden></b><img class="kite-pic" data-kite-pic alt="" width="74" height="74" hidden /><b>{t(lang, 'home.go')}</b></span>
       </a>
       <div data-new><Say lang={lang} keys={['home.hello', 'home.play']} class="kite-say" /></div>
-      <div data-back hidden><Say lang={lang} keys={['home.go']} class="kite-say" /></div>
+      <div data-back><Say lang={lang} keys={['home.go']} class="kite-say" /></div>
     </div>
-    <span class="flyer" data-face></span>
     <span class="spool" data-new><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6v48" stroke="#8A5A34" stroke-width="7" stroke-linecap="round"/><path d="M14 16h32v28H14z" fill="#FFB81C"/><path d="M14 23h32M14 30h32M14 37h32" stroke="#14274A" stroke-width="2"/><path d="M10 13h40v6H10zM10 41h40v6H10z" fill="#C4125F"/></svg></span>
   </div>
-  <div class="ground"><Village /></div>
-  <div class="places stack" data-back hidden>
+  <div class="ground" data-new><Village /></div>
+  <div data-back><Map lang={lang} /></div>
+  <div class="places stack" data-back>
     <div data-easier hidden><Tile lang={lang} pic="i-child" word="home.easier" href={href(lang, 'lesson/ga/')} /></div>
-    <Tile lang={lang} pic="i-school" word="stage1.title" href={href(lang, 'stage/1/')} />
+    <Today lang={lang} />
+    {optionalSteps.includes('school') && <Tile lang={lang} pic="i-school" word="school.title" href={href(lang, 'school/')} />}
     <Tile lang={lang} pic="i-make" word="make.title" href={href(lang, 'make/')} />
   </div>
   <script type="application/json" data-names set:html={names} />
+  <script type="application/json" data-faces set:html={faces} />
   <script>import '../../client/home.ts';</script>
 </Page>

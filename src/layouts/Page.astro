@@ -1,20 +1,25 @@
 ---
 // Every page: language switch, Help, Home with the child's animal, and Parents at the bottom.
+import { createHash } from 'node:crypto';
 import '../styles/global.css';
 import Pic from '../components/Pic.astro';
 import Say from '../components/Say.astro';
-import { asset, href, MODE, sounds, t, TODAY } from '../lib/site.ts';
+import { asset, href, MODE, optionalSteps, sounds, t, TODAY } from '../lib/site.ts';
 import type { Lang } from '../lib/words.ts';
 interface Props { lang: Lang; title: string; path?: string; bank?: string[]; video?: boolean; home?: boolean; plain?: boolean; class?: string }
 const { lang, title, path = '', bank = [], video = false, home = false, plain = false, class: cls } = Astro.props;
 const to: Lang = lang === 'gu' ? 'en' : 'gu';
+// Home looks different for a child who was here before. This one line runs before the page is drawn, so nothing jumps.
+// The safety rule allows exactly this text and no other code inside a page.
+const FIRST_LOOK = "try{localStorage.getItem('palana:last')&&document.documentElement.classList.add('known')}catch{}";
+const only = home ? ` 'sha256-${createHash('sha256').update(FIRST_LOOK).digest('base64')}'` : '';
 const rules = [
-  "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self'", "connect-src 'self'",
+  "default-src 'none'", `script-src 'self'${only}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self'", "connect-src 'self'",
   `frame-src ${video ? 'https://www.youtube-nocookie.com' : "'none'"}`, "form-action 'none'", "base-uri 'none'",
 ].join('; ');
 ---
 <!doctype html>
-<html lang={lang} data-built={TODAY} data-base={asset('')} data-lang={lang} data-mode={MODE}>
+<html lang={lang} data-built={TODAY} data-base={asset('')} data-lang={lang} data-mode={MODE} data-has={optionalSteps.join(' ')}>
   <head>
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content={rules} />
@@ -24,6 +29,7 @@ const rules = [
     {MODE === 'test' && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={t(lang, 'site.about')} />
     <link rel="icon" type="image/svg+xml" href={asset('kite.svg')} />
+    {home && <script is:inline set:html={FIRST_LOOK} />}
     <title>{home ? t(lang, 'site.name') : `${t(lang, title)} | ${t(lang, 'site.name')}`}</title>
   </head>
   <body class={cls}>

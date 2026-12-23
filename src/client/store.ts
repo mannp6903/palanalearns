@@ -1,10 +1,14 @@
 // What the phone remembers. Only on this phone, one record for each animal (SPEC section 16).
 // If storage is full or blocked, the site still works and just does not remember.
 import type { Child } from '../lib/path.ts';
+import { localDay } from '../lib/link-rules.ts';
 import { ANIMALS } from './animals.ts';
 
-export interface Day { d: string; s: number; told: boolean }
-export interface Saved extends Child { traces: Record<string, number[][]>; kite?: Record<string, number>; day?: Day }
+/** One day: active seconds, whether the kind "enough for today" was said, and the daily plan (learn, act, show). */
+export interface Day { d: string; s: number; told: boolean; learn?: boolean; act?: boolean; show?: boolean }
+export interface Saved extends Child { traces: Record<string, number[][]>; kite?: Record<string, number>; day?: Day; tale?: Frame[]; talk?: string[] }
+/** One picture of the child's own story: place, who, who else, thing. Numbers from the lists in src/lessons/scenes.ts, -1 is nothing. */
+export type Frame = [place: number, who: number, friend: number, thing: number];
 
 const memory = new Map<string, string>();
 function get(key: string): string | null {
@@ -35,9 +39,15 @@ export function save(animal: string | null, change: (s: Saved) => void): Saved {
   if (animal) set(`a:${animal}`, JSON.stringify(s));
   return s;
 }
-export const finish = (animal: string | null, step: string) => save(animal, (s) => { if (!s.done.includes(step)) s.done.push(step); });
+/** Today's record. A new day starts empty: nothing is lost and nothing is counted against the child. */
+export const today = (s: Saved): Day => (s.day?.d === localDay() ? s.day : { d: localDay(), s: 0, told: false });
+export const mark = (animal: string | null, part: 'learn' | 'act' | 'show') => save(animal, (s) => { s.day = { ...today(s), [part]: true }; });
+export const finish = (animal: string | null, step: string) => save(animal, (s) => { if (!s.done.includes(step)) s.done.push(step); s.day = { ...today(s), learn: true }; });
 export const hasRecord = (animal: string) => get(`a:${animal}`) !== null;
 export function clear(animal: string) {
   memory.delete(`a:${animal}`);
   try { localStorage.removeItem(`palana:a:${animal}`); } catch { /* blocked */ }
 }
+/** The 3D village: null = when the phone can do it, "off" = the child chose 2D, "slow" = it ran too slowly here. */
+export const get3d = (): string | null => get('3d') || null;
+export const set3d = (v: 'off' | 'slow' | null) => set('3d', v ?? '');

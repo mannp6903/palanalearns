@@ -1,41 +1,58 @@
-import { isOpen, nextStep } from '../lib/path.ts';
+import { isOpen } from '../lib/path.ts';
+import { nextFor } from './steps.ts';
 import { finish, lastAnimal, load } from './store.ts';
 import { drawGlyph, drawTraced, FONT } from './paper.ts';
 import { sayKeys, text } from './sound.ts';
 
 const animal = lastAnimal();
 const child = load(animal);
-const next = nextStep(child);
+const next = nextFor(child);
 const note = document.querySelector('[data-path-note]')!;
-for (const li of document.querySelectorAll<HTMLElement>('[data-lesson-id]')) {
+const all = <T extends HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
+// The next step shines. When that step is somewhere else (the kite game, Stage 0), the first lesson here that the child can do shines instead.
+const steps = all('[data-lesson-id]').map((li) => li.dataset.lessonId!);
+const shine = steps.includes(next) ? next : steps.find((id) => isOpen(child, id) && !child.done.includes(id));
+for (const li of all('[data-lesson-id]')) {
   const id = li.dataset.lessonId!;
   const open = isOpen(child, id);
   li.classList.toggle('done', child.done.includes(id));
-  li.classList.toggle('now', id === next);
+  li.classList.toggle('now', id === shine);
   li.classList.toggle('shut', !open);
   li.querySelector('a')!.addEventListener('click', (e) => {
     if (open) return;
     e.preventDefault(); note.textContent = text('stage1.locked'); sayKeys('stage1.locked');
-    document.querySelector<HTMLElement>('.now')?.scrollIntoView({ block: 'center' });
+    fold(here, true); (document.querySelector('.now') ?? note).scrollIntoView({ block: 'center' });
   });
 }
+// A long stage has parts. The one with the next lesson is open, or else the last one this child has reached.
+const groups = all('[data-group]');
+const fold = (g: HTMLElement, open: boolean) => { g.querySelector<HTMLElement>('[data-path]')!.hidden = !open; g.querySelector('[data-fold]')?.setAttribute('aria-expanded', String(open)); };
+const here = groups.find((g) => g.querySelector('.now')) ?? [...groups].reverse().find((g) => g.querySelector('li:not(.shut)')) ?? groups[0];
+if (groups.length > 1) for (const g of groups) { fold(g, g === here); g.querySelector('[data-fold]')!.addEventListener('click', () => fold(g, !!g.querySelector<HTMLElement>('[data-path]')!.hidden)); }
+
+// Stage 0: the helping hand is made on paper.
+document.querySelector('[data-hand]')?.addEventListener('click', () => { finish(animal, 'hand'); document.querySelector('[data-hand-note]')!.textContent = text('yes.1'); sayKeys('yes.1'); });
 
 // "I made this": a poster of the child's own letters, made and kept only on this phone.
-const canvas = document.querySelector<HTMLCanvasElement>('[data-poster]')!;
-const letters = (JSON.parse(canvas.dataset.letters!) as [string, string][]);
-if (letters.some(([id]) => child.traces[id]?.length)) {
+const canvas = document.querySelector<HTMLCanvasElement>('[data-poster]');
+const letters = (JSON.parse(canvas?.dataset.letters ?? '[]') as [string, string][]);
+const FIRST = 10;
+if (canvas && letters.some(([id]) => child.traces[id]?.length)) {
   document.querySelector<HTMLElement>('[data-made-empty]')!.hidden = true;
   document.querySelector<HTMLElement>('[data-made-full]')!.hidden = false;
   const c = canvas.getContext('2d')!;
   const colours = ['#C4125F', '#0B6E82', '#1E7B45', '#D45A00'];
   c.fillStyle = '#DDF1FB'; c.fillRect(0, 0, 900, 1120);
   c.fillStyle = '#14274A'; c.font = `800 64px ${FONT}`; c.textAlign = 'center'; c.fillText(canvas.dataset.title!, 450, 104);
-  letters.forEach(([id, glyph], i) => {
-    const row = Math.floor(i / 3), size = 230, x = (i === 9 ? 1 : i % 3) * 280 + 55, y = row * 240 + 150;
+  // First the ten first letters, big. When the child has written more, all 35 letters, smaller.
+  const many = letters.slice(FIRST).some(([id]) => child.traces[id]?.length);
+  const size = many ? 126 : 222;
+  (many ? letters : letters.slice(0, FIRST)).forEach(([id, glyph], i) => {
+    const x = many ? (i % 5) * 162 + 63 : (i === 9 ? 1 : i % 3) * 280 + 59, y = many ? Math.floor(i / 5) * 136 + 150 : Math.floor(i / 3) * 240 + 150;
     c.save(); c.translate(x, y);
-    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(0, 0, size, 222, 28); c.fill();
-    drawGlyph(c, glyph, 222, '#E3EAF0');
-    if (child.traces[id]?.length) drawTraced(c, glyph, child.traces[id], 222, colours[i % 4]);
+    c.fillStyle = '#fff'; c.beginPath(); c.roundRect(0, 0, size, size, size / 8); c.fill();
+    drawGlyph(c, glyph, size, '#E3EAF0');
+    if (child.traces[id]?.length) drawTraced(c, glyph, child.traces[id], size, colours[i % 4]);
     c.restore();
   });
   document.querySelector('[data-keep]')!.addEventListener('click', () => canvas.toBlob((b) => {

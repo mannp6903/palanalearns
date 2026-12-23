@@ -1,0 +1,23 @@
+---
+// A button that opens a hidden part of the page. For bigger children it says the lowest age aloud,
+// because a small child cannot read the sign. Also used for the exams card in Help with school.
+import LinkTile from './LinkTile.astro';
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import { ageKey, sounds, t, type ShownLink } from '../lib/site.ts';
+import { lowestAge } from '../lib/resource-file.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; links: ShownLink[]; title: string; pic: string; age?: boolean }
+const { lang, links, title, pic, age = false } = Astro.props;
+const youngest = [...links].sort((a, b) => (lowestAge(a) ?? 0) - (lowestAge(b) ?? 0))[0];
+const sign = age ? ageKey(youngest) : null;
+const say = [title, ...(sign ? [sign] : [])];
+---
+<div class="door" data-links hidden>
+  <div class="tile"><button type="button" class="tile-main" data-door={sounds(lang, ...say)} aria-expanded="false"><Pic name={pic} /><span class="tile-text"><span class="word">{t(lang, title)}</span>{sign && <span class="door-age"><Pic name="i-age" /><span>{t(lang, sign)}</span></span>}</span></button><Say lang={lang} keys={say} /></div>
+  <div class="grid" data-door-panel hidden>{links.map((link) => <LinkTile lang={lang} link={link} />)}</div>
+</div>
+<style>
+  .door { margin-top: 14px; display: grid; gap: 12px; }
+  .door-age { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; } .door-age :global(.pic) { width: 30px; }
+</style>

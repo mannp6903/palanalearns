@@ -1,31 +1,158 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { height, isOpen, LESSONS, LETTERS, nextStep, placeFor, stepsFor } from '../../src/lib/path.ts';
-import { cardsFor, START_GAME } from '../../src/lessons/children/stage-1.ts';
+import { existsSync, readFileSync } from 'node:fs';
+import { ALL_LESSONS, ALL_LETTERS, BARAKHADI, easierFor, height, isOpen, LETTERS, nextStep, OPTIONAL, placeFor, placeReached, sinceStage0, STAGE_0, stepsFor, type Child } from '../../src/lib/path.ts';
+import { START_GAME } from '../../src/lessons/children/stage-1.ts';
+import { cardKeys, cardPictures, lesson, LESSON_LIST, SAFETY_LESSONS } from '../../src/lessons/children/index.ts';
+import { SCENES } from '../../src/lessons/scenes.ts';
+import { safetyKeys, safetyReady, safetyVersion } from '../../src/lib/safety.ts';
+import { schoolCards, STDS } from '../../src/lib/school.ts';
+import type { Resource } from '../../src/lib/resource-file.ts';
 import { believeNames, judge, judgeYouTube, siteOf, titleOf, type Verdict } from '../../src/lib/link-check.ts';
 import { applyHelper, readHelperMessage, writeHelperMessage } from '../../src/lib/helper-result.ts';
 import { isOpenable, type Status } from '../../src/lib/link-rules.ts';
 
 test('first letters are in school order', () => assert.deepEqual([...LETTERS], ['ga', 'ma', 'na', 'ja', 'va', 'ra', 'sa', 'da', 'ka', 'ba']));
+test('all 35 letters are taught once, and no lesson is in two places', () => {
+  assert.equal(new Set(ALL_LETTERS).size, 35);
+  assert.equal(new Set(ALL_LESSONS).size, ALL_LESSONS.length);
+  for (const l of ALL_LETTERS) assert.ok(ALL_LESSONS.includes(l), l);
+});
+const STARTS = ['ga', 'words-1', 'stage-2', 'stage-3', 'stage-4'] as const;
 test('the starting game has 6 cards and sends every miss somewhere real', () => {
   assert.equal(START_GAME.length, 6);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(placeFor), ['ga', 'ga', 'words-1', 'stage-2', 'stage-3', 'stage-3', 'stage-4']);
-  for (let i = 1; i <= 7; i++) { const s = placeFor(i); assert.ok([...LESSONS, 'made', 'kite'].includes(nextStep({ start: s, done: [] }) as never), s); }
+  assert.deepEqual(STARTS.map((start) => nextStep({ start, done: [] })), ['ga', 'words-1', 'num-1', 'en-1', 'school']);
 });
 test('the path always has a next step, nothing is locked for ever, and the kite only goes up', () => {
-  for (const start of ['ga', 'words-1', 'stage-2', 'stage-3', 'stage-4'] as const) {
-    const done: string[] = []; let high = height({ start, done });
-    for (const step of stepsFor(start)) { assert.equal(nextStep({ start, done }), step); assert.ok(step === 'made' || step === 'kite' || isOpen({ start, done }, step)); done.push(step); const h = height({ start, done }); assert.ok(h > high); high = h; }
-    assert.equal(high, 1); assert.equal(nextStep({ start, done }), 'kite');
+  // With everything, and as on a live site where no safety lesson is approved and no school link may be shown.
+  for (const has of [OPTIONAL, ['me-ask', 'me-again', 'hand']]) for (const start of STARTS) {
+    const done: string[] = []; let high = height({ start, done }), sinceZero = 0;
+    const all = new Set([...stepsFor(start), ...STAGE_0, 'hand'].filter((s) => !OPTIONAL.includes(s) || has.includes(s)));
+    while (done.length < all.size) {
+      const step = nextStep({ start, done }, has);
+      assert.ok(all.has(step) && !done.includes(step), `${start}: ${step} comes twice or should not be here`);
+      if (ALL_LESSONS.includes(step)) assert.ok(isOpen({ start, done }, step), `${start}: ${step} is locked`);
+      const zero = (STAGE_0 as readonly string[]).includes(step) || step === 'hand';
+      if (zero) sinceZero = 0; else if (step !== 'made') sinceZero++;
+      assert.ok(sinceZero <= 3 || [...STAGE_0, 'hand'].filter((s) => has.includes(s)).every((s) => done.includes(s)), `${start}: more than three steps without Stage 0`);
+      done.push(step); const h = height({ start, done }); assert.ok(h > high && h < 1); high = h;
+    }
+    assert.ok(['kite', 'school'].includes(nextStep({ start, done }, has)));
   }
 });
-test('every letter lesson has 6 to 8 cards, and words use only letters already learned', () => {
-  const gu = JSON.parse(readFileSync('src/i18n/gu.json', 'utf8')); const known: string[] = [];
-  for (const id of LESSONS) {
-    const cards = cardsFor(id); assert.ok(cards.length >= 6 && cards.length <= 8, `${id}: ${cards.length}`); assert.equal(cards.at(-1)!.type, 'surprise');
-    if ((LETTERS as readonly string[]).includes(id)) known.push(gu[`letter.${id}`]);
-    for (const c of cards) if (c.type === 'read') { const w = gu[`word.${c.word}`]; assert.ok(w, JSON.stringify(c)); for (const ch of w) assert.ok(known.includes(ch), `${id}: ${w} uses ${ch} before it is taught`); }
+test('Stage 0 comes after any three finished things, and a safety lesson approved later still comes', () => {
+  assert.equal(nextStep({ start: 'ga', done: ['ga', 'ma', 'na'] }), 'me-ask');
+  assert.equal(nextStep({ start: 'stage-4', done: ['school', 'kite'] }), 'talk');
+  assert.equal(nextStep({ start: 'ga', done: ['ga', 'ma', 'na'] }, ['me-again']), 'me-again');
+  assert.equal(sinceStage0(['ga', 'me-ask', 'ma', 'made']), 1);
+  const done = [...stepsFor('stage-3'), 'me-ask', 'me-again', 'hand'];
+  assert.equal(nextStep({ start: 'stage-3', done }, ['me-ask', 'me-again', 'hand', 'safe-body']), 'safe-body');
+});
+test('something easier: one place lower, a lesson to do there, and nothing gets locked again', () => {
+  for (const [from, to] of [['stage-4', 'stage-3'], ['stage-3', 'stage-2'], ['stage-2', 'words-1'], ['words-1', 'ga']] as const) for (const done of [[], ['en-1'], ['num-1']]) {
+    const child: Child = { start: from, done }, down = easierFor(child); assert.equal(down.start, to); assert.equal(down.easier, false); assert.ok(ALL_LESSONS.includes(nextStep(down)), nextStep(down));
+    for (const l of ALL_LESSONS) if (isOpen(child, l)) assert.ok(isOpen(down, l), `${from} to ${to}: ${l} was open`);
+    assert.ok(isOpen(down, nextStep(down)));
+    // Twice down: still everything open that ever was.
+    const twice = easierFor(down); for (const l of ALL_LESSONS) if (isOpen(child, l)) assert.ok(isOpen(twice, l), `twice from ${from}: ${l}`);
+  }
+});
+test('the map: a place opens when its first lesson does', () => {
+  assert.deepEqual(STARTS.map((start) => placeReached({ start, done: [] })), [1, 1, 2, 3, 3]);
+  assert.equal(isOpen({ start: 'ga', done: [] }, 'num-1'), false); assert.equal(isOpen({ start: 'ga', done: [] }, 'safe-sad'), true);
+});
+
+const words = { gu: JSON.parse(readFileSync('src/i18n/gu.json', 'utf8')) as Record<string, string>, en: JSON.parse(readFileSync('src/i18n/en.json', 'utf8')) as Record<string, string> };
+test('every lesson has 6 to 8 cards, ends with a surprise, and all its words and pictures exist', () => {
+  for (const l of LESSON_LIST) {
+    assert.ok(l.cards.length >= 6 && l.cards.length <= 8, `${l.id}: ${l.cards.length} cards`); assert.equal(l.cards.at(-1)!.type, 'surprise');
+    for (const c of l.cards) {
+      for (const k of cardKeys(c)) assert.ok(words.gu[k] && words.en[k], `${l.id}: no words for ${k}`);
+      const { pics, scenes } = cardPictures(c);
+      for (const s of scenes) assert.ok(SCENES[s], `${l.id}: no scene ${s}`);
+      for (const p of [l.pic, ...pics]) assert.ok(existsSync(`src/art/${p}.svg`), `${l.id}: no picture ${p}`);
+    }
+  }
+  for (const s of Object.values(SCENES)) for (const p of [s.bg, ...s.on.map(([x]) => x)]) assert.ok(existsSync(`src/art/${p}.svg`), p);
+});
+test('every question has a right answer, and never the same answer twice', () => {
+  for (const l of LESSON_LIST) for (const c of l.cards) {
+    const where = `${l.id} ${c.type}`;
+    if (c.type === 'pick') { assert.ok(c.options.length >= 2 && c.options.some((o) => o.right), where); assert.equal(new Set(c.options.map((o) => o.pic ?? o.key)).size, c.options.length, where); if (c.options.every((o) => o.right)) assert.ok(c.good, where); }
+    if (c.type === 'find') {
+      assert.equal(new Set([c.letter, ...c.others]).size, 3, where);
+      // Short and long i, short and long u, and the two sh letters sound the same, so a child cannot choose between them by ear.
+      const sound = (x: string) => (words.gu[`letter.${x}`] ?? x).replace(/િ/g, 'ી').replace(/ુ/g, 'ૂ').replace('ઇ', 'ઈ').replace('ઉ', 'ઊ').replace('ષ', 'શ');
+      assert.equal(new Set([c.letter, ...c.others].map(sound)).size, 3, `${where} ${c.letter}: two answers sound the same`);
+    }
+    if (c.type === 'choose' || c.type === 'read') {
+      assert.equal(new Set([c.word, ...c.others]).size, 3, where);
+      if (c.type === 'choose') { const starts = (w: string) => (c.inside ? words.gu[`word.${w}`].includes(words.gu[`letter.${c.letter}`]) : words.gu[`word.${w}`].startsWith(words.gu[`letter.${c.letter}`])); assert.ok(starts(c.word), `${where} ${c.word}`); for (const o of c.others) assert.ok(!starts(o), `${where}: ${o} is right too`); }
+    }
+    if (c.type === 'howmany') assert.equal(new Set([c.n, ...c.others]).size, 3, where);
+    if (c.type === 'sum') { const right = c.from + c.change; assert.ok(right > 0 && right <= 20); assert.equal(new Set([right, ...c.others]).size, 3, where); }
+  }
+});
+test('a child is only asked to read words made of letters and signs already taught', () => {
+  const known = new Set<string>();
+  for (const id of ALL_LESSONS.filter((l) => !(STAGE_0 as readonly string[]).includes(l))) {
+    if (ALL_LETTERS.includes(id)) known.add(words.gu[`letter.${id}`]);
+    if ((BARAKHADI as readonly string[]).includes(id) && id !== 'bara-all') known.add(words.gu[`letter.k-${id.slice(5)}`].slice(1));
+    for (const c of lesson(id).cards) if (c.type === 'read') {
+      // Two letters are written with more than one sign. They are taught as one.
+      const w = words.gu[`word.${c.word}`]; let rest = w; for (const k of known) if (k.length > 1) rest = rest.replaceAll(k, ''); for (const ch of rest) assert.ok(known.has(ch), `${id}: ${w} uses ${ch} before it is taught`);
+    }
+  }
+});
+test('the stories only use letters and signs already taught, or a word the child met with its picture', () => {
+  const known = new Set(['અ']), met = new Set<string>();
+  for (const id of [...ALL_LETTERS, ...BARAKHADI]) for (const c of lesson(id).cards) {
+    if (c.type === 'see') known.add(words.gu[`letter.${c.letter}`]); if (c.type === 'meet') met.add(words.gu[`word.${c.word}`]);
+    if (c.type === 'sign') known.add(words.gu[`letter.${c.made}`].slice(1));
+  }
+  for (const [k, line] of Object.entries(words.gu)) if (/^story\.\d/.test(k)) for (const word of line.split(/[\s.,:!?]+/).filter((w) => w && !met.has(w))) {
+    let rest = word; for (const x of known) if (x.length > 1) rest = rest.replaceAll(x, '');
+    for (const ch of rest) assert.ok(known.has(ch), `${k}: ${word} uses ${ch === '્' ? 'joined letters' : ch}, which no lesson teaches`);
+  }
+});
+test('numbers are counted in small steps, and the words of an English line can be put in order', () => {
+  const seen = new Set<number>();
+  for (const l of LESSON_LIST) for (const c of l.cards) {
+    if (c.type === 'count') seen.add(c.n);
+    if (c.type === 'howmany' && c.n <= 10) assert.ok(c.n <= Math.max(...seen) + 1, `${l.id}: ${c.n}`);
+    if (c.type === 'order') { const parts = words.en[c.line].split(' '); assert.ok(parts.length >= 3 && parts.length <= 6, c.line); assert.equal(words.gu[c.line], words.en[c.line], c.line); }
+  }
+});
+test('Help with school: at most 6 cards, and only what fits the class', () => {
+  const list: Resource[] = JSON.parse(readFileSync('src/data/resources.json', 'utf8')); const links = list.filter((r) => r.places.includes('school'));
+  const ids = (std: number) => { const { cards, exams } = schoolCards(links, std); return [cards.map((c) => c.link.id), exams.map((r) => r.id), cards.map((c) => c.tip)] as const; };
+  for (const std of STDS) {
+    const { cards, exams } = schoolCards(links, std); assert.ok(cards.length + (exams.length ? 1 : 0) <= 6, String(std)); assert.ok(cards.length >= 3);
+    for (const r of [...cards.map((c) => c.link), ...exams]) assert.ok((r.stdMin ?? 1) <= std && (r.stdMax ?? 12) >= std, `${r.id} in ${std}`);
+    assert.equal(cards.some((c) => c.link.account), false, 'items with an account are only on the exams card');
+  }
+  assert.deepEqual(ids(1), [['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-gujarati-maths'], [], ['std.1', 'channel.5', 'std.1']]);
+  assert.deepEqual(ids(5)[0], ['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-india', 'phet-in-gujarati']); assert.deepEqual(ids(5)[1], ['state-examination-board-gujarat', 'navodaya-vidyalaya', 'digital-gujarat']);
+  assert.deepEqual(ids(9)[2], ['std.9', 'channel.9', 'std.9', undefined]); assert.deepEqual(ids(9)[1], ['national-scholarship-portal', 'digital-gujarat']);
+  assert.ok(ids(11)[0].includes('khan-academy-india')); assert.ok(ids(12)[1].includes('mysy')); assert.ok(!ids(8)[1].includes('mysy'));
+});
+test('safety lessons: both approvals, and any change makes the whole lesson a draft again', () => {
+  const pic = (n: string) => readFileSync(`src/art/${n}.svg`, 'utf8');
+  assert.deepEqual(SAFETY_LESSONS.map((l) => l.id), ['safe-body', 'safe-phone', 'safe-tease', 'safe-sad']);
+  for (const l of SAFETY_LESSONS) {
+    const end = l.cards.at(-2)!; assert.equal(end.type, 'safe'); if (end.type !== 'safe') return;
+    // A number that a line names has its button on the same card.
+    for (const c of l.cards) for (const k of cardKeys(c)) for (const n of words.gu[k].match(/\d{4,}/g) ?? []) assert.ok(c.type === 'safe' && c.number === n, `${l.id}: no button for ${n}`);
+    for (const k of ['safe.all.1', 'safe.all.2', 'safe.all.3']) assert.ok(end.lines.includes(k), `${l.id} must say: not your fault, tell an adult, call`);
+    const v = safetyVersion(l, words.gu, words.en, pic), keys = safetyKeys(l);
+    const who = { approvedBy: 'TT', approvedOn: '2027-01-02' }, ok = { ...who, role: 'teacher', approvedVersion: v };
+    const lines = Object.fromEntries(keys.map((k) => [k, { ...who, approvedText: words.gu[k] }]));
+    assert.equal(safetyReady(l, v, ok, lines, words.gu), true);
+    for (const wrong of [undefined, { ...ok, role: 'friend' }, { ...ok, approvedBy: ' ' }, { ...ok, approvedOn: 'today' }, { ...ok, approvedVersion: 'old' }]) assert.equal(safetyReady(l, v, wrong, lines, words.gu), false);
+    assert.equal(safetyReady(l, v, ok, { ...lines, [keys[0]]: { ...who, approvedText: 'x' } }, words.gu), false);
+    assert.notEqual(v, safetyVersion(l, { ...words.gu, [keys[1]]: 'x' }, words.en, pic)); assert.notEqual(v, safetyVersion(l, words.gu, { ...words.en, 'safe.all.3': 'x' }, pic));
+    assert.notEqual(v, safetyVersion(l, words.gu, words.en, (n) => `${pic(n)} `)); assert.notEqual(v, safetyVersion({ ...l, cards: l.cards.slice(1) }, words.gu, words.en, pic));
   }
 });
 

@@ -1,12 +1,16 @@
-// Takes a picture of every page at 360px, in both languages.  node scripts/screenshots.ts [folder] [address]
+// Takes a picture of every page at 360px, in both languages.  node scripts/screenshots.ts [folder] [address] [only names with this text]
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { ALL_LESSONS, paint, pretendVoices, remember } from '../tests/browser/helpers.ts';
+import { ALL_LESSONS, ALL_LETTERS } from '../src/lib/path.ts';
+import { lesson } from '../src/lessons/children/index.ts';
+import { DRAW_3D, paint, pretendVoices, remember } from '../tests/browser/helpers.ts';
 
 const out = process.argv[2] ?? '.shots';
 const site = process.argv[3] ?? 'http://localhost:4321/';
+const only = new RegExp(process.argv[4] ?? '');
+let missed = 0;
 mkdirSync(out, { recursive: true });
-const child = (done: string[], more = {}) => ({ start: 'ga', done, traces: {}, ...more });
+const child = (done: readonly string[], more = {}) => ({ start: 'ga', done, traces: {}, ...more });
 type Shot = { name: string; path: string; record?: object; act?: (p: Page) => Promise<void>; whole?: boolean };
 const next = async (p: Page, n: number) => { for (let i = 0; i < n; i++) await p.locator('[data-next]').click(); };
 const wave = (seed: number) => [Array.from({ length: 60 }, (_, i) => (i % 2 ? 8 + (i / 60) * 86 : (Math.floor(i / 2) % 2 ? 92 : 8) + seed))];
@@ -45,20 +49,46 @@ const shots: Shot[] = [
   { name: '32-day-done', path: 'lesson/ma/', record: child(['ga'], { day: { d: new Date().toLocaleDateString('en-CA'), s: 1000, told: false } }), act: async (p) => { await next(p, 6); await p.waitForTimeout(300); } },
   { name: '33-start-again', path: 'animals/', record: child(['ga']), act: async (p) => { await p.locator('[data-ask]').click(); } },
   { name: '34-made-empty', path: 'stage/1/#made', record: child(ALL_LESSONS), act: async (p) => { await p.locator('#made').scrollIntoViewIfNeeded(); } },
-  { name: '35-links-offline', path: 'stage/1/', record: child(['ga']), act: async (p) => { await p.context().setOffline(true); await p.locator('[data-links]').scrollIntoViewIfNeeded(); } },
+  { name: '35-links-offline', path: 'stage/1/', record: child(['ga']), act: async (p) => { await p.context().setOffline(true); await p.locator('[data-links]').first().scrollIntoViewIfNeeded(); } },
   { name: '36-go-offline', path: 'go/storyweaver-gujarati-stories/', act: async (p) => { await p.context().setOffline(true); } },
+  // Phase 2
+  { name: '40-home-2d', path: '', record: child(['ga', 'ma']), act: async (p) => { if (await p.locator('[data-to-2d]').isVisible()) await p.locator('[data-to-2d]').click(); }, whole: true },
+  { name: '41-home-3d', path: '?3d=keep', record: { start: 'stage-3', done: ['en-1'], traces: {} }, act: (p) => p.waitForTimeout(1500), whole: true },
+  { name: '42-home-today', path: '', record: child(['ga'], { day: { d: new Date().toLocaleDateString('en-CA'), s: 10, told: false, learn: true, show: true } }), act: async (p) => { await p.locator('[data-open=act]').click(); await p.locator('[data-panel=act]').scrollIntoViewIfNeeded(); } },
+  { name: '43-stage-0', path: 'stage/0/', record: child(['ga', 'ma', 'na']), act: (p) => p.locator('[data-door]').click(), whole: true },
+  { name: '44-stage-1-late', path: 'stage/1/', record: child([...ALL_LESSONS.slice(0, 24)], { traces: Object.fromEntries(ALL_LETTERS.slice(0, 16).map((l, i) => [l, wave(i)])) }), whole: true },
+  { name: '45-stage-2', path: 'stage/2/', record: { start: 'stage-2', done: ['num-1', 'num-2'], traces: {} }, whole: true },
+  { name: '46-stage-3', path: 'stage/3/', record: { start: 'stage-3', done: ['en-1'], traces: {} }, act: (p) => p.locator('[data-door]').click(), whole: true },
+  { name: '47-school', path: 'school/' },
+  { name: '48-school-1', path: 'school/1/', whole: true },
+  { name: '49-school-9', path: 'school/9/', act: (p) => p.locator('[data-door]').click(), whole: true },
+  { name: '50-story', path: 'make/story/', whole: true },
+  { name: '51-story-place', path: 'make/story/', act: (p) => p.locator('[data-tab=place]').click(), whole: true },
+  { name: '52-story-done', path: 'make/story/', act: async (p) => { for (let i = 0; i < 4; i++) await p.locator('[data-on]').click(); await p.waitForTimeout(700); }, whole: true },
+  { name: '53-talk', path: 'make/talk/', record: child([], { talk: ['like.kites', 'like.cricket', 'like.games'] }), whole: true },
+  { name: '54-talk-ready', path: 'make/talk/', record: child([], { talk: ['like.kites', 'like.cricket', 'like.games', 'can.run', 'can.read', 'learn.computers'] }), act: async (p) => { for (let i = 0; i < 3; i++) await p.locator('[data-on]').click(); }, whole: true },
+  { name: '55-talk-going', path: 'make/talk/?t=1500', record: child([], { talk: ['like.kites', 'like.cricket', 'like.games', 'can.run', 'can.read', 'learn.computers'] }), act: async (p) => { for (let i = 0; i < 3; i++) await p.locator('[data-on]').click(); await p.locator('[data-start]').click(); await p.waitForTimeout(500); } },
+  { name: '56-talk-done', path: 'make/talk/?t=200', record: child([], { talk: ['like.kites', 'like.cricket', 'like.games', 'can.run', 'can.read', 'learn.computers'] }), act: async (p) => { for (let i = 0; i < 3; i++) await p.locator('[data-on]').click(); await p.locator('[data-start]').click(); await p.waitForTimeout(700); }, whole: true },
+  { name: '57-go-tip', path: 'go/vande-gujarat/?tip=channel.7', whole: true },
+  { name: '58-go-account', path: 'go/digital-gujarat/', whole: true },
+  // Every card of every kind of new lesson
+  ...['me-ask', 'safe-body', 'safe-sad', 'chha', 'nna', 'words-5', 'bara-i', 'bara-all', 'num-1', 'num-4', 'num-5', 'num-6', 'num-7', 'story-1', 'story-3', 'en-1', 'en-2', 'en-5', 'en-8'].flatMap((id) => lesson(id).cards.map((c, i): Shot => ({
+    name: `L-${id}-${i + 1}-${c.type}`, path: `lesson/${id}/`, record: child(['ga']),
+    act: async (p) => { await next(p, i); if (c.type === 'surprise') await p.waitForTimeout(1800); if (c.type === 'count') for (const b of (await p.locator('.card:not([hidden]) [data-count] button').all()).slice(0, 3)) await b.click(); if (c.type === 'order') await p.locator('.card:not([hidden]) .word-button').first().click(); },
+  }))),
 ];
-const browser = await chromium.launch();
-const jobs = shots.flatMap((s) => (['gu', 'en'] as const).filter((l) => l === 'gu' || s.name !== '31-lost').map((lang) => ({ ...s, lang })));
+const browser = await chromium.launch({ args: DRAW_3D });
+const jobs = shots.filter((s) => only.test(s.name)).flatMap((s) => (['gu', 'en'] as const).filter((l) => l === 'gu' || s.name !== '31-lost').map((lang) => ({ ...s, lang })));
 await Promise.all(Array.from({ length: 4 }, async () => {
   for (let j = jobs.shift(); j; j = jobs.shift()) {
     const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
-    const page = await context.newPage();
+    const page = await context.newPage(); page.setDefaultTimeout(8000);
     await pretendVoices(page);
     if (j.record) await remember(page, 'mor', j.record);
     await page.goto(site + (j.lang === 'en' ? 'en/' : '') + j.path);
     await page.waitForTimeout(500);
-    await j.act?.(page);
+    // A picture that cannot be made is reported, and the others go on.
+    try { await j.act?.(page); } catch (e) { missed++; console.log(`COULD NOT DO ${j.name}-${j.lang}: ${String(e).split('\n')[0]}`); }
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${out}/${j.name}-${j.lang}.png`, fullPage: j.whole });
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -68,3 +98,4 @@ await Promise.all(Array.from({ length: 4 }, async () => {
 }));
 await browser.close();
 console.log(`Pictures are in ${out}/`);
+if (missed) process.exitCode = 1;

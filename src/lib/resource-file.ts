@@ -19,7 +19,7 @@ export interface Derived {
 }
 
 /** A row plus our own choices: where it is shown and which words it uses. */
-export interface Resource extends Derived { places: string[]; nameKey: string | null; tipKey: string | null; warningKeys: string[] }
+export interface Resource extends Derived { places: string[]; nameKey: string | null; warningKeys: string[] }
 
 export function parseRows(markdown: string): Row[] {
   const rows: Row[] = [];
@@ -84,7 +84,7 @@ export const lowestAge = (r: Pick<Derived, 'ageMin' | 'stdMin'>): number | null 
 export const allowedForChildren = (r: Derived): boolean => r.audience === 'child' && (lowestAge(r) ?? 0) < 18;
 
 export type Area = 'stage-0' | 'stage-1' | 'stage-2' | 'stage-3' | 'stage-4' | 'stage-5' | 'stage-6' | 'stage-7' | 'stage-8' | 'make' | 'explore';
-/** Should this item sit behind the "for bigger children" door in this part of the site? (SPEC section 8) */
+/** Should this item sit behind the "for bigger children" door in this part of the site? (SPEC section 8). Help with school has no door: there the Std decides. */
 export function behindDoor(r: Derived, area: Area): boolean {
   const age = lowestAge(r) ?? 0;
   if (r.withAdult || age >= 12) return true;

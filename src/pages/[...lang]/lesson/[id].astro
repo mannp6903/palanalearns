@@ -4,18 +4,23 @@ import Page from '../../../layouts/Page.astro';
 import LessonCard from '../../../components/LessonCard.astro';
 import GameCard from '../../../components/GameCard.astro';
 import Pic from '../../../components/Pic.astro';
-import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
-import { cardsFor, lessonIds, START_GAME } from '../../../lessons/children/stage-1.ts';
-export const getStaticPaths = () => bothLanguages().flatMap((l) => lessonIds.map((id) => ({ params: { ...l.params, id } })));
+import { bothLanguages, href, langOf, lessonsShown, safety, sounds, t } from '../../../lib/site.ts';
+import { START_GAME } from '../../../lessons/children/stage-1.ts';
+import { stageOf } from '../../../lib/path.ts';
+import type { Lesson } from '../../../lessons/children/types.ts';
+export const getStaticPaths = () => bothLanguages().flatMap((l) => lessonsShown.map((lesson) => ({ params: { ...l.params, id: lesson.id }, props: { lesson } })));
+const { lesson } = Astro.props as { lesson: Lesson };
 const lang = langOf(Astro.params.lang);
-const id = Astro.params.id as (typeof lessonIds)[number];
-const cards = cardsFor(id);
-const first = id === 'ga';
+const { id, cards } = lesson;
+const title = `stage${stageOf(id)}.title`;
+const has = (...types: string[]) => cards.some((c) => types.includes(c.type));
+const bank = ['yes.1', 'yes.2', 'yes.3', ...(has('trace', 'memory') ? ['try.good'] : []), ...(has('memory') ? ['do.compare'] : []), 'try.this', ...(id === 'ga' ? ['start.begin'] : [])];
 ---
-<Page lang={lang} title="stage1.title" path={`lesson/${id}/`} plain class="lesson" bank={['yes.1', 'yes.2', 'yes.3', 'try.this', 'try.good', 'do.compare', 'start.begin']}>
-  <h1 class="sr">{t(lang, 'stage1.title')}</h1>
+<Page lang={lang} title={title} path={`lesson/${id}/`} plain class="lesson" bank={bank}>
+  <h1 class="sr">{t(lang, title)}</h1>
+  {lesson.safety && !safety[id].ready && <p class="draft"><span class="pending">{t(lang, 'test.pending')}</span></p>}
   <div class="cards" data-lesson={id}>
-    {first && START_GAME.map((card, n) => <GameCard lang={lang} card={card} n={n} />)}
+    {id === 'ga' && START_GAME.map((card, n) => <GameCard lang={lang} card={card} n={n} />)}
     {cards.map((card, n) => <LessonCard lang={lang} card={card} n={n} />)}
   </div>
   <nav class="arrows" data-arrows aria-label={t(lang, 'ui.next')}>
