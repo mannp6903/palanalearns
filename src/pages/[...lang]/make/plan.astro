@@ -1,0 +1,39 @@
+---
+// "I made this" of Stage 8: my plan. The child chooses, writes it on paper at home and talks about it. It can always change.
+import '../../../styles/make.css';
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import Tile from '../../../components/Tile.astro';
+import Choice from '../../../components/Choice.astro';
+import Moves from '../../../components/Moves.astro';
+import Door from '../../../components/Door.astro';
+import { bothLanguages, href, langOf, linksFor, t } from '../../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+type Item = [id: string, word: string, pic: string];
+const list = (letter: string, items: [string, string][]): Item[] => items.map(([id, pic]) => [id, `future.${letter}.${id}`, pic]);
+const steps: { id: string; choose: number; list: Item[] }[] = [
+  { id: 'love', choose: 1, list: list('l', [['machine', 'gears'], ['people', 'hands'], ['nature', 'farmer'], ['art', 'i-song'], ['money', 'coin']]) },
+  { id: 'next', choose: 1, list: list('n', [['next', 'i-school'], ['sci', 'i-lab'], ['com', 'i-book'], ['iti', 'i-make'], ['dip', 'diploma'], ['college', 'scholar']]) },
+  { id: 'daily', choose: 2, list: list('d', [['read', 'reads'], ['maths', 'i-math'], ['english', 'i-english'], ['type', 'keyboard'], ['play', 'cricket']]) },
+  { id: 'help', choose: 1, list: list('h', [['teacher', 'teacher'], ['family', 'family'], ['friend', 'friends']]) },
+  { id: 'ai', choose: 1, list: list('a', [['leaf', 'sapling'], ['sound', 'dhol'], ['draw', 'i-pencil']]) },
+];
+const machine = linksFor('love').filter((l) => l.id === 'teachable-machine');
+---
+<Page lang={lang} title="future.title" path="make/plan/" class="plan-maker" bank={[...steps.map((s) => `future.${s.id}`), 'future.ready', 'yes.1']}>
+  <h1 class="sr">{t(lang, 'future.title')}</h1>
+  {steps.map((s, i) => <Choice lang={lang} step={s.id} ask={`future.${s.id}`} choose={s.choose} list={s.list} first={i === 0} />)}
+  <section data-step="ready" hidden>
+    <div class="ask"><h2>{t(lang, 'future.ready')}</h2><Say lang={lang} keys={['future.ready']} /></div>
+    <ol class="lines">{steps.flatMap((s) => s.list.map(([id, word, pic]) => <li data-line={`${s.id}.${id}`} hidden><Pic name={pic} /><span>{t(lang, word)}</span><Say lang={lang} keys={[word]} /></li>))}</ol>
+    <div class="small-print"><Pic name="i-again" /><p>{t(lang, 'future.change')}</p><Say lang={lang} keys={['future.change']} /></div>
+    <div class="last"><div class="pair"><button type="button" class="btn main" data-told><Pic name="i-yes" /><span>{t(lang, 'future.told')}</span></button><Say lang={lang} keys={['future.told']} /></div>
+      <p class="note" data-note role="status"></p></div>
+    <Tile lang={lang} pic="robot" word="teach.title" href={href(lang, 'make/teach/')} />
+    {machine.length > 0 && <Door lang={lang} links={machine} title="door.adult" pic="i-adult" age />}
+  </section>
+  <Moves lang={lang} />
+  <script>import '../../../client/plan.ts';</script>
+</Page>

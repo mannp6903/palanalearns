@@ -3,6 +3,7 @@ import { nextFor } from './steps.ts';
 import { finish, lastAnimal, load } from './store.ts';
 import { drawGlyph, drawTraced, FONT } from './paper.ts';
 import { sayKeys, text } from './sound.ts';
+import { startMadeIt } from './made-it.ts';
 
 const animal = lastAnimal();
 const child = load(animal);
@@ -30,8 +31,8 @@ const fold = (g: HTMLElement, open: boolean) => { g.querySelector<HTMLElement>('
 const here = groups.find((g) => g.querySelector('.now')) ?? [...groups].reverse().find((g) => g.querySelector('li:not(.shut)')) ?? groups[0];
 if (groups.length > 1) for (const g of groups) { fold(g, g === here); g.querySelector('[data-fold]')!.addEventListener('click', () => fold(g, !!g.querySelector<HTMLElement>('[data-path]')!.hidden)); }
 
-// Stage 0: the helping hand is made on paper.
-document.querySelector('[data-hand]')?.addEventListener('click', () => { finish(animal, 'hand'); document.querySelector('[data-hand-note]')!.textContent = text('yes.1'); sayKeys('yes.1'); });
+// Stage 0 and Stage 4: made with real hands, away from the phone.
+startMadeIt();
 
 // "I made this": a poster of the child's own letters, made and kept only on this phone.
 const canvas = document.querySelector<HTMLCanvasElement>('[data-poster]');

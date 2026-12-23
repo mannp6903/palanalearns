@@ -1,0 +1,31 @@
+---
+// One topic: at most 6 of the best links (src/lib/rules.ts stops the build if there are more), and something to make here.
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import Links from '../../../components/Links.astro';
+import Project from '../../../components/Project.astro';
+import { bothLanguages, href, langOf, t, topicsShown } from '../../../lib/site.ts';
+import { PROJECTS } from '../../../lib/love.ts';
+import type { Area } from '../../../lib/resource-file.ts';
+export const getStaticPaths = () => bothLanguages().flatMap((l) => topicsShown.map(([topic, pic]) => ({ params: { ...l.params, topic }, props: { pic } })));
+const lang = langOf(Astro.params.lang);
+const topic = Astro.params.topic as string;
+const OURS: Record<string, string> = { stories: 'story', science: 'toy', maths: 'cricket', english: 'talk', computers: 'game', ai: 'teach', art: 'tune', country: 'film', money: 'plan', signs: 'film' };
+const TIPS: Record<string, Record<string, string>> = { english: { 'read-along-by-google-app': 'english' } };
+const ours = PROJECTS.find((p) => p.step === OURS[topic])!;
+---
+<Page lang={lang} title={`explore.${topic}`} path={`explore/${topic}/`} bank={['go.phone']}>
+  <div class="ask"><span class="face-pic"><Pic name={Astro.props.pic} /></span><h1>{t(lang, `explore.${topic}`)}</h1><Say lang={lang} keys={[`explore.${topic}`]} /></div>
+  <div class="ours"><Project lang={lang} project={ours} /></div>
+  <div class="links"><Links lang={lang} area={`explore-${topic}` as Area} tips={TIPS[topic]} /></div>
+  <div data-no-link hidden class="none"><Pic name="i-clouds" /><div class="ask" data-when="online"><p>{t(lang, 'explore.none')}</p><Say lang={lang} keys={['explore.none']} /></div><div class="ask" data-when="offline" hidden><p>{t(lang, 'go.nonet')}</p><Say lang={lang} keys={['go.nonet']} /></div></div>
+  <div class="pair other"><a class="btn" href={href(lang, 'explore/')}><Pic name="i-back" /><span>{t(lang, 'explore.title')}</span></a><Say lang={lang} keys={['explore.title']} /></div>
+  <style>
+    .face-pic { width: 64px; flex: none; } .ours { margin-top: 14px; }
+    .links { min-height: 300px; }
+    .none { display: grid; justify-items: center; gap: 12px; margin: 10px 0 40px; } .none > :global(.pic) { width: 110px; } .none[hidden] { display: none; }
+    .other { margin-top: 22px; }
+  </style>
+  <script>import '../../../client/make-ticks.ts';</script>
+</Page>

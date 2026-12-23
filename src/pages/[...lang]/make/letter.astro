@@ -1,0 +1,43 @@
+---
+// "I made this" of Stage 5: a typed letter to someone at home. It stays on this phone: there is no form and nothing is sent.
+import '../../../styles/make.css';
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import Choice from '../../../components/Choice.astro';
+import Moves from '../../../components/Moves.astro';
+import { bothLanguages, langOf, t } from '../../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+const people: [string, string, string][] = [['ba', 'ba'], ['dada', 'dada'], ['mummy', 'mummy'], ['papa', 'papa'], ['all', 'family'], ['sir', 'teacher']].map(([id, pic]) => [id, `post.to.${id}`, pic]);
+const ideas = [1, 2, 3].map((n) => `post.idea.${n}`);
+---
+<Page lang={lang} title="post.title" path="make/letter/" class="letter-maker" bank={['post.to', 'post.write', 'post.ideas', 'post.ready', 'post.love', 'yes.1', ...people.map(([, k]) => k), ...ideas]}>
+  <h1 class="sr">{t(lang, 'post.title')}</h1>
+  <Choice lang={lang} step="to" ask="post.to" choose={1} list={people} first />
+  <section data-step="write" hidden>
+    <div class="ask"><h2>{t(lang, 'post.write')}</h2><Say lang={lang} keys={['post.write']} /></div>
+    <div class="paper"><p data-dear></p><textarea data-text rows="6" maxlength="600" aria-label={t(lang, 'post.write')} placeholder={t(lang, 'do.typeHere')} autocomplete="off" autocorrect="off" spellcheck="false"></textarea><p>{t(lang, 'post.love')}</p></div>
+    <div class="lead"><h3>{t(lang, 'post.ideas')}</h3><Say lang={lang} keys={['post.ideas']} /></div>
+    <div class="ideas">{ideas.map((k) => <div class="idea"><button type="button" class="btn" data-idea={k}><Pic name="i-pencil" /><span>{t(lang, k)}</span></button><Say lang={lang} keys={[k]} /></div>)}</div>
+    <div class="small-print"><Pic name="i-shield" /><p>{t(lang, 'post.stays')}</p><Say lang={lang} keys={['post.stays']} /></div>
+  </section>
+  <section data-step="ready" hidden>
+    <div class="ask"><h2>{t(lang, 'post.ready')}</h2><Say lang={lang} keys={['post.ready']} /></div>
+    <div class="paper done"><p data-dear></p><p class="words" data-words></p><p>{t(lang, 'post.love')}</p></div>
+    <div class="last"><div class="pair"><button type="button" class="btn main" data-read-it><Pic name="i-yes" /><span>{t(lang, 'post.read')}</span></button><Say lang={lang} keys={['post.read']} /></div>
+      <p class="note" data-note role="status"></p></div>
+  </section>
+  <Moves lang={lang} />
+  <style is:global>
+    .letter-maker .paper { margin-top: 12px; background: var(--white); border-radius: 6px 22px 22px 22px; border-bottom: 6px solid var(--line); padding: 14px 16px; display: grid; gap: 6px; font-size: 21px; font-weight: 600; }
+    .letter-maker .paper p:first-child { font-weight: 800; }
+    .letter-maker textarea { width: 100%; font: inherit; font-size: 21px; line-height: 36px; color: var(--ink); border: 0; padding: 0; resize: none; background: repeating-linear-gradient(transparent 0 34px, #C9D6E2 34px 36px); }
+    .letter-maker textarea::placeholder { color: #55617A; }
+    .letter-maker .words { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .letter-maker h3 { margin: 0; font-size: 20px; }
+    .letter-maker .ideas { display: grid; gap: 8px; } .letter-maker .idea { display: flex; align-items: center; gap: 8px; }
+    .letter-maker .idea .btn { flex: 1; justify-content: flex-start; font-size: 19px; min-height: 56px; padding: 6px 14px; text-align: left; } .letter-maker .idea .pic:first-child { width: 28px; }
+  </style>
+  <script>import '../../../client/letter.ts';</script>
+</Page>

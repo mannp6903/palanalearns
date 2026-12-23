@@ -3,7 +3,8 @@ import { problemsOn } from './controls.ts';
 import { card, finishLesson, paint, pretendVoices, remember, said, saved } from './helpers.ts';
 import { ALL_LESSONS, LESSONS, LETTERS, nextStep, stepsFor } from '../../src/lib/path.ts';
 
-const ADDRESS: Record<string, string> = { kite: 'make/kite-game/', made: 'stage/1/#made', hand: 'stage/0/#made', story: 'make/story/', talk: 'make/talk/', school: 'school/' };
+const ADDRESS: Record<string, string> = { kite: 'make/kite-game/', made: 'stage/1/#made', hand: 'stage/0/#made', story: 'make/story/', talk: 'make/talk/', school: 'school/',
+  experiment: 'stage/4/#made', letter: 'make/letter/', game: 'make/game/', teach: 'make/teach/', plan: 'make/plan/', love: 'love/' };
 const addressOf = (step: string) => `/${ADDRESS[step] ?? `lesson/${step}/`}`;
 
 test('two taps to the first lesson, it speaks by itself, and a child can finish it', async ({ page }) => {
@@ -42,8 +43,8 @@ test('the first card is ready within 10 seconds on a slow connection', async ({ 
   expect(s).toBeLessThan(10);
 });
 
-// All lessons of Stages 0 to 3, shared out over some tests, so they run side by side. Each one must also lead to the right next step.
-const PARTS = 10;
+// All lessons of Stages 0 to 8, shared out over some tests, so they run side by side. Each one must also lead to the right next step.
+const PARTS = 16;
 for (let part = 0; part < PARTS; part++) test(`every lesson can be finished and leads to the next step (${part + 1} of ${PARTS})`, async ({ page }) => {
   test.setTimeout(60_000);
   await pretendVoices(page);
@@ -78,7 +79,7 @@ test('after the first letters: the poster of the child\'s own letters, kept on t
 const places: [name: string, right: number, address: RegExp][] = [
   ['miss on card 1 starts at the first letter', 0, /lesson\/ga\/$/], ['miss on card 2 starts at the first letter', 1, /lesson\/ga\/$/],
   ['miss on card 3 starts at the first words', 2, /lesson\/words-1\/$/], ['miss on card 4 starts at numbers and stories', 3, /lesson\/num-1\/$/],
-  ['miss on card 5 starts at English', 4, /lesson\/en-1\/$/], ['miss on card 6 starts at English', 5, /lesson\/en-1\/$/], ['all six right goes to Help with school', 6, /school\/$/],
+  ['miss on card 5 starts at English', 4, /lesson\/en-1\/$/], ['miss on card 6 starts at English', 5, /lesson\/en-1\/$/], ['all six right starts at the first experiment', 6, /lesson\/sci-1\/$/],
 ];
 for (const [name, right, address] of places) test(`starting game: ${name}`, async ({ page }) => {
   await pretendVoices(page);

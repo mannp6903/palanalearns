@@ -16,7 +16,11 @@ const what = parseRows(readFileSync('docs/palana-resources.md', 'utf8')).find((r
 const videos = link.kind === 'youtube-playlist' ? playlistVideos(link, what) : [];
 const adultPage = link.places.every((p) => p === 'parents' || p === 'school') && link.places.includes('parents');
 const tips = TIPS[link.id] ?? [];
-const say = [link.nameKey!, ...signs.map((s) => s.key), ...(playable ? [link.kind === 'youtube-playlist' ? 'video.pick' : 'video.play'] : ['go.back', 'go.open'])];
+const WARN_PICTURES: Record<string, string> = {
+  'warn.ads': 'stop', 'warn.paid': 's-nomoney', 'warn.free': 's-nomoney', 'warn.computer': 'i-computer', 'warn.big': 's-phoneList', 'warn.codeGu': 'i-lang', 'warn.gujarati': 'i-lang',
+  'warn.share': 'i-shield', 'warn.soar': 's-lens', 'warn.dates': 'timetable', 'warn.id': 's-cv', 'warn.camera': 's-phoneCam',
+};
+const say = [link.nameKey!, ...link.warningKeys, ...signs.map((s) => s.key), ...(playable ? [link.kind === 'youtube-playlist' ? 'video.pick' : 'video.play'] : ['go.back', 'go.open'])];
 ---
 <Page lang={lang} title="go.title" path={`go/${link.id}/`} class="go" video={playable} bank={['video.done', 'go.phone', 'home.go']}>
   <div hidden data-link={link.id} data-opened={link.opened} {...(link.kind === 'app' && link.data === 'OFF' ? { 'data-phone': '' } : {})}>
@@ -26,6 +30,7 @@ const say = [link.nameKey!, ...signs.map((s) => s.key), ...(playable ? [link.kin
       <span class="hero"><Pic name={pictureFor(link.id)} /></span>
       {/* What to choose over there. The phone shows the one that fits the page the child came from. */}
       {tips.map((k) => <p class="tip" data-tip={k} hidden><Pic name="i-check" /><span>{t(lang, `tip.${k}`)}</span><Say lang={lang} keys={[`tip.${k}`]} /></p>)}
+      {link.warningKeys.map((k) => <p class="warn"><Pic name={WARN_PICTURES[k]} /><span>{t(lang, k)}</span><Say lang={lang} keys={[k]} /></p>)}
       <ul class="sign-list">{signs.map((s) => <li><Pic name={s.pic} /><span>{t(lang, s.key)}</span></li>)}</ul>
       {!playable && <p class="back"><Pic name="i-phoneback" /><span>{t(lang, 'go.back')}</span></p>}
       {link.kind === 'youtube-playlist'
@@ -47,6 +52,7 @@ const say = [link.nameKey!, ...signs.map((s) => s.key), ...(playable ? [link.kin
     .center { text-align: center; margin-top: 6px; } .strong { font-weight: 800; font-size: 22px; margin: 4px 0 8px; }
     .tip { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; margin: 6px 0; }
     .tip > :global(.pic) { width: 36px; flex: none; }
+    .warn { display: flex; align-items: center; gap: 10px; background: #FFF3D6; border-radius: 16px; padding: 8px 12px; font-weight: 700; margin: 6px 0; } .warn span { flex: 1; } .warn > :global(.pic) { width: 48px; height: 48px; flex: none; }
     .sign-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; margin: 12px 0; }
     .sign-list li { width: 100px; display: grid; justify-items: center; align-content: start; gap: 4px; font-size: 18px; line-height: 1.3; font-weight: 600; text-align: center; }
     .sign-list :global(.pic) { width: 52px; }

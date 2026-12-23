@@ -1,0 +1,23 @@
+/* A place on a map: picture, name and speaker. Used by the village map on Home and by the road to the world. */
+.place { position: absolute; width: 46%; display: flex; align-items: flex-end; gap: 4px; }
+.place-main { position: relative; flex: 1; min-width: 0; display: grid; justify-items: center; border-radius: 20px; }
+.place-pic { width: 100%; max-width: 150px; }
+.place-word { max-width: 100%; background: var(--white); border-radius: 12px; border-bottom: 4px solid var(--line); padding: 1px 8px; font-size: 18px; line-height: 1.35; font-weight: 800; text-align: center; margin-top: -4px; }
+.place-main:active { transform: translateY(3px); }
+.place-cloud { display: none; position: absolute; left: 50%; top: 4%; width: 48%; margin-left: -24%; pointer-events: none; }
+.far .place-cloud { display: block; }
+.now .place-word { background: var(--marigold); border-bottom-color: #C98A00; box-shadow: 0 0 0 4px var(--white); }
+
+/* The road to the world */
+.road main { padding: 4px 0 0; }
+.way { position: relative; }
+.way-ground { position: absolute; inset: 0; width: 100%; height: 100%; }
+.way ol { position: relative; list-style: none; margin: 0; padding: 14px 12px 40px; display: grid; gap: 4px; }
+.way .place { position: relative; width: 58%; } .way .right { justify-self: end; } .way .left { justify-self: start; }
+.way .place-pic { max-width: 176px; }
+.back-home { background: #6DBB74; padding: 8px 16px 24px; } .road .foot { background: #6DBB74; }
+/* The strip on Home that leads to it */
+.road-strip { position: relative; width: auto; align-items: center; gap: 10px; background: var(--white); border-radius: 20px; border-bottom: 5px solid var(--line); padding-right: 10px; }
+.road-strip .place-main { display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 12px; } .road-strip .place-pic { width: 60px; flex: none; }
+.road-strip .place-word { background: none; border: 0; padding: 0; margin: 0; font-size: 22px; font-weight: 700; text-align: left; } .road-strip .place-cloud { left: 12px; top: 26px; width: 58px; margin: 0; }
+.road-strip.now .place-word { box-shadow: none; } .road-strip.now { box-shadow: 0 0 0 5px var(--marigold); }

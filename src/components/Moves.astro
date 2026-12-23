@@ -1,0 +1,13 @@
+---
+// Back and Next at the bottom of a maker (src/client/choose.ts).
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import { t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+---
+<div class="pair moves" data-moves>
+  <span class="pair" data-back-row hidden><button type="button" class="btn" data-prev><Pic name="i-back" /><span>{t(lang, 'ui.back')}</span></button><Say lang={lang} keys={['ui.back']} /></span>
+  <span class="pair" data-next-row hidden><button type="button" class="btn main" data-on><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button><Say lang={lang} keys={['ui.next']} /></span>
+</div>

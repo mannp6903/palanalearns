@@ -35,6 +35,12 @@ test('18+, teacher and parent items cannot be on child pages', () => {
     assert.match(checkPlaces(l).join(), /cannot be on the child page/, id);
   }
 });
+test('Explore: more than 6 items in a topic, or a topic that does not exist, stops the build', () => {
+  const l = copy(); get(l, 'polypad').places.push('explore-stories');
+  assert.match(checkPlaces(l).join(), /stories has 7 items, but at most 6/);
+  const m = copy(); get(m, 'polypad').places.push('explore-games'); assert.match(checkPlaces(m).join(), /no Explore topic called games/);
+  const n = copy(); get(n, 'canva-for-education').places.push('explore-art'); assert.match(checkPlaces(n).join(), /cannot be on the child page/);
+});
 test('the bigger-children door follows the ages', () => {
   const at = (id: string, area: Parameters<typeof behindDoor>[1]) => behindDoor(get(real, id), area);
   assert.equal(at('read-along-by-google-app', 'stage-1'), false);
@@ -43,6 +49,9 @@ test('the bigger-children door follows the ages', () => {
   assert.equal(at('vijay-nakiya', 'stage-3'), true);
   assert.equal(at('teachable-machine', 'stage-7'), true);
   assert.equal(at('ai-for-oceans', 'stage-7'), false);
+  assert.equal(at('chrome-music-lab', 'explore-art'), false);
+  assert.equal(at('teachable-machine', 'explore-ai'), true);
+  assert.equal(at('scratch', 'love'), true);
 });
 test('missing Gujarati or English text stops the build', () => {
   assert.deepEqual(missingWords({ a: 'અ', b: '' }, { a: 'a' }), ['Gujarati missing: b', 'English missing: b']);

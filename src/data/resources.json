@@ -22,7 +22,8 @@
   "sourceNote": "Best source to copy, translate and print with credit. Read-aloud videos are BY-NC-ND: link only",
   "places": [
    "stage-1",
-   "stage-2"
+   "stage-2",
+   "explore-stories"
   ],
   "nameKey": "link.storyweaver-gujarati-stories.name",
   "warningKeys": []
@@ -52,7 +53,8 @@
   "sourceNote": "Works offline after download",
   "places": [
    "stage-1",
-   "stage-3"
+   "stage-3",
+   "explore-english"
   ],
   "nameKey": "link.read-along-by-google-app.name",
   "warningKeys": []
@@ -112,6 +114,7 @@
   "sourceNote": "Official board site. Opened from India",
   "places": [
    "stage-1",
+   "stage-4",
    "school"
   ],
   "nameKey": "link.gujarati-textbooks-std-1-to-8.name",
@@ -246,8 +249,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "New address",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-stories"
+  ],
+  "nameKey": "link.ekatra-foundation.name",
   "warningKeys": []
  },
  {
@@ -321,8 +326,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-stories"
+  ],
+  "nameKey": "link.gujarati-vishwakosh.name",
   "warningKeys": []
  },
  {
@@ -347,9 +354,13 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "May show ads",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "explore-stories"
+  ],
+  "nameKey": "link.gujarati-lexicon.name",
+  "warningKeys": [
+   "warn.ads"
+  ]
  },
  {
   "id": "global-digital-library",
@@ -370,9 +381,13 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Check which books are in Gujarati",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "explore-stories"
+  ],
+  "nameKey": "link.global-digital-library.name",
+  "warningKeys": [
+   "warn.gujarati"
+  ]
  },
  {
   "id": "project-gutenberg",
@@ -559,7 +574,8 @@
   "kind": "site",
   "sourceNote": "",
   "places": [
-   "stage-3"
+   "stage-3",
+   "explore-english"
   ],
   "nameKey": "link.learnenglish-kids-british-council.name",
   "warningKeys": []
@@ -585,9 +601,13 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Also advertises paid tutoring",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "explore-english"
+  ],
+  "nameKey": "link.learnenglish-teens-british-council.name",
+  "warningKeys": [
+   "warn.paid"
+  ]
  },
  {
   "id": "bbc-learning-english",
@@ -610,8 +630,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-english"
+  ],
+  "nameKey": "link.bbc-learning-english.name",
   "warningKeys": []
  },
  {
@@ -635,8 +657,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-english"
+  ],
+  "nameKey": "link.khan-academy-grammar.name",
   "warningKeys": []
  },
  {
@@ -660,8 +684,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-stories"
+  ],
+  "nameKey": "link.storyweaver-hindi-reading-programme.name",
   "warningKeys": []
  },
  {
@@ -713,6 +739,8 @@
   "sourceNote": "Has Class 1-4 and Class 6-10 courses in Gujarati",
   "places": [
    "stage-2",
+   "stage-4",
+   "explore-maths",
    "school"
   ],
   "nameKey": "link.khan-academy-gujarati-maths.name",
@@ -793,8 +821,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-maths"
+  ],
+  "nameKey": "link.geogebra.name",
   "warningKeys": []
  },
  {
@@ -818,8 +848,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-maths"
+  ],
+  "nameKey": "link.polypad.name",
   "warningKeys": []
  },
  {
@@ -845,6 +877,7 @@
   "sourceNote": "Channel 5 = Std 1-5. Channels 6 to 12 = same Std number. Opened from India",
   "places": [
    "stage-2",
+   "stage-4",
    "school"
   ],
   "nameKey": "link.vande-gujarat.name",
@@ -874,6 +907,7 @@
   "kind": "site",
   "sourceNote": "Opened from India",
   "places": [
+   "stage-4",
    "school"
   ],
   "nameKey": "link.gujarati-textbooks-std-9-to-12.name",
@@ -901,9 +935,14 @@
   "openFromIndia": false,
   "kind": "app",
   "sourceNote": "Needs mobile number and student ID",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-4",
+   "school"
+  ],
+  "nameKey": "link.g-shala-app.name",
+  "warningKeys": [
+   "warn.id"
+  ]
  },
  {
   "id": "gseb",
@@ -927,9 +966,13 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "school"
+  ],
+  "nameKey": "link.gseb.name",
+  "warningKeys": [
+   "warn.dates"
+  ]
  },
  {
   "id": "gcert",
@@ -1031,8 +1074,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-4"
+  ],
+  "nameKey": "link.diksha-website.name",
   "warningKeys": []
  },
  {
@@ -1131,6 +1176,8 @@
   "kind": "site",
   "sourceNote": "Can be embedded",
   "places": [
+   "stage-4",
+   "explore-science",
    "school"
   ],
   "nameKey": "link.phet-in-gujarati.name",
@@ -1158,8 +1205,11 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Picture instructions",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "love",
+   "explore-science"
+  ],
+  "nameKey": "link.arvind-gupta-toys-from-trash.name",
   "warningKeys": []
  },
  {
@@ -1184,8 +1234,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-science"
+  ],
+  "nameKey": "link.olabs.name",
   "warningKeys": []
  },
  {
@@ -1210,8 +1262,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-science"
+  ],
+  "nameKey": "link.gujcost.name",
   "warningKeys": []
  },
  {
@@ -1233,8 +1287,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-art"
+  ],
+  "nameKey": "link.google-arts-culture.name",
   "warningKeys": []
  },
  {
@@ -1259,8 +1315,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-country"
+  ],
+  "nameKey": "link.indian-culture-portal.name",
   "warningKeys": []
  },
  {
@@ -1284,8 +1342,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-country"
+  ],
+  "nameKey": "link.khan-academy-history-and-civics.name",
   "warningKeys": []
  },
  {
@@ -1413,8 +1473,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "New address",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-money"
+  ],
+  "nameKey": "link.rbi-money-lessons.name",
   "warningKeys": []
  },
  {
@@ -1439,8 +1501,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-money"
+  ],
+  "nameKey": "link.ncfe.name",
   "warningKeys": []
  },
  {
@@ -1465,8 +1529,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-money"
+  ],
+  "nameKey": "link.sebi-investor.name",
   "warningKeys": []
  },
  {
@@ -1541,9 +1607,14 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Made for a computer, not a phone",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-5",
+   "explore-computers"
+  ],
+  "nameKey": "link.spoken-tutorial-in-gujarati-iit-bombay.name",
+  "warningKeys": [
+   "warn.computer"
+  ]
  },
  {
   "id": "learnfree-was-gcfglobal",
@@ -1566,8 +1637,11 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "New name and address",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-5",
+   "explore-computers"
+  ],
+  "nameKey": "link.learnfree-was-gcfglobal.name",
   "warningKeys": []
  },
  {
@@ -1616,8 +1690,10 @@
   "openFromIndia": false,
   "kind": "app",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-5"
+  ],
+  "nameKey": "link.gboard.name",
   "warningKeys": []
  },
  {
@@ -1639,9 +1715,15 @@
   "openFromIndia": false,
   "kind": "app",
   "sourceNote": "Tablet or larger phone is best",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-6",
+   "love",
+   "explore-computers"
+  ],
+  "nameKey": "link.scratchjr.name",
+  "warningKeys": [
+   "warn.big"
+  ]
  },
  {
   "id": "scratch",
@@ -1665,9 +1747,15 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "No Gujarati menus. Account only needed to share",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-6",
+   "love",
+   "explore-computers"
+  ],
+  "nameKey": "link.scratch.name",
+  "warningKeys": [
+   "warn.share"
+  ]
  },
  {
   "id": "code-org-now-codeai",
@@ -1692,9 +1780,14 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Pick the course version in Gujarati",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-6",
+   "explore-computers"
+  ],
+  "nameKey": "link.code-org-now-codeai.name",
+  "warningKeys": [
+   "warn.codeGu"
+  ]
  },
  {
   "id": "blockly-games",
@@ -1715,8 +1808,11 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-6",
+   "explore-computers"
+  ],
+  "nameKey": "link.blockly-games.name",
   "warningKeys": []
  },
  {
@@ -1740,8 +1836,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-6"
+  ],
+  "nameKey": "link.mit-app-inventor.name",
   "warningKeys": []
  },
  {
@@ -1765,8 +1863,10 @@
   "openFromIndia": false,
   "kind": "youtube-channel",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-6"
+  ],
+  "nameKey": "link.codewithharry.name",
   "warningKeys": []
  },
  {
@@ -1790,8 +1890,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-6"
+  ],
+  "nameKey": "link.freecodecamp.name",
   "warningKeys": []
  },
  {
@@ -1815,9 +1917,13 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Learning is free, the edX certificate is paid",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-6"
+  ],
+  "nameKey": "link.cs50x-harvard.name",
+  "warningKeys": [
+   "warn.free"
+  ]
  },
  {
   "id": "the-odin-project",
@@ -1914,8 +2020,11 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-7",
+   "explore-ai"
+  ],
+  "nameKey": "link.ai-for-oceans.name",
   "warningKeys": []
  },
  {
@@ -1939,9 +2048,15 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-7",
+   "love",
+   "explore-ai"
+  ],
+  "nameKey": "link.teachable-machine.name",
+  "warningKeys": [
+   "warn.camera"
+  ]
  },
  {
   "id": "machine-learning-for-kids",
@@ -1964,9 +2079,14 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "A teacher can make accounts",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-7",
+   "explore-ai"
+  ],
+  "nameKey": "link.machine-learning-for-kids.name",
+  "warningKeys": [
+   "warn.share"
+  ]
  },
  {
   "id": "yuva-ai-for-all",
@@ -1991,8 +2111,11 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-7",
+   "explore-ai"
+  ],
+  "nameKey": "link.yuva-ai-for-all.name",
   "warningKeys": []
  },
  {
@@ -2017,9 +2140,14 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "Search for SOAR on the site",
-  "places": [],
-  "nameKey": null,
-  "warningKeys": []
+  "places": [
+   "stage-7",
+   "stage-8"
+  ],
+  "nameKey": "link.skill-india-digital-hub-soar-ai-courses.name",
+  "warningKeys": [
+   "warn.soar"
+  ]
  },
  {
   "id": "futureskills-prime",
@@ -2092,8 +2220,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-8"
+  ],
+  "nameKey": "link.kaggle-learn.name",
   "warningKeys": []
  },
  {
@@ -2117,8 +2247,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-8"
+  ],
+  "nameKey": "link.google-machine-learning-crash-course.name",
   "warningKeys": []
  },
  {
@@ -2142,8 +2274,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-8"
+  ],
+  "nameKey": "link.microsoft-ai-for-beginners.name",
   "warningKeys": []
  },
  {
@@ -2192,8 +2326,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-8"
+  ],
+  "nameKey": "link.fast-ai.name",
   "warningKeys": []
  },
  {
@@ -2315,8 +2451,11 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "love",
+   "explore-art"
+  ],
+  "nameKey": "link.chrome-music-lab.name",
   "warningKeys": []
  },
  {
@@ -2367,11 +2506,14 @@
   "kind": "site",
   "sourceNote": "Only trust this site for exam dates",
   "places": [
+   "stage-4",
    "school",
    "parents"
   ],
   "nameKey": "link.state-examination-board-gujarat.name",
-  "warningKeys": []
+  "warningKeys": [
+   "warn.dates"
+  ]
  },
  {
   "id": "navodaya-vidyalaya",
@@ -2425,6 +2567,7 @@
   "kind": "site",
   "sourceNote": "",
   "places": [
+   "stage-8",
    "school",
    "parents"
   ],
@@ -2454,6 +2597,7 @@
   "kind": "site",
   "sourceNote": "Opened from India",
   "places": [
+   "stage-8",
    "school",
    "parents"
   ],
@@ -2483,6 +2627,7 @@
   "kind": "site",
   "sourceNote": "New address. Opened from India",
   "places": [
+   "stage-8",
    "school",
    "parents"
   ],
@@ -2511,8 +2656,10 @@
   "openFromIndia": true,
   "kind": "site",
   "sourceNote": "Opened from India",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "stage-8"
+  ],
+  "nameKey": "link.bharat-skills.name",
   "warningKeys": []
  },
  {
@@ -2640,8 +2787,10 @@
   "openFromIndia": false,
   "kind": "site",
   "sourceNote": "",
-  "places": [],
-  "nameKey": null,
+  "places": [
+   "explore-signs"
+  ],
+  "nameKey": "link.indian-sign-language-centre.name",
   "warningKeys": []
  },
  {

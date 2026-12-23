@@ -14,7 +14,7 @@ const lang = langOf(Astro.params.lang);
 const { id, cards } = lesson;
 const title = `stage${stageOf(id)}.title`;
 const has = (...types: string[]) => cards.some((c) => types.includes(c.type));
-const bank = ['yes.1', 'yes.2', 'yes.3', ...(has('trace', 'memory') ? ['try.good'] : []), ...(has('memory') ? ['do.compare'] : []), 'try.this', ...(id === 'ga' ? ['start.begin'] : [])];
+const bank = ['yes.1', 'yes.2', 'yes.3', ...(has('trace', 'memory') ? ['try.good'] : []), ...(has('memory') ? ['do.compare'] : []), 'try.this', ...(has('arrows') ? ['try.wall', 'try.more'] : []), ...(id === 'ga' ? ['start.begin'] : [])];
 ---
 <Page lang={lang} title={title} path={`lesson/${id}/`} plain class="lesson" bank={bank}>
   <h1 class="sr">{t(lang, title)}</h1>

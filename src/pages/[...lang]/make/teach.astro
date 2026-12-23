@@ -1,0 +1,63 @@
+---
+// "I made this" of Stage 7: the child teaches the phone two things by drawing, tests it, and sees where it is wrong.
+// A real, very small AI (src/lib/learner.ts). The drawings stay on the phone. No camera.
+import '../../../styles/make.css';
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+const things: [string, string][] = [['ball', 'dado'], ['kite', 'patang'], ['sun', 'suraj'], ['fish', 'fish'], ['hill', 'hill'], ['moon', 'moon']];
+const says = ['teach.pick', 'teach.draw', 'teach.test', 'teach.again', 'teach.learned', 'teach.small', 'teach.result', 'teach.where', 'teach.nomiss', 'teach.more', 'teach.show', 'teach.guess', 'yes.1'];
+---
+<Page lang={lang} title="teach.title" path="make/teach/" class="teacher" bank={[...says, ...things.map(([id]) => `teach.${id}`)]}>
+  <h1 class="sr">{t(lang, 'teach.title')}</h1>
+  <section data-step="pick">
+    <div class="ask"><h2>{t(lang, 'teach.pick')}</h2><Say lang={lang} keys={['teach.pick']} /></div>
+    <div class="squares">{things.map(([id, pic]) => <button type="button" data-thing={id} data-hear={sounds(lang, `teach.${id}`)} aria-pressed="false"><Pic name={pic} /><span>{t(lang, `teach.${id}`)}</span></button>)}</div>
+    <div class="pair go" data-begin-row hidden><button type="button" class="btn main" data-begin><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button><Say lang={lang} keys={['ui.next']} /></div>
+  </section>
+  <section data-step="draw" hidden>
+    <div class="ask"><h2 data-title></h2><span data-says="draw"><Say lang={lang} keys={['teach.draw']} /></span><span data-says="test" hidden><Say lang={lang} keys={['teach.test']} /></span></div>
+    <div class="target" data-target></div>
+    <div class="desk"><canvas data-paper tabindex="0" role="application" aria-label={t(lang, 'teach.title')}></canvas></div>
+    <span class="beads" data-beads aria-hidden="true"></span>
+    <p class="note" data-note role="status"></p>
+    <div class="row" data-draw-row><span class="pair"><button type="button" class="btn small" data-clean><Pic name="i-clean" /><span>{t(lang, 'ui.clean')}</span></button><Say lang={lang} keys={['ui.clean']} /></span>
+      <span class="pair"><button type="button" class="btn main small" data-ok><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button><Say lang={lang} keys={['ui.next']} /></span></div>
+    <div data-guess-row hidden><div class="guess"><Pic name="robot" /><p>{t(lang, 'teach.guess')}</p><span class="said" data-said></span></div>
+      <div class="row"><span class="pair"><button type="button" class="btn small" data-was="1"><Pic name="i-yes" /><span>{t(lang, 'teach.right')}</span></button><Say lang={lang} keys={['teach.right']} /></span>
+        <span class="pair"><button type="button" class="btn small" data-was="0"><Pic name="i-again" /><span>{t(lang, 'teach.wrong')}</span></button><Say lang={lang} keys={['teach.wrong']} /></span></div></div>
+  </section>
+  <section data-step="result" hidden>
+    <div class="ask"><h2>{t(lang, 'teach.result')}</h2><Say lang={lang} keys={['teach.result']} /></div>
+    <p class="score"><b data-right></b><span>/</span><b data-all></b></p>
+    <div data-missed hidden><div class="ask"><p>{t(lang, 'teach.where')}</p><Say lang={lang} keys={['teach.where']} /></div><div class="missed" data-missed-list></div></div>
+    <div class="ask" data-nomiss hidden><p>{t(lang, 'teach.nomiss')}</p><Say lang={lang} keys={['teach.nomiss']} /></div>
+    <div class="small-print"><Pic name="dataCards" /><p>{t(lang, 'teach.more')}</p><Say lang={lang} keys={['teach.more']} /></div>
+    <div class="small-print"><Pic name="i-show" /><p>{t(lang, 'teach.show')}</p><Say lang={lang} keys={['teach.show']} /></div>
+    <div class="last">
+      <div class="pair"><button type="button" class="btn main" data-told><Pic name="i-yes" /><span>{t(lang, 'teach.shown')}</span></button><Say lang={lang} keys={['teach.shown']} /></div>
+      <p class="note" data-last-note role="status"></p>
+      <div class="pair"><button type="button" class="btn" data-more><Pic name="i-pencil" /><span>{t(lang, 'teach.keepOn')}</span></button><Say lang={lang} keys={['teach.keepOn']} /></div>
+      <div class="pair"><button type="button" class="btn" data-new><Pic name="i-again" /><span>{t(lang, 'teach.newPair')}</span></button><Say lang={lang} keys={['teach.newPair']} /></div>
+      <div class="pair"><a class="btn" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div>
+    </div>
+  </section>
+  <div class="small-print"><Pic name="i-shield" /><p>{t(lang, 'teach.stays')}</p><Say lang={lang} keys={['teach.stays']} /></div>
+  <template data-faces-of>{things.map(([id, pic]) => <span data-of={id}><Pic name={pic} /><b>{t(lang, `teach.${id}`)}</b></span>)}</template>
+  <style is:global>
+    .teacher .go { margin-top: 14px; } .teacher .go .btn { flex: 1; min-height: 72px; }
+    .teacher .desk { width: min(270px, 100%); margin: 6px auto 0; aspect-ratio: 1; }
+    .teacher canvas { display: block; width: 100%; height: 100%; background: var(--white); border-radius: 24px; border: 4px solid var(--ink); touch-action: none; cursor: crosshair; }
+    .teacher .target { display: flex; justify-content: center; gap: 22px; min-height: 58px; margin-top: 4px; }
+    .teacher .target span, .teacher .said span { display: flex; align-items: center; gap: 8px; font-size: 20px; } .teacher .target .pic, .teacher .said .pic { width: 50px; height: 50px; }
+    .teacher .beads { display: flex; justify-content: center; gap: 8px; margin-top: 8px; } .teacher .beads i { width: 14px; height: 14px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); } .teacher .beads i.on { background: var(--marigold); }
+    .teacher .btn.small { min-height: 56px; padding: 4px 14px; font-size: 20px; } .teacher .btn.small .pic { width: 26px; }
+    .teacher .guess { display: flex; align-items: center; justify-content: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 6px 12px; margin-bottom: 10px; font-weight: 700; } .teacher .guess > .pic { width: 46px; flex: none; }
+    .teacher .score { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-size: 30px; font-weight: 800; } .teacher .score b:first-child { font-size: 64px; line-height: 1.2; color: var(--field); }
+    .teacher .missed { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0; } .teacher .missed canvas { width: 92px; height: 92px; border-width: 3px; border-radius: 16px; }
+  </style>
+  <script>import '../../../client/teach.ts';</script>
+</Page>

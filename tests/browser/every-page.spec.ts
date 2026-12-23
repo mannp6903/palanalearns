@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { problemsOn } from './controls.ts';
 import { doCard, pretendVoices, remember } from './helpers.ts';
-import { ALL_LESSONS, LESSONS } from '../../src/lib/path.ts';
+import { ALL_LESSONS } from '../../src/lib/path.ts';
 import { CHILD_PAGES, PAGES } from './pages.ts';
 
 const child = { start: 'ga', done: ['ga', 'ma', 'na'], traces: { ga: [[10, 10, 90, 90]] } };
 // The pages are shared out over a few tests, so they run side by side.
 const share = <T>(list: T[], n: number) => Array.from({ length: n }, (_, i) => list.filter((_, j) => j % n === i));
 
-share(PAGES, 8).forEach((pages, i) => test(`no cookies and no other website, on every page (${i + 1} of 8)`, async ({ page, context }) => {
+share(PAGES, 12).forEach((pages, i) => test(`no cookies and no other website, on every page (${i + 1} of 12)`, async ({ page, context }) => {
+  test.setTimeout(60_000); // it waits on each page until nothing more is asked for
   const outside: string[] = [], errors: string[] = [];
   page.on('request', (r) => { if (!/^(http:\/\/localhost:4322\/|data:|blob:)/.test(r.url())) outside.push(`${page.url()} -> ${r.url()}`); });
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
@@ -49,9 +50,10 @@ share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).for
 // The same rules on everything that opens later: each lesson card, each question, each step of the kite game, a video.
 for (const lang of ['', 'en/']) {
   // Lessons that together have every kind of card, before and after the child has answered.
-  for (const ids of [['ja', 'words-2', 'nna', 'bara-i'], ['bara-all', 'num-4', 'num-5', 'num-6'], ['num-7', 'story-3', 'en-2', 'en-5', 'en-8'], ['me-ask', 'me-again', 'safe-body', 'safe-phone', 'safe-tease', 'safe-sad']]) test(`buttons and speakers on every card of ${ids.join(', ')} (${lang || 'gu/'})`, async ({ page }) => {
+  for (const ids of [['ja', 'words-2', 'nna', 'bara-i'], ['bara-all', 'num-4', 'num-5', 'num-6'], ['num-7', 'story-3', 'en-2', 'en-5', 'en-8'], ['me-ask', 'me-again', 'safe-body', 'safe-phone', 'safe-tease', 'safe-sad'],
+    ['sci-1', 'sci-4', 'tool-1', 'tool-2', 'safe-fake'], ['code-1', 'code-2', 'code-4', 'code-6'], ['ai-3', 'ai-4', 'next-4', 'next-5']]) test(`buttons and speakers on every card of ${ids.join(', ')} (${lang || 'gu/'})`, async ({ page }) => {
     test.setTimeout(60_000);
-    await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: [...LESSONS], traces: {} });
+    await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: [...ALL_LESSONS], traces: {} });
     const problems: string[] = [];
     for (const id of ids) {
       await page.goto(`${lang}lesson/${id}/`);

@@ -2,7 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { card, pretendVoices, remember, said, saved } from './helpers.ts';
-import { LESSONS, MORE_LESSONS, BARAKHADI, ALL_LETTERS, STAGE_2 } from '../../src/lib/path.ts';
+import { ALL_LESSONS, ALL_LETTERS, LESSONS, STAGE_2 } from '../../src/lib/path.ts';
 import { lowestAge, type Resource } from '../../src/lib/resource-file.ts';
 
 const resources = JSON.parse(readFileSync('src/data/resources.json', 'utf8')) as Resource[];
@@ -17,9 +17,9 @@ test('map: clouds lie on places not reached, the next one shines, and a tap on a
   // Stage 0 is open for everyone, always.
   await page.goto('stage/0/'); await page.locator('[data-lesson-id=safe-sad] a').click(); await expect(page).toHaveURL(/lesson\/safe-sad\/$/);
 });
-test('map: a child who started at English sees no clouds', async ({ page }) => {
+test('map: a child who started at English sees no clouds on the village, only on the road to the world', async ({ page }) => {
   await remember(page, 'mor', { start: 'stage-3', done: [], traces: {} }); await page.goto('./');
-  await expect(page.locator('.place-cloud:visible')).toHaveCount(0); await expect(page.locator('.at-bus')).toHaveClass(/now/);
+  await expect(page.locator('.map .place-cloud:visible')).toHaveCount(0); await expect(page.locator('.road-strip .place-cloud')).toBeVisible(); await expect(page.locator('.at-bus')).toHaveClass(/now/);
 });
 
 test('today: learn, do, show. It starts fresh the next day, and nothing is counted or lost', async ({ page }) => {
@@ -47,8 +47,8 @@ test('stage 1: the part with the next lesson is open, and the poster grows to 35
   await expect(page.locator('[data-lesson-id].now')).toHaveAttribute('data-lesson-id', 'chha');
 });
 test('stage 0: the helping hand is made on paper, and then Home goes on', async ({ page }) => {
-  await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} }); await page.goto('stage/0/#made'); await page.locator('[data-hand]').click();
-  await expect(page.locator('[data-hand-note]')).not.toBeEmpty(); expect((await saved(page, 'mor')).done).toContain('hand');
+  await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} }); await page.goto('stage/0/#made'); await page.locator('[data-made-it=hand]').click();
+  await expect(page.locator('[data-made-note]')).not.toBeEmpty(); expect((await saved(page, 'mor')).done).toContain('hand');
 });
 test('after three lessons a child meets Stage 0 once, then goes on with the letters', async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga', 'ma', 'na'], traces: {} }); await page.goto('./'); await expect(page.locator('[data-main]')).toHaveAttribute('href', '/lesson/me-ask/');
@@ -57,25 +57,27 @@ test('after three lessons a child meets Stage 0 once, then goes on with the lett
 
 test('the door: items for bigger children are behind it, it says the age aloud, and nothing older is outside', async ({ page }) => {
   await pretendVoices(page); await at(page);
-  for (const [stage, limit] of [[0, 4], [3, 6]] as const) {
+  for (const [stage, limit] of [[0, 4], [3, 6], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10]] as const) {
     await page.goto(`stage/${stage}/`); await expect(page.locator('[data-links]').first()).toBeVisible();
     const open = await page.locator('[data-link]:visible').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.link!));
     for (const id of open) expect(lowestAge(resources.find((r) => r.id === id)!) ?? 0, id).toBeLessThanOrEqual(limit);
-    await page.locator('[data-door]').click(); await expect(page.locator('[data-door-panel] [data-link]:visible')).not.toHaveCount(0);
-    await expect.poll(async () => (await said(page)).map((s) => s.text).join()).toMatch(/વર્ષ/);
-    await page.locator('[data-door]').click(); await expect(page.locator('[data-door-panel]')).toBeHidden();
+    for (const door of await page.locator('.door').all()) {
+      const before = (await said(page)).length; await door.locator('[data-door]').click(); await expect(door.locator('[data-door-panel] [data-link]:visible')).not.toHaveCount(0);
+      await expect.poll(async () => (await said(page)).slice(before).map((s) => s.text).join()).toMatch(/વર્ષ|ધોરણ/);
+      await door.locator('[data-door]').click(); await expect(door.locator('[data-door-panel]')).toBeHidden();
+    }
   }
 });
 
 test('Help with school: choose the class, see only what fits, and a tip on how to find the class', async ({ page }) => {
-  await pretendVoices(page); await at(page); await remember(page, 'mor', { start: 'stage-4', done: [], traces: {} });
+  await pretendVoices(page); await at(page); await remember(page, 'mor', { start: 'stage-4', done: ['sci-1'], traces: {} });
   await page.goto('./'); await page.locator('[data-main]').click(); await expect(page).toHaveURL(/school\/$/); await expect(page.getByText('રોજ શાળાએ જાઓ.')).toBeVisible();
   await expect(page.locator('.numbers a')).toHaveCount(12);
   const shown = async (std: number) => { await page.goto(`school/${std}/`); await expect(page.locator('[data-link]:visible').first()).toBeVisible(); return page.locator('.class-cards [data-link]').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.link!)); };
   const one = await shown(1), five = await shown(5), nine = await shown(9);
-  expect(one).toEqual(['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-gujarati-maths']);
+  expect(one).toEqual(['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-gujarati-maths', 'g-shala-app']);
   expect(five).toContain('khan-academy-india'); expect(five).toContain('navodaya-vidyalaya'); expect(nine).toContain('gujarati-textbooks-std-9-to-12'); expect(nine).not.toContain('gujarati-textbooks-std-1-to-8');
-  expect((await saved(page, 'mor')).done).toEqual(['school']);
+  expect((await saved(page, 'mor')).done).toEqual(['sci-1', 'school']);
   await expect(page.locator('[data-door-panel]')).toBeHidden(); await page.locator('[data-link=gujarati-textbooks-std-9-to-12] a').click();
   await expect(page.locator('[data-tip]:visible')).toHaveCount(1); await expect(page.locator('[data-tip]:visible')).toContainText('9');
 });
@@ -124,8 +126,8 @@ test('a safety lesson ends with "not your fault", a trusted adult and the right 
   }
 });
 test('every lesson is on exactly one stage page', async ({ page }) => {
-  const seen: string[] = []; for (const n of [0, 1, 2, 3]) { await page.goto(`stage/${n}/`); seen.push(...(await page.locator('[data-lesson-id]').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.lessonId!)))); }
-  expect(new Set(seen).size).toBe(seen.length); expect(seen).toHaveLength(6 + LESSONS.length + MORE_LESSONS.length + BARAKHADI.length + 11 + 8);
+  const seen: string[] = []; for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8]) { await page.goto(`stage/${n}/`); seen.push(...(await page.locator('[data-lesson-id]').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.lessonId!)))); }
+  expect(new Set(seen).size).toBe(seen.length); expect([...seen].sort()).toEqual([...ALL_LESSONS].sort());
 });
 test('check desk: a safety lesson needs the initials and the work of a teacher or health worker', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.goto('en/check/'); await page.locator('[data-who]').fill('AB'); await page.locator('[data-when]').fill('2026-12-30');

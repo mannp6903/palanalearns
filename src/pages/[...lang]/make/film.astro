@@ -1,0 +1,34 @@
+---
+// Project: film a one-minute "how to" with an adult and show it at home. This page has no camera, and never asks a child to upload a film.
+import '../../../styles/make.css';
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import Choice from '../../../components/Choice.astro';
+import Moves from '../../../components/Moves.astro';
+import { bothLanguages, langOf, t } from '../../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+type Item = [id: string, word: string, pic: string];
+const topics: Item[] = [['seed', 'sapling'], ['draw', 'i-pencil'], ['toy', 'heli'], ['game', 'lakhoti'], ['hands', 's-soap']].map(([id, pic]) => [id, `film.t.${id}`, pic]);
+const lines: Item[] = [['hello', 'hello'], ['need', 'i-check'], ['first', 'n3'], ['then', 'i-next'], ['end', 'i-star']].map(([id, pic]) => [id, `film.s.${id}`, pic]);
+const rules: [string, string][] = [['light', 'suraj'], ['steady', 'phone'], ['ask', 'ask'], ['minute', 'i-clock'], ['home', 'i-home']];
+---
+<Page lang={lang} title="film.title" path="make/film/" class="film-maker" bank={['film.topic', 'film.say', 'film.ready', 'yes.1']}>
+  <h1 class="sr">{t(lang, 'film.title')}</h1>
+  <Choice lang={lang} step="topic" ask="film.topic" choose={1} list={topics} first />
+  <Choice lang={lang} step="say" ask="film.say" choose={3} list={lines} />
+  <section data-step="ready" hidden>
+    <div class="ask"><h2>{t(lang, 'film.ready')}</h2><Say lang={lang} keys={['film.ready']} /></div>
+    <ol class="lines">{[...topics.map((x) => ({ x, from: 'topic' })), ...lines.map((x) => ({ x, from: 'say' }))].map(({ x: [id, word, pic], from }) => <li data-line={`${from}.${id}`} hidden><Pic name={pic} /><span>{t(lang, word)}</span><Say lang={lang} keys={[word]} /></li>)}</ol>
+    <ul class="rules">{rules.map(([id, pic]) => <li><Pic name={pic} /><span>{t(lang, `film.r.${id}`)}</span><Say lang={lang} keys={[`film.r.${id}`]} /></li>)}</ul>
+    <div class="last"><div class="pair"><button type="button" class="btn main" data-told><Pic name="i-yes" /><span>{t(lang, 'film.did')}</span></button><Say lang={lang} keys={['film.did']} /></div>
+      <p class="note" data-note role="status"></p></div>
+  </section>
+  <Moves lang={lang} />
+  <style>
+    .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .rules li { display: flex; align-items: center; gap: 12px; font-weight: 600; } .rules li > :global(.pic) { width: 40px; flex: none; } .rules li > span { flex: 1; }
+  </style>
+  <script>import '../../../client/film.ts';</script>
+</Page>

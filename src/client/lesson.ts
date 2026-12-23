@@ -2,6 +2,8 @@ import { finish, lastAnimal, load, save } from './store.ts';
 import { canSay, read, say, sayKeys, line, text, onVoices, type Sound } from './sound.ts';
 import { maybeRest } from './day.ts';
 import { Paper } from './paper.ts';
+import { program } from './program.ts';
+import type { Board } from '../lib/grid.ts';
 import { firstLesson, placeFor } from '../lib/path.ts';
 import { nextFor, stepAddress } from './steps.ts';
 
@@ -133,6 +135,28 @@ function ordering(card: HTMLElement, box: HTMLElement) {
   wordsEl.append(...mixed.map((i) => buttons[i]));
 }
 
+/** Typing with the phone's own keyboard. Big or small letters and the full stop do not matter: trying does. */
+function typing(card: HTMLElement, input: HTMLInputElement) {
+  const plain = (s: string) => s.normalize('NFC').toLowerCase().replace(/[.,!?।]/g, '').replace(/\s+/g, ' ').trim();
+  const target = plain($('[data-target]', card).textContent!);
+  let done = false;
+  input.oninput = () => {
+    if (done || plain(input.value) !== target) return;
+    done = true; const c = cheer(); note(card, c[1]); say([c]); ready(); input.classList.add('won');
+  };
+  // "Done" on the keyboard closes it, so that the arrows are in sight again.
+  input.onkeydown = (e) => { if (e.key === 'Enter') input.blur(); };
+}
+/** A program of arrows (src/client/program.ts). */
+function arrowCard(card: HTMLElement, box: HTMLElement) {
+  const board = JSON.parse(box.dataset.board!) as Board;
+  program(box, {
+    board: () => board,
+    done: () => { const c = cheer(); note(card, c[1]); say([c]); ready(); },
+    stuck: (why) => { note(card, text(`try.${why}`)); sayKeys(`try.${why}`); },
+  });
+}
+
 for (const card of cards) {
   const all = card.querySelector('[data-tap-all]'), heard = new Set<Element>();
   for (const b of card.querySelectorAll<HTMLElement>('[data-meet]')) b.onclick = () => {
@@ -143,6 +167,9 @@ for (const card of cards) {
   const things = card.querySelector<HTMLElement>('[data-count]'), order = card.querySelector<HTMLElement>('[data-order]');
   if (things) counting(card, things);
   if (order) ordering(card, order);
+  const box = card.querySelector<HTMLElement>('[data-program-box]'), input = card.querySelector<HTMLInputElement>('[data-type]');
+  if (box) arrowCard(card, box);
+  if (input) typing(card, input);
   const options = [...card.querySelectorAll<HTMLElement>('[data-option]')];
   // Some questions have more than one good answer.
   const right = options.find((o) => o.dataset.right !== undefined);
@@ -163,13 +190,13 @@ for (const card of cards) {
 next.onclick = () => go(at + 1);
 back.onclick = () => go(at - 1);
 let from: { x: number; y: number } | null = null;
-box.addEventListener('pointerdown', (e) => { from = (e.target as Element).closest('canvas') ? null : { x: e.clientX, y: e.clientY }; });
+box.addEventListener('pointerdown', (e) => { from = (e.target as Element).closest('canvas, input') ? null : { x: e.clientX, y: e.clientY }; });
 addEventListener('pointerup', (e) => {
   if (!from || arrows.hidden) return;
   const dx = e.clientX - from.x, dy = e.clientY - from.y; from = null;
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(at + (dx < 0 ? 1 : -1));
 });
-addEventListener('keydown', (e) => { if (!arrows.hidden && !(e.target as Element).closest('canvas')) { if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); } });
+addEventListener('keydown', (e) => { if (!arrows.hidden && !(e.target as Element).closest('canvas, input')) { if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); } });
 
 // First time: the starting game. Its first card speaks by itself, because the child has just tapped.
 const newChild = game.length > 0 && !load(animal).start;

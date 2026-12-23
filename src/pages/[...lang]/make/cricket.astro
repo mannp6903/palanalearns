@@ -1,0 +1,52 @@
+---
+// Project: keep the score of a real game outside, then find the average.
+import '../../../styles/make.css';
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import { bothLanguages, href, langOf, t } from '../../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+---
+<Page lang={lang} title="bat.title" path="make/cricket/" class="scorer" bank={['bat.play', 'bat.first', 'bat.ask', 'bat.sum', 'bat.avg', 'bat.over', 'try.this', 'yes.1', 'yes.2']}>
+  <h1 class="sr">{t(lang, 'bat.title')}</h1>
+  <section data-step="play">
+    <div class="ask"><h2>{t(lang, 'bat.play')}</h2><Say lang={lang} keys={['bat.play']} /></div>
+    <div class="board-box"><p><span>{t(lang, 'bat.total')}</span><b data-total>0</b></p><p><span>{t(lang, 'bat.over')}</span><b data-over>0.0</b></p><p><span>{t(lang, 'bat.out')}</span><b data-outs>0</b></p></div>
+    <ul class="balls" data-balls aria-hidden="true"></ul>
+    <div class="runs">{[0, 1, 2, 3, 4, 6].map((n) => <button type="button" data-run-ball={n}>{n}</button>)}</div>
+    <div class="pair out-row"><button type="button" class="btn" data-run-ball="-1"><Pic name="cricket" /><span>{t(lang, 'bat.out')}</span></button><Say lang={lang} keys={['bat.out']} /></div>
+    <p class="note" data-note role="status"></p>
+    <div class="row"><span class="pair"><button type="button" class="btn small" data-undo-ball><Pic name="i-back" /><span>{t(lang, 'bat.undo')}</span></button><Say lang={lang} keys={['bat.undo']} /></span>
+      <span class="pair"><button type="button" class="btn main small" data-end><Pic name="i-next" /><span>{t(lang, 'bat.end')}</span></button><Say lang={lang} keys={['bat.end']} /></span></div>
+  </section>
+  <section data-step="sum" hidden>
+    <div class="ask"><h2>{t(lang, 'bat.ask')}</h2><Say lang={lang} keys={['bat.ask']} /></div>
+    <div class="bars" data-bars role="img" aria-label={t(lang, 'bat.total')}></div>
+    <div class="ask"><p>{t(lang, 'bat.sum')}</p><Say lang={lang} keys={['bat.sum']} /></div>
+    <p class="figures" data-figures></p>
+    <div class="runs answers" data-answers></div>
+    <p class="note" data-sum-note role="status"></p>
+    <div data-known hidden class="last">
+      <div class="ask"><p>{t(lang, 'bat.avg')}</p><Say lang={lang} keys={['bat.avg']} /></div>
+      <div class="small-print"><Pic name="farmer" /><p>{t(lang, 'bat.use')}</p><Say lang={lang} keys={['bat.use']} /></div>
+      <div class="pair"><button type="button" class="btn main" data-told><Pic name="i-yes" /><span>{t(lang, 'bat.said')}</span></button><Say lang={lang} keys={['bat.said']} /></div>
+      <p class="note" data-last-note role="status"></p>
+      <div class="pair"><button type="button" class="btn" data-new-match><Pic name="i-again" /><span>{t(lang, 'bat.new')}</span></button><Say lang={lang} keys={['bat.new']} /></div>
+      <div class="pair"><a class="btn" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div>
+    </div>
+  </section>
+  <style is:global>
+    .scorer .board-box { display: grid; grid-template-columns: 1.3fr 1fr 1fr; background: var(--ink); color: var(--white); border-radius: 20px; padding: 8px 6px; margin-top: 12px; text-align: center; }
+    .scorer .board-box p { display: grid; } .scorer .board-box span { font-size: 18px; font-weight: 600; } .scorer .board-box b { font-size: 40px; line-height: 1.15; }
+    .scorer .balls { list-style: none; display: flex; justify-content: center; gap: 6px; min-height: 40px; margin: 10px 0; } .scorer .balls li { width: 38px; height: 38px; border-radius: 50%; background: var(--white); border: 3px solid var(--ink); display: grid; place-items: center; font-size: 18px; font-weight: 800; line-height: 1; } .scorer .balls .four { background: var(--marigold); } .scorer .balls .out { width: auto; border-radius: 19px; padding: 0 8px; }
+    .scorer .runs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .scorer .runs button { min-height: 66px; border-radius: 18px; background: var(--white); border-bottom: 5px solid var(--line); font-size: 30px; font-weight: 800; } .scorer .runs button:active { transform: translateY(3px); }
+    .scorer .out-row { margin-top: 10px; } .scorer .out-row .btn { flex: 1; }
+    .scorer .btn.small { min-height: 56px; padding: 4px 12px; font-size: 20px; } .scorer .btn.small .pic { width: 26px; }
+    .scorer .bars { display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 150px; margin: 14px 0 8px; position: relative; } .scorer .bars i { flex: 1; max-width: 48px; min-height: 4px; background: var(--lake); border-radius: 8px 8px 0 0; position: relative; font-style: normal; } .scorer .bars i b { position: absolute; left: 0; right: 0; top: -28px; text-align: center; font-size: 18px; }
+    .scorer .bars::after { content: ''; position: absolute; left: 0; right: 0; bottom: var(--mean); border-top: 4px dashed var(--pink); opacity: var(--seen, 0); }
+    .scorer .figures { text-align: center; font-size: 28px; font-weight: 800; margin: 8px 0 12px; }
+    .scorer .answers button.hit { background: #EAF7EE; box-shadow: inset 0 0 0 4px var(--field); } .scorer .answers button.look { box-shadow: 0 0 0 5px var(--marigold); }
+  </style>
+  <script>import '../../../client/cricket.ts';</script>
+</Page>

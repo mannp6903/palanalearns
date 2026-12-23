@@ -1,10 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { ALL_LESSONS, ALL_LETTERS, BARAKHADI, easierFor, height, isOpen, LETTERS, nextStep, OPTIONAL, placeFor, placeReached, sinceStage0, STAGE_0, stepsFor, type Child } from '../../src/lib/path.ts';
+import { ALL_LESSONS, ALL_LETTERS, BARAKHADI, easierFor, height, isOpen, LETTERS, nextStep, OPTIONAL, placeFor, sinceStage0, STAGE_0, STAGES, stageOf, stageReached, stepsFor, type Child } from '../../src/lib/path.ts';
 import { START_GAME } from '../../src/lessons/children/stage-1.ts';
 import { cardKeys, cardPictures, lesson, LESSON_LIST, SAFETY_LESSONS } from '../../src/lessons/children/index.ts';
 import { SCENES } from '../../src/lessons/scenes.ts';
+import { shortest, walk, type Dir } from '../../src/lib/grid.ts';
+import { alike, extent, guess, look } from '../../src/lib/learner.ts';
+import { answers, average, board, outs, overs, total } from '../../src/lib/score.ts';
+import { fixed, loop } from '../fixtures/puzzles.ts';
 import { safetyKeys, safetyReady, safetyVersion } from '../../src/lib/safety.ts';
 import { schoolCards, STDS } from '../../src/lib/school.ts';
 import type { Resource } from '../../src/lib/resource-file.ts';
@@ -22,7 +26,7 @@ const STARTS = ['ga', 'words-1', 'stage-2', 'stage-3', 'stage-4'] as const;
 test('the starting game has 6 cards and sends every miss somewhere real', () => {
   assert.equal(START_GAME.length, 6);
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7].map(placeFor), ['ga', 'ga', 'words-1', 'stage-2', 'stage-3', 'stage-3', 'stage-4']);
-  assert.deepEqual(STARTS.map((start) => nextStep({ start, done: [] })), ['ga', 'words-1', 'num-1', 'en-1', 'school']);
+  assert.deepEqual(STARTS.map((start) => nextStep({ start, done: [] })), ['ga', 'words-1', 'num-1', 'en-1', 'sci-1']);
 });
 test('the path always has a next step, nothing is locked for ever, and the kite only goes up', () => {
   // With everything, and as on a live site where no safety lesson is approved and no school link may be shown.
@@ -38,12 +42,12 @@ test('the path always has a next step, nothing is locked for ever, and the kite 
       assert.ok(sinceZero <= 3 || [...STAGE_0, 'hand'].filter((s) => has.includes(s)).every((s) => done.includes(s)), `${start}: more than three steps without Stage 0`);
       done.push(step); const h = height({ start, done }); assert.ok(h > high && h < 1); high = h;
     }
-    assert.ok(['kite', 'school'].includes(nextStep({ start, done }, has)));
+    assert.equal(nextStep({ start, done }, has), 'love');
   }
 });
 test('Stage 0 comes after any three finished things, and a safety lesson approved later still comes', () => {
   assert.equal(nextStep({ start: 'ga', done: ['ga', 'ma', 'na'] }), 'me-ask');
-  assert.equal(nextStep({ start: 'stage-4', done: ['school', 'kite'] }), 'talk');
+  assert.equal(nextStep({ start: 'stage-4', done: ['school', 'kite'] }), 'sci-1');
   assert.equal(nextStep({ start: 'ga', done: ['ga', 'ma', 'na'] }, ['me-again']), 'me-again');
   assert.equal(sinceStage0(['ga', 'me-ask', 'ma', 'made']), 1);
   const done = [...stepsFor('stage-3'), 'me-ask', 'me-again', 'hand'];
@@ -58,8 +62,56 @@ test('something easier: one place lower, a lesson to do there, and nothing gets 
     const twice = easierFor(down); for (const l of ALL_LESSONS) if (isOpen(child, l)) assert.ok(isOpen(twice, l), `twice from ${from}: ${l}`);
   }
 });
+test('Stages 4 to 8: lessons, then something to make, and help with school early', () => {
+  for (const n of [4, 5, 6, 7, 8]) assert.equal(STAGES[n].flatMap((g) => g.steps).every((l) => stageOf(l) === String(n)), true, String(n));
+  const steps = stepsFor('stage-4');
+  for (const [made, before, after] of [['experiment', STAGES[4][0].steps.at(-1)!, 'tool-1'], ['letter', 'tool-2', 'tool-3'], ['game', 'code-6', 'ai-1'], ['teach', STAGES[7][0].steps.at(-1)!, 'next-1']]) assert.ok(steps.indexOf(before) < steps.indexOf(made) && steps.indexOf(made) < steps.indexOf(after), made);
+  assert.equal(steps.at(-1), 'plan'); assert.ok(steps.indexOf('school') > 0 && steps.indexOf('school') < 4);
+});
+test('the arrow puzzles: every one can be solved with the buttons on the screen, and a mended one needs one change', () => {
+  let n = 0;
+  for (const l of LESSON_LIST) for (const c of l.cards) if (c.type === 'arrows') {
+    n++; const where = `${l.id} ${c.from}`, board = { from: c.from, to: c.to, blocks: c.blocks };
+    if (c.mode === 'repeat') { assert.ok(loop(board), where); assert.ok(loop(board)!.length < shortest(board)!.length, `${where}: "again" makes nothing shorter`); }
+    else if (c.mode === 'fix') { const given = [...c.given!] as Dir[]; assert.equal(walk(board, given).done, false, where); assert.ok(fixed(board, given), where); }
+    else assert.ok(shortest(board)!.length <= 7, where);
+  }
+  assert.ok(n >= 6, String(n));
+  assert.equal(shortest({ from: [0, 3], to: [3, 0], blocks: [[0, 2], [1, 3]] }), null);
+  assert.deepEqual(walk({ from: [0, 0], to: [3, 0], blocks: [[2, 0]] }, ['R', 'R']), { path: [[0, 0], [1, 0]], done: false, hit: 1 });
+  assert.equal(walk({ from: [0, 0], to: [3, 3], blocks: [] }, ['R', 'L'], true).done, false, 'a program that goes round for ever stops');
+});
+test('Teach the phone: it learns from three drawings of each, and knows nothing before', () => {
+  const wob = (k: number, n: number) => Math.sin(k * 12.9 + n * 78.2) * 5;
+  const line = (p: number[][], n: number) => [p.flatMap(([x, y], i) => [x * (0.7 + (n % 4) / 12) + 6 + wob(i, n), y * (0.7 + (n % 3) / 10) + 5 + wob(i + 40, n)])];
+  const draw: Record<string, (n: number) => number[][]> = {
+    ball: (n) => line(Array.from({ length: 25 }, (_, i) => [50 + 38 * Math.cos(i / 4 + n), 50 + 38 * Math.sin(i / 4 + n)]), n),
+    kite: (n) => [...line([[50, 5], [90, 45], [50, 92], [10, 45], [50, 5]], n), ...line([[50, 5], [50, 92]], n), ...line([[10, 45], [90, 45]], n)],
+    sun: (n) => [...line(Array.from({ length: 25 }, (_, i) => [50 + 20 * Math.cos(i / 4), 50 + 20 * Math.sin(i / 4)]), n), ...Array.from({ length: 8 }, (_, k) => line([[50 + 28 * Math.cos(k * 0.785), 50 + 28 * Math.sin(k * 0.785)], [50 + 46 * Math.cos(k * 0.785), 50 + 46 * Math.sin(k * 0.785)]], n)[0])],
+    fish: (n) => line([[95, 25], [70, 50], [40, 72], [8, 50], [40, 28], [70, 50], [95, 78], [95, 25]], n),
+    hill: (n) => line([[5, 85], [28, 50], [50, 12], [72, 52], [95, 85], [5, 85]], n),
+    moon: (n) => line([[62, 6], [28, 26], [16, 52], [30, 80], [64, 94], [46, 72], [40, 50], [46, 26], [62, 6]], n),
+  };
+  const names = Object.keys(draw); let right = 0, all = 0;
+  for (const a of names) for (const b of names) if (a < b) {
+    const seen = [0, 1, 2, 3, 4, 5].map((n): [0 | 1, string] => [(n % 2) as 0 | 1, look(draw[n % 2 ? b : a](n))]);
+    for (let n = 6; n < 26; n++) { all++; if (guess(seen, look(draw[n % 2 ? b : a](n))) === n % 2) right++; }
+  }
+  assert.ok(right / all > 0.9, `${right} of ${all}`);
+  // Place and size do not matter, only the shape. A dot is not a drawing.
+  const small = draw.hill(1).map((s) => s.map((v) => v / 2 + 20)); assert.ok(alike(look(small), look(draw.hill(1))) > 0.95);
+  assert.ok(extent([[50, 50]]) < 25 && extent(draw.ball(1)) > 25); assert.equal(look([]).length, 256); assert.equal(guess([], look(draw.ball(1))), 0);
+});
+test('cricket: runs, outs, overs and the average are right, with three different answers to choose from', () => {
+  const balls = [1, 4, 0, -1, 2, 6, 1, 1, 0];
+  assert.deepEqual([total(balls), outs(balls), board(balls), average(balls), overs(balls).length], [15, 1, '1.3', 7.5, 2]);
+  assert.equal(average([]), 0); assert.equal(board([1, 1, 1, 1, 1, 1]), '1.0');
+  for (const b of [balls, [], [0], [-1, -1], [6], [1, 1, 1, 1, 1, 1], [4, 0, 0, 0, 0, 0, 0]]) { const a = answers(b); assert.equal(new Set(a).size, 3, String(b)); assert.ok(a.includes(average(b)) && a.every((x) => x >= 0)); }
+});
 test('the map: a place opens when its first lesson does', () => {
-  assert.deepEqual(STARTS.map((start) => placeReached({ start, done: [] })), [1, 1, 2, 3, 3]);
+  assert.deepEqual(STARTS.map((start) => stageReached({ start, done: [] })), [1, 1, 2, 3, 4]);
+  // On the road to the world, each place opens after the stage before it.
+  for (const n of [5, 6, 7, 8]) { const before = ALL_LESSONS.filter((l) => Number(stageOf(l)) < n && Number(stageOf(l)) >= 4 && !OPTIONAL.includes(l)); assert.equal(stageReached({ start: 'stage-4', done: before }), n); assert.equal(stageReached({ start: 'stage-4', done: before.slice(0, -1) }), n - 1); }
   assert.equal(isOpen({ start: 'ga', done: [] }, 'num-1'), false); assert.equal(isOpen({ start: 'ga', done: [] }, 'safe-sad'), true);
 });
 
@@ -130,16 +182,17 @@ test('Help with school: at most 6 cards, and only what fits the class', () => {
   for (const std of STDS) {
     const { cards, exams } = schoolCards(links, std); assert.ok(cards.length + (exams.length ? 1 : 0) <= 6, String(std)); assert.ok(cards.length >= 3);
     for (const r of [...cards.map((c) => c.link), ...exams]) assert.ok((r.stdMin ?? 1) <= std && (r.stdMax ?? 12) >= std, `${r.id} in ${std}`);
-    assert.equal(cards.some((c) => c.link.account), false, 'items with an account are only on the exams card');
+    assert.deepEqual(cards.filter((c) => c.link.account).map((c) => c.link.id), ['g-shala-app'], 'the only other items with an account are on the exams card'); assert.equal(cards.at(-1)!.link.id, 'g-shala-app');
   }
-  assert.deepEqual(ids(1), [['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-gujarati-maths'], [], ['std.1', 'channel.5', 'std.1']]);
-  assert.deepEqual(ids(5)[0], ['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-india', 'phet-in-gujarati']); assert.deepEqual(ids(5)[1], ['state-examination-board-gujarat', 'navodaya-vidyalaya', 'digital-gujarat']);
-  assert.deepEqual(ids(9)[2], ['std.9', 'channel.9', 'std.9', undefined]); assert.deepEqual(ids(9)[1], ['national-scholarship-portal', 'digital-gujarat']);
+  assert.deepEqual(ids(1), [['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-gujarati-maths', 'g-shala-app'], [], ['std.1', 'channel.5', 'std.1', undefined]]);
+  assert.deepEqual(ids(5)[0], ['gujarati-textbooks-std-1-to-8', 'vande-gujarat', 'khan-academy-india', 'phet-in-gujarati', 'g-shala-app']); assert.deepEqual(ids(5)[1], ['state-examination-board-gujarat', 'navodaya-vidyalaya', 'digital-gujarat']);
+  assert.deepEqual(ids(9)[2], ['std.9', 'channel.9', 'std.9', undefined, undefined]); assert.deepEqual(ids(9)[1], ['national-scholarship-portal', 'digital-gujarat']);
   assert.ok(ids(11)[0].includes('khan-academy-india')); assert.ok(ids(12)[1].includes('mysy')); assert.ok(!ids(8)[1].includes('mysy'));
+  assert.deepEqual(STDS.filter((std) => ids(std)[1].includes('gseb')), [10, 12], 'the board exams are in Std 10 and 12');
 });
 test('safety lessons: both approvals, and any change makes the whole lesson a draft again', () => {
   const pic = (n: string) => readFileSync(`src/art/${n}.svg`, 'utf8');
-  assert.deepEqual(SAFETY_LESSONS.map((l) => l.id), ['safe-body', 'safe-phone', 'safe-tease', 'safe-sad']);
+  assert.deepEqual(SAFETY_LESSONS.map((l) => l.id), ['safe-body', 'safe-phone', 'safe-tease', 'safe-sad', 'safe-fake']);
   for (const l of SAFETY_LESSONS) {
     const end = l.cards.at(-2)!; assert.equal(end.type, 'safe'); if (end.type !== 'safe') return;
     // A number that a line names has its button on the same card.

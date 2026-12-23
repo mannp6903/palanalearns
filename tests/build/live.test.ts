@@ -43,13 +43,15 @@ test('live builds', { concurrency: 2 }, async (t) => {
       assert.deepEqual([...list.matchAll(/data-video="([^"]+)"/g)].map((m) => m[1]), ['https://www.youtube-nocookie.com/embed/aaaaaaaaaaa']);
     }),
     t.test('a link the owner did not approve, or approved with another address, is nowhere on the live site', async () => {
-      const a = everythingApproved(); delete a.links[STORY]; a.links['read-along-by-google-app'].approvedUrl = 'https://old.example/'; a.facts = {};
+      const a = everythingApproved(); delete a.links[STORY]; delete a.links['indian-sign-language-centre']; a.links['read-along-by-google-app'].approvedUrl = 'https://old.example/'; a.facts = {};
       const r = await build('some', { PALANA_APPROVALS: save(a) });
       assert.equal(r.code, 0, r.text);
       for (const id of [STORY, 'read-along-by-google-app']) {
         assert.equal(existsSync(`${r.dir}/go/${id}`), false, id);
         for (const { f, html } of pages(r.dir)) assert.ok(!html.includes(id), `${f} still has ${id}`);
       }
+      // A topic whose only link is not approved is not there at all.
+      assert.equal(existsSync(`${r.dir}/explore/signs`), false); assert.ok(existsSync(`${r.dir}/explore/stories/index.html`)); assert.doesNotMatch(readFileSync(`${r.dir}/explore/index.html`, 'utf8'), /explore\/signs/);
       assert.doesNotMatch(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000|25,000/);
       assert.match(readFileSync(`${r.dir}/help/index.html`, 'utf8'), /tel:1098/);
     }),
@@ -66,10 +68,12 @@ test('live builds', { concurrency: 2 }, async (t) => {
     }),
     t.test('36 days after the last check no outside link is left, and our own lessons are still there', async () => {
       const r = await build('late', { PALANA_APPROVALS: save(everythingApproved()), PALANA_TODAY: '2027-01-28' });
-      assert.equal(r.code, 0, r.text); assert.match(r.text, /Links shown: 0 of 24/);
+      assert.equal(r.code, 0, r.text); assert.match(r.text, /Links shown: 0 of \d+/);
       assert.equal(existsSync(`${r.dir}/go`), false); assert.ok(existsSync(`${r.dir}/lesson/ma/index.html`));
       // Help with school is only links, so it goes away with them, and no button leads to it.
-      assert.equal(existsSync(`${r.dir}/school`), false); for (const { f, html } of pages(r.dir)) assert.doesNotMatch(html, /href="[^"]*school\//, f);
+      assert.equal(existsSync(`${r.dir}/school`), false); for (const { f, html } of pages(r.dir)) assert.doesNotMatch(html, /href="[^"]*(school|explore)\//, f);
+      // So does Explore. The projects stay, because they are our own.
+      assert.equal(existsSync(`${r.dir}/explore`), false); for (const p of ['love', 'road', 'make/teach', 'stage/8']) assert.ok(existsSync(`${r.dir}/${p}/index.html`), p);
     }),
     t.test('a Gujarati line that changed after it was approved stops the live build', async () => {
       const a = everythingApproved(); a.lines['letter.ma'].approvedText = 'જૂનું';

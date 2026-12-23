@@ -5,8 +5,11 @@ import { gujaratiLines, spokenLang, type WordFile } from '../src/lib/words.ts';
 const USE: Record<string, string> = {
   site: 'Name of the site', ui: 'Buttons on every page', home: 'Home', animals: 'Choosing an animal', animal: 'Animal names', do: 'What to do on a card', yes: 'Praise', try: 'Kind help after a miss',
   start: 'Starting game', lesson: 'End of a lesson', letter: 'Letter sounds', word: 'Picture words and reading words', num: 'Numbers', digit: 'Figures. They are spoken as the number words', line: 'Starting game', en: 'English words and sentences', mean: 'What the English means',
-  map: 'Places on the village map', plan: 'Daily plan on Home', stage0: 'Stage 0', stage1: 'Stage 1', stage2: 'Stage 2', stage3: 'Stage 3', stage: 'Stage page', me: 'Stage 0: I can ask, I can try again', safe: 'Safety lessons. Also need a teacher or health worker',
+  map: 'Places on the village map', plan: 'Daily plan on Home', stage0: 'Stage 0', stage1: 'Stage 1', stage2: 'Stage 2', stage3: 'Stage 3', stage4: 'Stage 4', stage5: 'Stage 5', stage6: 'Stage 6', stage7: 'Stage 7', stage8: 'Stage 8', stage: 'Stage page', me: 'Stage 0: I can ask, I can try again', safe: 'Safety lessons. Also need a teacher or health worker',
   story: 'Short stories', eng: 'Things to do with English', tale: 'My own story', talk: 'My English talk', school: 'Help with school', std: 'Help with school: the class', door: 'Door for bigger children', tip: 'What to choose on an outside website', skill: 'World-class skills',
+  sci: 'Stage 4: science by doing', tool: 'Stage 5: phone and computer as tools', type: 'Stage 5: words to type', code: 'Stage 6: make games and apps', ai: 'Stage 7: AI basics', next: 'Stage 8: my way ahead',
+  road: 'The road to the world (second map)', love: 'What do you love?', post: 'Letter maker', game: 'My own game', teach: 'Teach the phone', bat: 'Cricket score', film: 'A one-minute film', paper: 'Projects with paper and water', future: 'My plan',
+  explore: 'Explore', warn: 'What to know before an outside website',
   made: 'I made this', day: 'End of the day', go: 'Before an outside website', sign: 'Signs on links', video: 'Videos', link: 'Names of links', make: 'Make something', kite: 'Kite game', help: 'Help page', parents: 'Parents page', fact: 'Parents page. Record only after a school confirms it',
 };
 export const SILENT = /^(desk|test|pic|digit)\.|^site\.about$/;
@@ -17,8 +20,9 @@ export function audioScript(gu: WordFile, en: WordFile): string {
   const seconds = Math.round(g.reduce((s, [, v]) => s + 1 + v.length / 11, 0) / 60);
   // What a child who cannot read needs comes first.
   const early = (k: string) => /^(letter|word|num|line|do|yes|try|start|lesson|home|animals|animal|ui)\./.test(k);
-  const next = (k: string) => /^(map|plan|stage\d?|me|safe|story|eng|mean|made|tale|talk|day|skill|school|std)\./.test(k);
-  const first = g.filter(([k]) => early(k)), second = g.filter(([k]) => next(k)), later = g.filter(([k]) => !early(k) && !next(k));
+  const next = (k: string) => /^(map|plan|stage[0-3]?|me|safe|story|eng|mean|made|tale|talk|day|skill|school|std)\./.test(k);
+  const older = (k: string) => /^(stage[4-8]|sci|tool|type|code|ai|next|road|love|post|game|teach|bat|film|paper|future)\./.test(k);
+  const first = g.filter(([k]) => early(k)), second = g.filter(([k]) => next(k)), third = g.filter(([k]) => older(k)), later = g.filter(([k]) => !early(k) && !next(k) && !older(k));
   let n = 0;
   const head = '| No. | File name | Line | Where it is used | Recorded |\n|---|---|---|---|---|';
   return `# Audio to record
@@ -29,7 +33,7 @@ Made automatically by \`npm run audio-script\`. Do not edit by hand.
 
 How: a quiet room, one person, a warm and slow voice, phone about 20 cm from the mouth. One file for each line, saved with the exact file name below, in \`public/audio/\`.
 
-There are ${g.length} Gujarati lines, about ${seconds} minutes of speaking in all. **Record them in this order.** The first list (${first.length} lines) is for Home and all letters, words and numbers: a child who cannot read needs it most. The second (${second.length}) is for the map, today, Stages 0, 2 and 3 and Help with school. The third (${later.length}) is for parents, help, links and the kite game. Record safety lessons (names that start with "safe.") only after a teacher or health worker has approved them.
+There are ${g.length} Gujarati lines, about ${seconds} minutes of speaking in all. **Record them in this order.** The first list (${first.length} lines) is for Home and all letters, words and numbers: a child who cannot read needs it most. The second (${second.length}) is for the map, today, Stages 0, 2 and 3 and Help with school. The third (${third.length}) is for Stages 4 to 8 and their projects, for children who can already read. The fourth (${later.length}) is for parents, help, Explore, links and the kite game. Record safety lessons (names that start with "safe.") only after a teacher or health worker has approved them.
 
 ## Gujarati, first: Home, letters, words, numbers
 
@@ -41,7 +45,12 @@ ${first.map(([k, v]) => row(++n, k, 'gu', v)).join('\n')}
 ${head}
 ${second.map(([k, v]) => row(++n, k, 'gu', v)).join('\n')}
 
-## Gujarati, third: parents, help, links, kite game
+## Gujarati, third: Stages 4 to 8 and their projects
+
+${head}
+${third.map(([k, v]) => row(++n, k, 'gu', v)).join('\n')}
+
+## Gujarati, fourth: parents, help, Explore, links, kite game
 
 ${head}
 ${later.map(([k, v]) => row(++n, k, 'gu', v)).join('\n')}

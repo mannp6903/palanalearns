@@ -5,6 +5,7 @@ import Say from './Say.astro';
 import Kite from './Kite.astro';
 import Scene from './Scene.astro';
 import Helplines from './Helplines.astro';
+import Program from './Program.astro';
 import { other, sounds, t } from '../lib/site.ts';
 import type { Lang } from '../lib/words.ts';
 import { ALL_LETTERS } from '../lib/path.ts';
@@ -48,6 +49,8 @@ const [ask, auto, hear]: [string, string[], string[]] = (() => {
     case 'sum': { const a = card.change > 0 ? 'do.add' : 'do.take'; return [a, [a], [a]]; }
     case 'english': return ['do.english', [card.line, card.mean], ['do.english', card.line, card.mean]];
     case 'order': return ['do.order', ['do.order', card.line], ['do.order']];
+    case 'arrows': { const a = card.mode ? `do.${card.mode}` : 'do.arrows'; return [a, [a], [a]]; }
+    case 'type': { const a = inLang(card.line) === 'en' ? 'do.typeEn' : 'do.typeGu'; return [a, [a, card.line], [a]]; }
     case 'safe': return ['do.safe', ['do.safe', ...card.lines], ['do.safe', ...card.lines]];
   }
 })();
@@ -90,6 +93,8 @@ const wide = (x: number) => (x <= 3 ? 'few' : x <= 6 ? 'some' : 'lots');
   {card.type === 'pick' && card.hear && <div class="hear"><Say lang={lang} keys={[card.hear]} class="huge" /><p class="read-word only-silent" lang={inLang(card.hear)}>{t(lang, card.hear)}</p></div>}
   {card.type === 'pick' && card.show && <div class="hear"><p class:list={['read-word', t(lang, card.show).includes(' ') && 'long']} lang={inLang(card.show)}>{t(lang, card.show)}</p></div>}
 
+  {card.type === 'pick' && card.message && <div class="message"><p>{t(lang, card.message)}</p><Say lang={lang} keys={[card.message]} /></div>}
+
   {letters.length > 0 && <div class="options letters" data-options>{letters.map((o, i) => <button type="button" class="option" lang="gu" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, spoken(o))}>{t(lang, shown(o))}</button>)}</div>}
   {pics.length > 0 && <div class="options" data-options>{pics.map((o, i) => <button type="button" class="option" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, `word.${o}`)} aria-label={t(lang, `pic.${o}`)}><Pic name={o} /></button>)}</div>}
   {card.type === 'pick' && !lines && <div class:list={['options', !options[0].pic && 'letters']} data-options data-good={card.good ? sounds(lang, card.good) : undefined}>{options.map((o) => (o.pic
@@ -98,12 +103,17 @@ const wide = (x: number) => (x <= 3 ? 'few' : x <= 6 ? 'some' : 'lots');
   {lines && card.type === 'pick' && <div class="stack answers" data-options data-good={card.good ? sounds(lang, card.good) : undefined}>{options.map((o) => <div class="tile"><button type="button" class="tile-main" data-option data-right={o.right ? '' : undefined} data-hear={sounds(lang, o.key!)}><Pic name={o.pic!} /><span class="word">{t(lang, o.key!)}</span></button><Say lang={lang} keys={[o.key!]} /></div>)}</div>}
   {(letters.length > 0 || pics.length > 0 || options.length > 0) && <p class="note" data-note role="status"></p>}
 
-  {card.type === 'speak' && <div class="say-card">{card.scene && <Scene name={card.scene} />}<div class="how"><Pic name={card.how === 'lion' ? 'sinh' : card.how === 'soft' ? 'saslu' : 'hathi'} /><p class="big-word" lang={other(lang, card.line)}>{t(lang, card.line)}</p></div>{card.mean && <p class="mean">{t(lang, card.mean)}</p>}
+  {card.type === 'speak' && <div class="say-card">{card.scene && <Scene name={card.scene} />}<div class="how"><Pic name={card.how === 'lion' ? 'sinh' : card.how === 'soft' ? 'saslu' : 'hathi'} /><p class="big-word" lang={other(lang, card.line)}>{t(lang, card.line)}</p></div>{card.mean && t(lang, card.mean) !== t(lang, card.line) && <p class="mean">{t(lang, card.mean)}</p>}
     <div class="pair"><button type="button" class="btn" data-said><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><Say lang={lang} keys={['do.said']} /></div><p class="note" data-note role="status"></p></div>}
   {card.type === 'act' && <div class="say-card"><Scene name={card.scene} /><p class="act-line">{t(lang, card.line)}</p>
     <div class="pair"><button type="button" class="btn" data-said><Pic name="i-yes" /><span>{t(lang, 'do.did')}</span></button><Say lang={lang} keys={['do.did']} /></div><p class="note" data-note role="status"></p></div>}
   {card.type === 'english' && <div class="say-card"><button type="button" class="big-pic" data-meet={sounds(lang, card.line)}><Pic name={card.pic} /><span class="big-word en-word" lang="en">{t(lang, card.line)}</span></button><p class="mean" lang={other(lang, card.mean)}>{t(lang, card.mean)}</p></div>}
   {/* The words of the line are taken apart on the phone (src/client/lesson.ts). */}
   {card.type === 'order' && <div class="order" data-order={sounds(lang, card.line)}><span class="order-pic"><Pic name={card.pic} /></span><p class="mean">{t(lang, card.mean)}</p><Say lang={lang} keys={[card.line]} class="mid-say" /><div class="line" lang="en" data-line aria-live="polite"></div><div class="words" lang="en" data-words></div><p class="note" data-note role="status"></p></div>}
+  {card.type === 'arrows' && <Program lang={lang} who={card.who} goal={card.goal} board={{ from: card.from, to: card.to, blocks: card.blocks }} mode={card.mode} given={card.given} />}
+  {card.type === 'arrows' && <p class="note" data-note role="status"></p>}
+  {/* An input alone, not a form: nothing can be sent. */}
+  {card.type === 'type' && <div class="type-card"><span class="order-pic"><Pic name={card.pic} /></span><div class="pair"><p class="big-word" lang={inLang(card.line)} data-target>{t(lang, card.line)}</p><Say lang={lang} keys={[card.line]} /></div>{card.mean && t(lang, card.mean) !== t(lang, card.line) && <p class="mean">{t(lang, card.mean)}</p>}
+    <input type="text" data-type lang={inLang(card.line)} aria-label={t(lang, ask)} placeholder={t(lang, 'do.typeHere')} autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" enterkeyhint="done" /><p class="note" data-note role="status"></p></div>}
   {card.type === 'safe' && <div class="safe">{card.scene && <Scene name={card.scene} />}<ul>{card.lines.map((l) => <li><Pic name="i-yes" /><span>{t(lang, l)}</span></li>)}</ul><Helplines lang={lang} only={card.number} /></div>}
 </section>

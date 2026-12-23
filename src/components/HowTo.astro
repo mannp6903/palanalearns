@@ -1,0 +1,21 @@
+---
+// Steps to make something with real things: a picture and one line for each step, then "I made it".
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import { t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; done: string; steps: [pic: string, key: string][]; extra?: string }
+const { lang, done, steps, extra } = Astro.props;
+---
+<ol class="how-to">{steps.map(([pic, key]) => <li><Pic name={pic} /><p>{t(lang, key)}</p><Say lang={lang} keys={[key]} /></li>)}</ol>
+{extra && <div class="ask how-extra"><p>{t(lang, extra)}</p><Say lang={lang} keys={[extra]} /></div>}
+<div class="pair how-done"><button type="button" class="btn main" data-made-it={done}><Pic name="i-yes" /><span>{t(lang, 'made.did')}</span></button><Say lang={lang} keys={['made.did']} /></div>
+<p class="made-note" data-made-note role="status"></p>
+<style is:global>
+  .how-to { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 14px; }
+  .how-to li { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 22px; border-bottom: 5px solid var(--line); padding: 10px 12px; }
+  .how-to li > .pic { width: 96px; flex: none; } .how-to li p { flex: 1; font-size: 20px; line-height: 1.4; font-weight: 600; }
+  .how-extra p { font-size: 20px; }
+  .how-extra { margin: 0 0 14px; }
+  .made-note { min-height: 34px; margin-top: 8px; font-size: 24px; font-weight: 800; text-align: center; }
+</style>

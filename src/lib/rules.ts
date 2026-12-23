@@ -1,6 +1,7 @@
 // The build rules (SPEC section 20, check 1). Each returns a list of problems. An empty list means it passed.
 import { allowedForChildren, derive, parseRows, type Resource } from './resource-file.ts';
 import { isApproved, isOpenable, watchedVideos, type LinkApproval, type Status } from './link-rules.ts';
+import { EXPLORE } from './topics.ts';
 import { ROLES, type SafetyApproval } from './safety.ts';
 import { gujaratiLines, hasGujarati, lineApproved, type LineApproval, type RecordingApproval, type WordFile } from './words.ts';
 
@@ -25,11 +26,18 @@ export function checkAgainstSource(list: Resource[], markdown: string): string[]
   return out;
 }
 
+export const MOST_IN_TOPIC = 6;
 export function checkPlaces(list: Resource[]): string[] {
   const out: string[] = [];
   for (const r of list) for (const place of r.places) {
     if (/^stage-[0-3]$/.test(place) && r.account) out.push(`${r.id} needs an account, so it cannot be in ${place}`);
+    if (place.startsWith('explore-') && !EXPLORE.includes(place.slice(8))) out.push(`${r.id}: there is no Explore topic called ${place.slice(8)}`);
     if (place !== 'parents' && !allowedForChildren(r)) out.push(`${r.id} is for ${r.audience === 'child' ? r.ageText : r.audience + 's'}, so it cannot be on the child page ${place}`);
+  }
+  // The owner's rule: only the best items, never the whole file.
+  for (const topic of EXPLORE) {
+    const n = list.filter((r) => r.places.includes(`explore-${topic}`)).length;
+    if (n > MOST_IN_TOPIC) out.push(`Explore topic ${topic} has ${n} items, but at most ${MOST_IN_TOPIC} are allowed`);
   }
   return out;
 }

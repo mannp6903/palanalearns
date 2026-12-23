@@ -1,0 +1,60 @@
+---
+// "I made this" of Stage 6: my own small game. Choose, build, test it yourself, let someone play, make it better.
+import '../../../styles/make.css';
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import Program from '../../../components/Program.astro';
+import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
+import { pictureUrl } from '../../../lib/pictures.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+// The order is saved on the phone as a number, so new ones go at the end.
+const who = ['saslu', 'hathi', 'biladi', 'kutro', 'mor', 'batak'];
+const goal = ['keri', 'ghar', 'dado', 'kamal', 'patang', 'kulfi'];
+/** The recording of the picture word is the same as in the lessons. */
+const heard = (id: string) => sounds(lang, `${lang === 'gu' ? 'word' : 'pic'}.${id}`);
+const urls = JSON.stringify({ who: who.map(pictureUrl), goal: goal.map(pictureUrl), tree: pictureUrl('zaad') });
+const says = { who: 'game.who', goal: 'game.goal', walls: 'game.walls', test: 'game.test', friend: 'game.friend', done: 'game.done' };
+---
+<Page lang={lang} title="game.title" path="make/game/" class="game-maker" bank={[...Object.values(says), 'game.noway', 'game.works', 'game.addTree', 'game.takeTree', 'try.wall', 'try.more', 'yes.1']}>
+  <h1 class="sr">{t(lang, 'game.title')}</h1>
+  <div data-game={urls}>
+    {([['who', who], ['goal', goal]] as const).map(([part, list], i) => <section data-step={part} hidden={i > 0}>
+      <div class="ask"><h2>{t(lang, says[part])}</h2><Say lang={lang} keys={[says[part]]} /></div>
+      <div class="squares">{list.map((id, n) => <button type="button" data-piece={n} data-hear={heard(id)} aria-pressed="false"><Pic name={id} /><span>{t(lang, `pic.${id}`)}</span></button>)}</div>
+    </section>)}
+    <section data-step="walls" hidden>
+      <div class="ask"><h2>{t(lang, says.walls)}</h2><Say lang={lang} keys={[says.walls]} /></div>
+      <div class="field" data-field>{Array.from({ length: 16 }, (_, n) => <button type="button" data-square={n} aria-pressed="false" aria-label={`${t(lang, 'pic.zaad')} ${n + 1}`}></button>)}</div>
+      <p class="note" data-field-note role="status"></p>
+    </section>
+    <section data-step="test" hidden>
+      <div class="ask"><h2>{t(lang, says.test)}</h2><Say lang={lang} keys={[says.test]} /></div>
+      <Program lang={lang} who="saslu" goal="keri" max={12} />
+      <p class="note" data-test-note role="status"></p>
+    </section>
+    <section data-step="friend" hidden>
+      <div class="ask"><h2>{t(lang, says.friend)}</h2><Say lang={lang} keys={[says.friend]} /></div>
+      <div class="stack">{[['easy', 's-kidOne'], ['hard', 'ask'], ['fun', 'laugh']].map(([id, pic]) => <div class="tile"><button type="button" class="tile-main" data-was={id}><Pic name={pic} /><span class="word">{t(lang, `game.${id}`)}</span></button><Say lang={lang} keys={[`game.${id}`]} /></div>)}</div>
+    </section>
+    <section data-step="done" hidden>
+      <div class="field show" data-shown aria-hidden="true"></div>
+      <div class="ask"><p>{t(lang, says.done)}</p><Say lang={lang} keys={[says.done]} /></div>
+      <div class="last"><div class="pair"><button type="button" class="btn" data-more><Pic name="i-again" /><span>{t(lang, 'kite.again')}</span></button><Say lang={lang} keys={['kite.again']} /></div>
+        <div class="pair"><a class="btn main" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div></div>
+    </section>
+  </div>
+  <div class="pair moves">
+    <span class="pair" data-back-row hidden><button type="button" class="btn" data-prev><Pic name="i-back" /><span>{t(lang, 'ui.back')}</span></button><Say lang={lang} keys={['ui.back']} /></span>
+    <span class="pair" data-next-row hidden><button type="button" class="btn main" data-on><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button><Say lang={lang} keys={['ui.next']} /></span>
+  </div>
+  <style is:global>
+    .field { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; width: min(300px, 100%); margin: 14px auto 0; background: #A9D8A2; border: 5px solid var(--field); border-radius: 20px; padding: 5px; }
+    .field > * { aspect-ratio: 1; border-radius: 12px; background: #DFF1D6; display: grid; place-items: center; }
+    .field img { width: 84%; height: 84%; display: block; }
+    .field > .piece { background: #FFF3D6; }
+    .field.show { width: 220px; }
+  </style>
+  <script>import '../../../client/my-game.ts';</script>
+</Page>

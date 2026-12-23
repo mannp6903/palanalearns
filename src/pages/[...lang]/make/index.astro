@@ -1,25 +1,30 @@
 ---
+// Make something: "What do you love?" first, then every project. On the phone, the ones that fit the child's answer move up.
 import Page from '../../../layouts/Page.astro';
 import Pic from '../../../components/Pic.astro';
 import Kite from '../../../components/Kite.astro';
 import Say from '../../../components/Say.astro';
-import Tile from '../../../components/Tile.astro';
+import Project from '../../../components/Project.astro';
 import { bothLanguages, href, langOf, t } from '../../../lib/site.ts';
+import { LOVES, PROJECTS } from '../../../lib/love.ts';
 export const getStaticPaths = bothLanguages;
 const lang = langOf(Astro.params.lang);
+const lovesOf = (step: string) => LOVES.filter((l) => l.projects.some((p) => p.step === step)).map((l) => l.id).join(' ');
+const faces = ['gameBoard', 'i-song', 'cricket', 'gears'];
 ---
 <Page lang={lang} title="make.title" path="make/">
   <div class="ask"><h1>{t(lang, 'make.title')}</h1><Say lang={lang} keys={['make.title']} /></div>
-  <div class="project"><a href={href(lang, 'make/kite-game/')}><span class="scene"><Kite /><span class="s1"><Pic name="i-star" /></span><span class="s2"><Pic name="i-star" /></span><span class="s3"><Pic name="i-clouds" /></span></span><span class="name">{t(lang, 'make.kite')}</span></a><Say lang={lang} keys={['make.kite']} /></div>
-  <div class="stack more"><Tile lang={lang} pic="i-story" word="tale.title" href={href(lang, 'make/story/')} /><Tile lang={lang} pic="i-mouth" word="talk.title" href={href(lang, 'make/talk/')} /></div>
+  <div class="project"><a href={href(lang, 'love/')}><span class="scene"><Kite /><span class="s1"><Pic name={faces[0]} /></span><span class="s2"><Pic name={faces[1]} /></span><span class="s3"><Pic name={faces[2]} /></span><span class="s4"><Pic name={faces[3]} /></span></span><span class="name">{t(lang, 'love.title')}</span></a><Say lang={lang} keys={['love.title']} /></div>
+  <div class="stack more" data-projects>{PROJECTS.map((p) => <div data-loves={lovesOf(p.step)}><Project lang={lang} project={p} /></div>)}</div>
   <style>
     .more { margin-top: 16px; }
-    .project { margin-top: 16px; background: var(--white); border-radius: 28px; border-bottom: 6px solid var(--line); display: grid; justify-items: center; padding-bottom: 14px; overflow: hidden; }
+    .project { margin-top: 12px; background: var(--white); border-radius: 28px; border-bottom: 6px solid var(--line); display: grid; justify-items: center; padding-bottom: 14px; overflow: hidden; }
     .project a { width: 100%; text-align: center; border-radius: 28px; }
-    .scene { position: relative; display: block; height: 260px; background: #BFE6F7; }
-    .scene :global(.kite) { position: absolute; left: 50%; top: 18px; width: 160px; margin-left: -80px; }
-    .scene span { position: absolute; width: 52px; }
-    .s1 { left: 34px; top: 40px; } .s2 { right: 40px; top: 150px; } .s3 { right: 24px; top: 26px; width: 80px !important; }
-    .name { display: block; font-size: 26px; font-weight: 800; padding: 14px 12px 10px; }
+    .scene { position: relative; display: block; height: 200px; background: #BFE6F7; }
+    .scene :global(.kite) { position: absolute; left: 50%; top: 10px; width: 130px; margin-left: -65px; }
+    .scene span { position: absolute; width: 62px; height: 62px; background: var(--white); border-radius: 50%; padding: 10px; } .scene span :global(.pic) { width: 100%; height: 100%; }
+    .s1 { left: 22px; top: 22px; } .s2 { right: 22px; top: 22px; } .s3 { left: 40px; bottom: 16px; } .s4 { right: 40px; bottom: 16px; }
+    .name { display: block; font-size: 26px; font-weight: 800; padding: 12px 12px 8px; }
   </style>
+  <script>import '../../../client/make.ts';</script>
 </Page>

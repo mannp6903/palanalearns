@@ -1,0 +1,15 @@
+---
+// Projects with paper and water, away from the phone: a drawing that moves, water music, a paper helicopter.
+import Page from '../../../layouts/Page.astro';
+import Say from '../../../components/Say.astro';
+import HowTo from '../../../components/HowTo.astro';
+import { bothLanguages, langOf, t } from '../../../lib/site.ts';
+export const getStaticPaths = () => bothLanguages().flatMap((l) => ['flip', 'tune', 'toy'].map((paper) => ({ params: { ...l.params, paper } })));
+const lang = langOf(Astro.params.lang);
+const id = Astro.params.paper as string;
+---
+<Page lang={lang} title={`paper.${id}`} path={`make/${id}/`} bank={['yes.1']}>
+  <div class="ask"><h1>{t(lang, `paper.${id}`)}</h1><Say lang={lang} keys={[`paper.${id}`]} /></div>
+  <HowTo lang={lang} done={id} steps={[1, 2, 3, 4].map((n) => [`${id}${n}`, `paper.${id}.${n}`])} />
+  <script>import '../../../client/how-to.ts';</script>
+</Page>

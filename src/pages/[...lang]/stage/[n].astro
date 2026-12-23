@@ -5,6 +5,7 @@ import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
 import Tile from '../../../components/Tile.astro';
 import Links from '../../../components/Links.astro';
+import HowTo from '../../../components/HowTo.astro';
 import { bothLanguages, href, isShown, langOf, t } from '../../../lib/site.ts';
 import { lesson } from '../../../lessons/children/index.ts';
 import { ALL_LETTERS, STAGES } from '../../../lib/path.ts';
@@ -16,11 +17,19 @@ const groups = STAGES[n].map((g) => ({ id: g.id, steps: g.steps.filter(isShown) 
 const SKILLS: Record<string, [pic: string, key: string][]> = {
   0: [['ask', 'skill.0a'], ['i-again', 'skill.0b']], 1: [['i-story', 'skill.1a'], ['i-pencil', 'skill.1b']],
   2: [['telling', 'skill.2a'], ['i-math', 'skill.2b']], 3: [['i-english', 'skill.3a']],
+  4: [['i-lab', 'skill.4a']], 5: [['keyboard', 'skill.5a'], ...(isShown('safe-fake') ? [['fakeMessage', 'skill.5b'] as [string, string]] : [])],
+  6: [['gameBoard', 'skill.6a']], 7: [['robot', 'skill.7a']], 8: [['plan', 'skill.8a']],
 };
 const TIPS: Record<string, Record<string, string>> = {
   1: { 'storyweaver-gujarati-stories': 'level.1', 'gujarati-textbooks-std-1-to-8': 'std.1' }, 2: { 'storyweaver-gujarati-stories': 'level.2' },
   3: { 'read-along-by-google-app': 'english', 'read-along-by-google-website': 'english' },
 };
+/** "I made this" on a page of its own. */
+const MAKERS: Record<string, [pic: string, word: string, path: string]> = {
+  2: ['i-story', 'tale.title', 'make/story/'], 3: ['i-mouth', 'talk.title', 'make/talk/'], 5: ['letter', 'post.title', 'make/letter/'],
+  6: ['gameBoard', 'game.title', 'make/game/'], 7: ['robot', 'teach.title', 'make/teach/'], 8: ['plan', 'future.title', 'make/plan/'],
+};
+const maker = MAKERS[n];
 /** The letter or sign on a lesson circle. Lessons without one show their picture. */
 const sign = (id: string) => (ALL_LETTERS.includes(id) ? `letter.${id}` : id.startsWith('bara-') && id !== 'bara-all' ? `letter.k-${id.slice(5)}` : null);
 const PARTS: Record<string, string> = { first: 'i-pencil', more: 'i-pencil', bara: 'i-story' };
@@ -41,14 +50,14 @@ const title = `stage${n}.title`;
     {n === '0' && <div class="hand"><span class="hand-pic"><Pic name="stop" /><span class="f1"><Pic name="s-big" /></span><span class="f2"><Pic name="s-big2" /></span><span class="f3"><Pic name="s-teach" /></span><span class="f4"><Pic name="s-kid" /></span><span class="f5"><Pic name="s-kid2" /></span></span>
       <h3>{t(lang, 'made.hand')}</h3>
       <ol>{['made.hand.1', 'made.hand.2', 'made.hand.3'].map((k) => <li><span>{t(lang, k)}</span><Say lang={lang} keys={[k]} /></li>)}</ol>
-      <div class="pair"><button type="button" class="btn main" data-hand><Pic name="i-yes" /><span>{t(lang, 'made.did')}</span></button><Say lang={lang} keys={['made.did']} /></div><p class="path-note" data-hand-note role="status"></p></div>}
+      <div class="pair"><button type="button" class="btn main" data-made-it="hand"><Pic name="i-yes" /><span>{t(lang, 'made.did')}</span></button><Say lang={lang} keys={['made.did']} /></div><p class="path-note" data-made-note role="status"></p></div>}
     {n === '1' && <Fragment><div data-made-empty class="stack"><div class="ask"><p>{t(lang, 'made.first')}</p><Say lang={lang} keys={['made.first']} /></div>
       <div class="pair"><a class="btn main" href={href(lang, 'lesson/ga/')}><Pic name="i-pencil" /><span>{t(lang, 'home.go')}</span></a><Say lang={lang} keys={['home.go']} /></div></div>
       <div data-made-full hidden class="made-full"><canvas data-poster width="900" height="1120" role="img" aria-label={t(lang, 'made.title')} data-title={t(lang, 'made.title')} data-letters={JSON.stringify(ALL_LETTERS.map((l) => [l, t(lang, `letter.${l}`)]))}></canvas>
         <p>{t(lang, 'made.show')}</p>
         <div class="ask"><button type="button" class="btn main" data-keep><Pic name="i-save" /><span>{t(lang, 'made.save')}</span></button><Say lang={lang} keys={['made.save']} /></div></div></Fragment>}
-    {n === '2' && <Tile lang={lang} pic="i-story" word="tale.title" href={href(lang, 'make/story/')} />}
-    {n === '3' && <Tile lang={lang} pic="i-mouth" word="talk.title" href={href(lang, 'make/talk/')} />}
+    {n === '4' && <Fragment><h3 class="made-name">{t(lang, 'made.exp')}</h3><HowTo lang={lang} done="experiment" steps={[1, 2, 3, 4].map((k) => [`exp${k}`, `made.exp.${k}`])} extra="made.exp.own" /></Fragment>}
+    {maker && <Tile lang={lang} pic={maker[0]} word={maker[1]} href={href(lang, maker[2])} />}
   </section>
 
   <section>
@@ -83,6 +92,7 @@ const title = `stage${n}.title`;
     .hand-pic { position: relative; width: 210px; } .hand-pic span { position: absolute; width: 44px; background: var(--sky); border: 3px solid var(--ink); border-radius: 50%; padding: 2px; }
     .hand-pic .f1 { left: 4px; top: 88px; } .hand-pic .f2 { left: 54px; top: 14px; } .hand-pic .f3 { left: 96px; top: -8px; } .hand-pic .f4 { left: 134px; top: 14px; } .hand-pic .f5 { left: 156px; top: 66px; }
     .hand ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: 100%; } .hand li { display: flex; align-items: center; gap: 10px; font-weight: 600; } .hand li span { flex: 1; }
+    .made-name { margin: 0; font-size: 24px; font-weight: 800; text-align: center; }
     .skills { list-style: none; display: grid; gap: 10px; }
     .skills li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
     .skills :global(.pic) { width: 44px; flex: none; }

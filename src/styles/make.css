@@ -1,0 +1,17 @@
+/* The makers of Phase 3: choose, make, show */
+.stack { margin-top: 14px; }
+.tick { width: 36px; flex: none; margin-left: auto; visibility: hidden; }
+[data-choice][aria-pressed='true'] { background: #EAF7EE; box-shadow: inset 0 0 0 4px var(--field); }
+[data-choice][aria-pressed='true'] .tick { visibility: visible; }
+.moves { flex-wrap: wrap; justify-content: space-between; margin-top: 16px; } .moves .btn { padding-inline: 14px; } .moves .main { min-height: 72px; }
+.note { min-height: 30px; margin-top: 8px; font-size: 22px; line-height: 1.35; font-weight: 800; text-align: center; }
+.small-print { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 18px; line-height: 1.4; font-weight: 600; } .small-print .pic { width: 34px; flex: none; } .small-print p { flex: 1; }
+.lines { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 10px; }
+.lines li { display: flex; align-items: center; gap: 10px; background: var(--white); border-radius: 18px; padding: 8px 10px; font-weight: 700; }
+.lines li > .pic { width: 46px; flex: none; } .lines li > span { flex: 1; }
+.last { display: grid; justify-items: center; gap: 14px; margin-top: 14px; } .last[hidden] { display: none; }
+/* Squares to choose a picture from, with its word */
+.squares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.squares button { background: var(--white); border-radius: 18px; border-bottom: 5px solid var(--line); min-height: 104px; padding: 8px 4px; display: grid; justify-items: center; align-content: center; gap: 4px; font-size: 18px; line-height: 1.3; font-weight: 700; }
+.squares .pic { width: 58px; height: 58px; }
+.squares button[aria-pressed='true'] { background: #EAF7EE; box-shadow: inset 0 0 0 4px var(--field); }

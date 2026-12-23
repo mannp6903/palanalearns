@@ -6,7 +6,7 @@ import Pic from '../../components/Pic.astro';
 import Say from '../../components/Say.astro';
 import Tile from '../../components/Tile.astro';
 import Village from '../../components/Village.astro';
-import { bothLanguages, href, langOf, lessonsShown, optionalSteps, t } from '../../lib/site.ts';
+import { bothLanguages, href, langOf, lessonsShown, optionalSteps, t, topicsShown } from '../../lib/site.ts';
 import Map from '../../components/Map.astro';
 import Today from '../../components/Today.astro';
 import { ALL_LETTERS } from '../../lib/path.ts';
@@ -18,7 +18,8 @@ const lang = langOf(Astro.params.lang);
 const names = JSON.stringify(Object.fromEntries(ANIMALS.map((a) => [a, t(lang, `animal.${a}`)])));
 // What the kite shows for each step: the letter, or a picture.
 const sign = (id: string) => (ALL_LETTERS.includes(id) ? `letter.${id}` : id.startsWith('bara-') && id !== 'bara-all' ? `letter.k-${id.slice(5)}` : null);
-const made: Record<string, string> = { kite: 'i-star', made: 'i-pencil', hand: 'stop', story: 'i-story', talk: 'i-mouth', school: 'i-school' };
+const made: Record<string, string> = { kite: 'i-star', made: 'i-pencil', hand: 'stop', story: 'i-story', talk: 'i-mouth', school: 'i-school',
+  experiment: 'rocketBalloon', letter: 'letter', game: 'gameBoard', teach: 'robot', plan: 'plan', love: 'i-make' };
 const faces = JSON.stringify({
   ...Object.fromEntries(lessonsShown.map(({ id }) => [id, sign(id) ? { l: t(lang, sign(id)!) } : { p: pictureUrl(lesson(id).pic) }])),
   ...Object.fromEntries(Object.entries(made).map(([id, pic]) => [id, { p: pictureUrl(pic) }])),
@@ -43,9 +44,11 @@ const faces = JSON.stringify({
   <div data-back><Map lang={lang} /></div>
   <div class="places stack" data-back>
     <div data-easier hidden><Tile lang={lang} pic="i-child" word="home.easier" href={href(lang, 'lesson/ga/')} /></div>
+    <div class="place road-strip" data-place="4" data-place-to="8"><a class="place-main" href={href(lang, 'road/')}><Pic name="road" class="place-pic" /><span class="place-cloud"><Pic name="i-clouds" /></span><span class="place-word">{t(lang, 'road.title')}</span></a><Say lang={lang} keys={['road.title']} /></div>
     <Today lang={lang} />
     {optionalSteps.includes('school') && <Tile lang={lang} pic="i-school" word="school.title" href={href(lang, 'school/')} />}
     <Tile lang={lang} pic="i-make" word="make.title" href={href(lang, 'make/')} />
+    {topicsShown.length > 0 && <Tile lang={lang} pic="s-lens" word="explore.title" href={href(lang, 'explore/')} />}
   </div>
   <script type="application/json" data-names set:html={names} />
   <script type="application/json" data-faces set:html={faces} />

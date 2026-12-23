@@ -1,0 +1,42 @@
+---
+// "What do you love?": the child taps pictures, and gets projects that fit. The answer stays on the phone.
+import Page from '../../layouts/Page.astro';
+import Pic from '../../components/Pic.astro';
+import Say from '../../components/Say.astro';
+import Project from '../../components/Project.astro';
+import LinkTile from '../../components/LinkTile.astro';
+import Door from '../../components/Door.astro';
+import { bothLanguages, langOf, linksFor, sounds, t } from '../../lib/site.ts';
+import { adultFirst, behindDoor } from '../../lib/resource-file.ts';
+import { LOVES } from '../../lib/love.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+const all = linksFor('love');
+---
+<Page lang={lang} title="love.title" path="love/" bank={['love.make']}>
+  <div class="ask"><h1>{t(lang, 'love.title')}</h1><Say lang={lang} keys={['love.title', 'love.pick']} /></div>
+  <p class="center">{t(lang, 'love.pick')}</p>
+  <div class="loves">{LOVES.map(({ id, pic }) => <button type="button" data-love={id} data-hear={sounds(lang, `love.${id}`)} aria-pressed="false"><Pic name={pic} /><span>{t(lang, `love.${id}`)}</span></button>)}</div>
+  <section data-for hidden>
+    <div class="lead"><h2>{t(lang, 'love.make')}</h2><Say lang={lang} keys={['love.make']} /></div>
+    {LOVES.map(({ id, projects, links }) => {
+      const mine = all.filter((l) => links.includes(l.id));
+      const [shut, open] = [mine.filter((l) => behindDoor(l, 'love')), mine.filter((l) => !behindDoor(l, 'love'))];
+      return <div class="stack one" data-part-of={id} hidden>
+        {projects.map((p) => <Project lang={lang} project={p} />)}
+        {open.map((l) => <div data-links hidden><LinkTile lang={lang} link={l} /></div>)}
+        {shut.map((l) => <Door lang={lang} links={[l]} title={adultFirst(l) ? 'door.adult' : 'door.title'} pic={adultFirst(l) ? 'i-adult' : 'i-lock'} age />)}
+      </div>;
+    })}
+  </section>
+  <style>
+    .center { text-align: center; font-size: 20px; font-weight: 600; margin: 4px 0 12px; }
+    .loves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .loves button { background: var(--white); border-radius: 20px; border-bottom: 5px solid var(--line); min-height: 78px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.25; font-weight: 700; text-align: left; }
+    .loves :global(.pic) { width: 48px; height: 48px; flex: none; }
+    :global([lang='en']) .loves button { font-size: 18px; }
+    .loves button[aria-pressed='true'] { background: #EAF7EE; box-shadow: inset 0 0 0 4px var(--field); }
+    .one { margin-bottom: 14px; } .one[hidden] { display: none; }
+  </style>
+  <script>import '../../client/love.ts';</script>
+</Page>

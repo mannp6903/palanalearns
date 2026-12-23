@@ -1,0 +1,13 @@
+---
+// One screen of a maker: a question and big buttons to choose from.
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import { t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; step: string; ask: string; choose: number; list: [id: string, word: string, pic: string][]; first?: boolean }
+const { lang, step, ask, choose, list, first = false } = Astro.props;
+---
+<section data-step={step} data-choose={choose} hidden={!first}>
+  <div class="ask"><h2>{t(lang, ask)}</h2><Say lang={lang} keys={[ask]} /></div>
+  <div class="stack">{list.map(([id, word, pic]) => <div class="tile"><button type="button" class="tile-main" data-choice={id} aria-pressed="false"><Pic name={pic} /><span class="word">{t(lang, word)}</span><span class="tick"><Pic name="i-yes" /></span></button><Say lang={lang} keys={[word]} /></div>)}</div>
+</section>

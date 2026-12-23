@@ -1,0 +1,15 @@
+---
+// Explore: picture topics. A topic is only here if at least one of its links may be shown.
+import Page from '../../../layouts/Page.astro';
+import Say from '../../../components/Say.astro';
+import Tile from '../../../components/Tile.astro';
+import { bothLanguages, href, langOf, t, topicsShown } from '../../../lib/site.ts';
+export const getStaticPaths = () => (topicsShown.length ? bothLanguages() : []);
+const lang = langOf(Astro.params.lang);
+---
+<Page lang={lang} title="explore.title" path="explore/">
+  <div class="ask"><h1>{t(lang, 'explore.title')}</h1><Say lang={lang} keys={['explore.title', 'explore.pick']} /></div>
+  <p class="center">{t(lang, 'explore.pick')}</p>
+  <div class="grid">{topicsShown.map(([id, pic]) => <Tile lang={lang} pic={pic} word={`explore.${id}`} href={href(lang, `explore/${id}/`)} />)}</div>
+  <style>.center { text-align: center; font-size: 20px; font-weight: 600; margin: 4px 0 14px; }</style>
+</Page>

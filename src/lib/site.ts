@@ -5,6 +5,7 @@ import { isApproved, watchedVideos, type Status } from './link-rules.ts';
 import { factConfirmed, shownLinks, type Approvals } from './rules.ts';
 import { safetyReady, safetyVersion } from './safety.ts';
 import { OPTIONAL } from './path.ts';
+import { TOPICS } from './topics.ts';
 import { LESSON_LIST, SAFETY_LESSONS } from '../lessons/children/index.ts';
 import type { Lesson } from '../lessons/children/types.ts';
 import { fingerprint, recordingApproved, recordingId, spokenLang, type Lang, type WordFile } from './words.ts';
@@ -72,7 +73,17 @@ export const LINK_PICTURES: Record<string, string> = {
   'gujarati-textbooks-std-1-to-8': 'i-book', 'gujarati-textbooks-std-9-to-12': 'i-book', 'vande-gujarat': 'i-tv', 'khan-academy-gujarati-maths': 'i-math', 'khan-academy-india': 'i-math', 'phet-in-gujarati': 'i-lab',
   'vijay-nakiya': 'i-video', 'learn-english-with-sameer': 'i-video', 'sameer-60-day-beginner-playlist': 'i-video', gujlish: 'i-video',
   'state-examination-board-gujarat': 'i-exam', 'navodaya-vidyalaya': 'i-school',
-  'national-scholarship-portal': 'i-money', 'digital-gujarat': 'i-office', mysy: 'i-money',
+  'national-scholarship-portal': 'scholar', 'digital-gujarat': 'i-office', mysy: 'diploma',
+  'global-digital-library': 'i-book', 'storyweaver-hindi-reading-programme': 'telling', 'gujarati-lexicon': 's-bookShut', 'ekatra-foundation': 'reads', 'gujarati-vishwakosh': 'gnan',
+  'arvind-gupta-toys-from-trash': 'heli', olabs: 'bowlFloats', gujcost: 'rocketBalloon', polypad: 'shatkon', geogebra: 's-circles',
+  'khan-academy-grammar': 'i-english', 'learnenglish-teens-british-council': 'hello', 'bbc-learning-english': 's-bubbleHi',
+  scratchjr: 's-kid', 'code-org-now-codeai': 'codeBlocks', 'blockly-games': 'gameBoard', scratch: 's-blocks', gboard: 'keyboard', 'learnfree-was-gcfglobal': 'mouse', 'spoken-tutorial-in-gujarati-iit-bombay': 'i-computer',
+  'mit-app-inventor': 's-phoneList', codewithharry: 'i-video', freecodecamp: 's-computer', 'cs50x-harvard': 'diploma',
+  'ai-for-oceans': 'fish', 'teachable-machine': 'robot', 'machine-learning-for-kids': 'dataCards', 'yuva-ai-for-all': 'friends', 'skill-india-digital-hub-soar-ai-courses': 'gears',
+  'google-machine-learning-crash-course': 's-ninety', 'kaggle-learn': 'dataCards', 'microsoft-ai-for-beginners': 's-photos', 'fast-ai': 'drone', 'bharat-skills': 'i-make',
+  'chrome-music-lab': 'i-song', 'google-arts-culture': 'rang', 'indian-culture-portal': 'mor', 'khan-academy-history-and-civics': 'i-office',
+  'rbi-money-lessons': 'paisa', ncfe: 'coin', 'sebi-investor': 'i-money', 'indian-sign-language-centre': 'signHands',
+  'diksha-website': 'i-school', gseb: 'i-exam', 'g-shala-app': 'teacher',
 };
 /**
  * What to choose on the other website, by link. The page before the link shows the one that fits:
@@ -110,7 +121,7 @@ export function signsFor(r: Resource): Sign[] {
   // An app that works offline still uses data once, to get it.
   out.push({ pic: 'i-data', key: r.kind === 'app' && r.data === 'OFF' ? 'sign.dataonce' : 'sign.data' });
   if (r.data === 'OFF') out.push({ pic: 'i-offline', key: 'sign.offline' });
-  for (const l of r.languages) if (['gu', 'en', 'hi'].includes(l)) out.push({ pic: 'i-lang', key: `sign.lang.${l}` });
+  for (const l of r.languages) if (['gu', 'en', 'hi', 'isl'].includes(l)) out.push({ pic: 'i-lang', key: `sign.lang.${l}` });
   return out;
 }
 /**
@@ -138,3 +149,5 @@ export const lessonsShown: Lesson[] = LESSON_LIST.filter((l) => MODE === 'test' 
 export const isShown = (id: string) => lessonsShown.some((l) => l.id === id);
 /** The optional steps this build really has. The phone needs to know, so that it never sends a child to a page that is not there. */
 export const optionalSteps: string[] = OPTIONAL.filter((s) => (s === 'school' ? linksFor('school').length > 0 : s === 'hand' || isShown(s)));
+/** The Explore topics of this build: a topic without a link that may be shown is not there at all. */
+export const topicsShown = TOPICS.filter(([id]) => linksFor(`explore-${id}`).length > 0);

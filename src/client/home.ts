@@ -1,4 +1,5 @@
-import { ALL_LESSONS, easierFor, height, placeReached, stageOf } from '../lib/path.ts';
+import { easierFor, height } from '../lib/path.ts';
+import { paintPlaces } from './places.ts';
 import { lastAnimal, load, mark, save, savedLang, today } from './store.ts';
 import { nextFor, stepAddress } from './steps.ts';
 import { line, say, sayKeys } from './sound.ts';
@@ -25,12 +26,7 @@ if (animal) {
   easier.querySelector('a')!.href = stepAddress(nextFor(easierFor(child)));
   easier.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) save(animal, (s) => { Object.assign(s, easierFor(s)); }); });
 
-  // The map: a cloud lies on places the child has not reached, and the place of the next lesson shines.
-  const reached = placeReached(child);
-  for (const p of all('[data-place]')) {
-    p.classList.toggle('far', +p.dataset.place! > reached);
-    p.classList.toggle('now', ALL_LESSONS.includes(step) && p.dataset.place === stageOf(step));
-  }
+  paintPlaces(child, step);
 
   // Today: one thing to do away from the phone for each day of the week.
   $(`[data-day-line="${new Date().getDay() || 7}"]`).hidden = false;

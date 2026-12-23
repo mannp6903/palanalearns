@@ -83,11 +83,13 @@ export const lowestAge = (r: Pick<Derived, 'ageMin' | 'stdMin'>): number | null 
 /** 18+, teacher, helper and parent items never appear on a child page. */
 export const allowedForChildren = (r: Derived): boolean => r.audience === 'child' && (lowestAge(r) ?? 0) < 18;
 
-export type Area = 'stage-0' | 'stage-1' | 'stage-2' | 'stage-3' | 'stage-4' | 'stage-5' | 'stage-6' | 'stage-7' | 'stage-8' | 'make' | 'explore';
+export type Area = 'stage-0' | 'stage-1' | 'stage-2' | 'stage-3' | 'stage-4' | 'stage-5' | 'stage-6' | 'stage-7' | 'stage-8' | 'love' | `explore-${string}`;
+/** "Call an adult first": the file says so, or it needs an account and small children may use it too. */
+export const adultFirst = (r: Derived) => !!r.withAdult || (r.account && (lowestAge(r) ?? 0) < 12);
 /** Should this item sit behind the "for bigger children" door in this part of the site? (SPEC section 8). Help with school has no door: there the Std decides. */
 export function behindDoor(r: Derived, area: Area): boolean {
   const age = lowestAge(r) ?? 0;
-  if (r.withAdult || age >= 12) return true;
+  if (adultFirst(r) || age >= 12) return true;
   const limit = area === 'stage-0' ? 4 : /^stage-[4-8]$/.test(area) ? 10 : 6;
   return age > limit;
 }

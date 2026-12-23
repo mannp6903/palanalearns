@@ -1,0 +1,15 @@
+---
+// A project to make: picture, name, and what it teaches. A tick shows it was made before. Nothing is counted.
+import Tile from './Tile.astro';
+import Pic from './Pic.astro';
+import { href, t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+import type { Project } from '../lib/love.ts';
+interface Props { lang: Lang; project: Project }
+const { lang, project: { step, pic, word, why, path } } = Astro.props;
+---
+<Tile lang={lang} pic={pic} word={word} read={[word, why]} href={href(lang, path)} attrs={{ 'data-project': step }}><span class="why">{t(lang, why)}</span><span class="made-tick"><Pic name="i-yes" /></span></Tile>
+<style is:global>
+  [data-project] { position: relative; } .why { font-size: 18px; line-height: 1.35; font-weight: 500; }
+  .made-tick { position: absolute; left: 4px; top: 4px; width: 30px; background: var(--white); border-radius: 50%; visibility: hidden; } .made .made-tick { visibility: visible; }
+</style>

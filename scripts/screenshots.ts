@@ -1,9 +1,9 @@
 // Takes a picture of every page at 360px, in both languages.  node scripts/screenshots.ts [folder] [address] [only names with this text]
 import { chromium, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
-import { ALL_LESSONS, ALL_LETTERS } from '../src/lib/path.ts';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { ALL_LESSONS, ALL_LETTERS, stageOf } from '../src/lib/path.ts';
 import { lesson } from '../src/lessons/children/index.ts';
-import { DRAW_3D, paint, pretendVoices, remember } from '../tests/browser/helpers.ts';
+import { DRAW_3D, paint, playGame, pretendVoices, remember, teach } from '../tests/browser/helpers.ts';
 
 const out = process.argv[2] ?? '.shots';
 const site = process.argv[3] ?? 'http://localhost:4321/';
@@ -14,6 +14,7 @@ const child = (done: readonly string[], more = {}) => ({ start: 'ga', done, trac
 type Shot = { name: string; path: string; record?: object; act?: (p: Page) => Promise<void>; whole?: boolean };
 const next = async (p: Page, n: number) => { for (let i = 0; i < n; i++) await p.locator('[data-next]').click(); };
 const wave = (seed: number) => [Array.from({ length: 60 }, (_, i) => (i % 2 ? 8 + (i / 60) * 86 : (Math.floor(i / 2) % 2 ? 92 : 8) + seed))];
+const LETTER = JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'))['post.idea.1'] + ' ' + JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'))['type.palana'] + '.';
 const shots: Shot[] = [
   { name: '01-home-first', path: '' },
   { name: '02-home-known', path: '', record: child(['ga', 'ma']) },
@@ -71,9 +72,34 @@ const shots: Shot[] = [
   { name: '56-talk-done', path: 'make/talk/?t=200', record: child([], { talk: ['like.kites', 'like.cricket', 'like.games', 'can.run', 'can.read', 'learn.computers'] }), act: async (p) => { for (let i = 0; i < 3; i++) await p.locator('[data-on]').click(); await p.locator('[data-start]').click(); await p.waitForTimeout(700); }, whole: true },
   { name: '57-go-tip', path: 'go/vande-gujarat/?tip=channel.7', whole: true },
   { name: '58-go-account', path: 'go/digital-gujarat/', whole: true },
+  // Phase 3
+  { name: '60-road', path: 'road/', record: { start: 'stage-4', done: ['sci-1', 'sci-2', 'sci-3', 'kite'], traces: {} }, whole: true },
+  { name: '61-home-road', path: '', record: { start: 'stage-4', done: ['sci-1', 'school', 'sci-2'], traces: {} }, whole: true },
+  ...[4, 5, 6, 7, 8].map((n): Shot => ({ name: `62-stage-${n}`, path: `stage/${n}/`, record: { start: 'stage-4', done: ALL_LESSONS.slice(0, ALL_LESSONS.indexOf(['', '', '', '', 'sci-3', 'tool-2', 'code-3', 'ai-2', 'next-2'][n])), traces: {} }, act: async (p) => { for (const d of await p.locator('[data-door]').all()) await d.click(); }, whole: true })),
+  { name: '63-love', path: 'love/', whole: true },
+  { name: '64-love-all', path: 'love/', record: child(['kite'], { love: ['games', 'videos', 'drawing', 'music', 'cricket', 'animals', 'stories', 'machines'] }), act: async (p) => { for (const d of await p.locator('[data-door]').all()) await d.click(); }, whole: true },
+  { name: '65-make', path: 'make/', record: child(['kite'], { love: ['music'] }), whole: true },
+  { name: '66-explore', path: 'explore/', whole: true },
+  ...['stories', 'science', 'computers', 'ai', 'money', 'signs'].map((id): Shot => ({ name: `67-explore-${id}`, path: `explore/${id}/`, act: async (p) => { for (const d of await p.locator('[data-door]').all()) await d.click(); }, whole: true })),
+  { name: '70-letter-to', path: 'make/letter/', whole: true },
+  { name: '71-letter-write', path: 'make/letter/', record: child([], { letter: ['to.ba'] }), act: async (p) => { await p.locator('[data-on]').click(); await p.locator('[data-idea]').first().click(); }, whole: true },
+  { name: '72-letter-ready', path: 'make/letter/', record: child([], { letter: ['to.ba'], letterText: LETTER }), act: async (p) => { await p.locator('[data-on]').click(); await p.locator('[data-on]').click(); }, whole: true },
+  ...['who', 'goal', 'walls', 'test', 'friend', 'done'].map((id, i): Shot => ({ name: `73-game-${i + 1}-${id}`, path: 'make/game/', record: child([], { game: { who: 0, goal: 0, blocks: [[1, 2], [1, 1], [2, 0]] } }), act: (p) => playGame(p, i), whole: true })),
+  { name: '74-teach-pick', path: 'make/teach/', act: async (p) => { await p.locator('[data-thing=ball]').click(); await p.locator('[data-thing=hill]').click(); }, whole: true },
+  ...['draw', 'test', 'guess', 'result'].map((id, i): Shot => ({ name: `75-teach-${i + 1}-${id}`, path: 'make/teach/', act: (p) => teach(p, [0, 6, 6, 11][i], id === 'draw' ? 'ink' : id === 'guess' ? 'ok' : ''), whole: true })),
+  { name: '76-cricket', path: 'make/cricket/', record: child([], { match: [1, 4, 0, -1, 2, 6, 1, 1] }), whole: true },
+  { name: '77-cricket-sum', path: 'make/cricket/', record: child([], { match: [1, 4, 0, -1, 2, 6, 1, 1, 0, 2, 4, 0, 6, 1, 2, 0, 1, 1] }), act: async (p) => { await p.locator('[data-end]').click(); await p.locator('[data-answers] button', { hasText: /^10.7$/ }).click(); }, whole: true },
+  { name: '78-film', path: 'make/film/', whole: true },
+  { name: '79-film-ready', path: 'make/film/', record: child([], { film: ['topic.toy', 'say.hello', 'say.first', 'say.end'] }), act: async (p) => { await p.locator('[data-on]').click(); await p.locator('[data-on]').click(); }, whole: true },
+  { name: '80-plan', path: 'make/plan/', whole: true },
+  { name: '81-plan-ready', path: 'make/plan/', record: child([], { plan: ['love.nature', 'next.sci', 'daily.read', 'daily.english', 'help.family', 'ai.leaf'] }), act: async (p) => { for (let i = 0; i < 5; i++) await p.locator('[data-on]').click(); }, whole: true },
+  ...['flip', 'tune', 'toy'].map((id): Shot => ({ name: `82-${id}`, path: `make/${id}/`, whole: true })),
+  { name: '83-go-camera', path: 'go/teachable-machine/', whole: true },
+  { name: '84-go-soar', path: 'go/skill-india-digital-hub-soar-ai-courses/', whole: true },
+  { name: '85-school-10', path: 'school/10/', act: (p) => p.locator('[data-door]').click(), whole: true },
   // Every card of every kind of new lesson
-  ...['me-ask', 'safe-body', 'safe-sad', 'chha', 'nna', 'words-5', 'bara-i', 'bara-all', 'num-1', 'num-4', 'num-5', 'num-6', 'num-7', 'story-1', 'story-3', 'en-1', 'en-2', 'en-5', 'en-8'].flatMap((id) => lesson(id).cards.map((c, i): Shot => ({
-    name: `L-${id}-${i + 1}-${c.type}`, path: `lesson/${id}/`, record: child(['ga']),
+  ...['me-ask', 'safe-body', 'safe-sad', 'chha', 'nna', 'words-5', 'bara-i', 'bara-all', 'num-1', 'num-4', 'num-5', 'num-6', 'num-7', 'story-1', 'story-3', 'en-1', 'en-2', 'en-5', 'en-8', ...ALL_LESSONS.filter((id) => Number(stageOf(id)) >= 4)].flatMap((id) => lesson(id).cards.map((c, i): Shot => ({
+    name: `L-${id}-${i + 1}-${c.type}`, path: `lesson/${id}/`, record: child(ALL_LESSONS.slice(0, ALL_LESSONS.indexOf(id))),
     act: async (p) => { await next(p, i); if (c.type === 'surprise') await p.waitForTimeout(1800); if (c.type === 'count') for (const b of (await p.locator('.card:not([hidden]) [data-count] button').all()).slice(0, 3)) await b.click(); if (c.type === 'order') await p.locator('.card:not([hidden]) .word-button').first().click(); },
   }))),
 ];

@@ -3,10 +3,17 @@
 import type { Child } from '../lib/path.ts';
 import { localDay } from '../lib/link-rules.ts';
 import { ANIMALS } from './animals.ts';
+import type { Spot } from '../lib/grid.ts';
 
 /** One day: active seconds, whether the kind "enough for today" was said, and the daily plan (learn, act, show). */
 export interface Day { d: string; s: number; told: boolean; learn?: boolean; act?: boolean; show?: boolean }
-export interface Saved extends Child { traces: Record<string, number[][]>; kite?: Record<string, number>; day?: Day; tale?: Frame[]; talk?: string[] }
+export interface Saved extends Child { traces: Record<string, number[][]>; kite?: Record<string, number>; day?: Day; tale?: Frame[]; talk?: string[];
+  /** Phase 3 makers. Choices are written as "step.choice". */
+  love?: string[]; film?: string[]; plan?: string[]; letter?: string[]; letterText?: string; game?: Game; learned?: Learned; match?: number[] }
+/** The child's own game: who walks, what to reach (numbers from the lists on the page), and the trees. */
+export interface Game { who: number; goal: number; blocks: Spot[] }
+/** What the phone learned: the two things, and each drawing as 256 small numbers with the thing it shows. */
+export interface Learned { pair: [string, string]; seen: [thing: 0 | 1, picture: string][] }
 /** One picture of the child's own story: place, who, who else, thing. Numbers from the lists in src/lessons/scenes.ts, -1 is nothing. */
 export type Frame = [place: number, who: number, friend: number, thing: number];
 

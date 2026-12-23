@@ -2,16 +2,18 @@
 // A link to another website. It opens our own /go/ page first, never the other site itself.
 import Tile from './Tile.astro';
 import Pic from './Pic.astro';
-import { href, pictureFor, signsFor, t, type ShownLink } from '../lib/site.ts';
+import { ageKey, href, pictureFor, signsFor, t, type ShownLink } from '../lib/site.ts';
 import type { Lang } from '../lib/words.ts';
-interface Props { lang: Lang; link: ShownLink; tip?: string }
-const { lang, link, tip } = Astro.props;
+interface Props { lang: Lang; link: ShownLink; tip?: string; /** Behind a door: say how old, on this tile too, because one door can hold links for different ages. */ age?: boolean }
+const { lang, link, tip, age = false } = Astro.props;
+const old = age ? ageKey(link) : null;
 const signs = signsFor(link).filter((s) => ['i-adult', 'i-data', 'i-offline'].includes(s.pic));
 const phone = link.kind === 'app' && link.data === 'OFF';
 // Hidden until the phone itself has checked the date (src/client/links.ts).
 const attrs: Record<string, string> = { hidden: 'hidden', 'data-link': link.id, 'data-opened': link.opened, ...(phone ? { 'data-phone': '' } : {}) };
 ---
-<Tile lang={lang} pic={pictureFor(link.id)} word={link.nameKey!} href={href(lang, `go/${link.id}/${tip ? `?tip=${tip}` : ''}`)} attrs={attrs}>
+<Tile lang={lang} pic={pictureFor(link.id)} word={link.nameKey!} href={href(lang, `go/${link.id}/${tip ? `?tip=${tip}` : ''}`)} read={old ? [link.nameKey!, old] : undefined} attrs={attrs}>
+  {old && <span class="tile-age">{t(lang, old)}</span>}
   <span class="signs">{signs.map((s) => <Pic name={s.pic} />)}<span class="sr">{signs.map((s) => t(lang, s.key)).map((x) => <span>{x}</span>)}</span></span>
   {!link.approved && <span class="pending">{t(lang, 'test.pending')}</span>}
   {phone && <span class="phone-note" data-phone-note hidden>{t(lang, 'go.phone')}</span>}
