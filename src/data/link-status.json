@@ -99,7 +99,10 @@
   "lastTried": "2026-12-23",
   "result": "moved",
   "title": null,
-  "note": "Moved for good to https://gu.wikipedia.org/wiki/%E0%AA%AE%E0%AB%81%E0%AA%96%E0%AA%AA%E0%AB%83%E0%AA%B7%E0%AB%8D%E0%AA%A0"
+  "note": "Moved for good to https://gu.wikipedia.org/wiki/%E0%AA%AE%E0%AB%81%E0%AA%96%E0%AA%AA%E0%AB%83%E0%AA%B7%E0%AB%8D%E0%AA%A0",
+  "bad": {
+   "moved": "2026-12-23"
+  }
  },
  "gujarati-wikisource": {
   "checkedUrl": "https://gu.wikisource.org",
@@ -108,7 +111,10 @@
   "lastTried": "2026-12-23",
   "result": "moved",
   "title": null,
-  "note": "Moved for good to https://gu.wikisource.org/wiki/%E0%AA%AE%E0%AB%81%E0%AA%96%E0%AA%AA%E0%AB%83%E0%AA%B7%E0%AB%8D%E0%AA%A0"
+  "note": "Moved for good to https://gu.wikisource.org/wiki/%E0%AA%AE%E0%AB%81%E0%AA%96%E0%AA%AA%E0%AB%83%E0%AA%B7%E0%AB%8D%E0%AA%A0",
+  "bad": {
+   "moved": "2026-12-23"
+  }
  },
  "gujarati-vishwakosh": {
   "checkedUrl": "https://gujarativishwakosh.org",
@@ -494,7 +500,10 @@
   "lastTried": "2026-12-23",
   "result": "moved",
   "title": null,
-  "note": "Moved for good to https://ncpcr.gov.in/public/"
+  "note": "Moved for good to https://ncpcr.gov.in/public/",
+  "bad": {
+   "moved": "2026-12-23"
+  }
  },
  "unicef-india": {
   "checkedUrl": "https://www.unicef.org/india",
