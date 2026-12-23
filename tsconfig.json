@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "allowImportingTsExtensions": true, "noEmit": true, "types": ["node"], "lib": ["ES2022", "DOM", "DOM.Iterable"] },
+  "include": [".astro/types.d.ts", "src", "scripts", "tests", "astro.config.ts", "playwright.config.ts"],
+  "exclude": ["dist", "node_modules"]
+}

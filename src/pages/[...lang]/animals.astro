@@ -1,0 +1,48 @@
+---
+import Page from '../../layouts/Page.astro';
+import Pic from '../../components/Pic.astro';
+import Say from '../../components/Say.astro';
+import Tile from '../../components/Tile.astro';
+import { bothLanguages, href, langOf, t } from '../../lib/site.ts';
+import { ANIMALS } from '../../client/animals.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+---
+<Page lang={lang} title="animals.choose" path="animals/" class="animals" bank={['animals.choose']}>
+  <div class="ask"><h1>{t(lang, 'animals.choose')}</h1><Say lang={lang} keys={['animals.choose']} /></div>
+  <div class="grid animal-grid">
+    {ANIMALS.map((a) => <Tile lang={lang} pic={a} word={`animal.${a}`} href={href(lang, 'lesson/ga/')} attrs={{ 'data-animal': a }} />)}
+  </div>
+  <div class="again" data-again hidden><button type="button" class="btn" data-ask><Pic name="i-again" /><span>{t(lang, 'animals.again')}</span></button><Say lang={lang} keys={['animals.again']} /></div>
+  <dialog data-sure aria-labelledby="sure"><span class="sure-face" data-face></span><p id="sure">{t(lang, 'animals.ask')}</p><Say lang={lang} keys={['animals.ask']} />
+    <div class="row"><button type="button" class="btn" data-no><Pic name="i-no" /><span>{t(lang, 'ui.no')}</span></button><button type="button" class="btn" data-yes><Pic name="i-yes" /><span>{t(lang, 'ui.yes')}</span></button></div></dialog>
+  <style>
+    .animal-grid { margin-top: 10px; }
+    .animal-grid :global(.tile) { flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .animal-grid :global(.tile-main) { padding: 10px 6px 2px; }
+    .animal-grid :global(.tile-main .pic) { width: 78px; }
+    .animal-grid :global(.tile.mine) { box-shadow: 0 0 0 5px var(--marigold); }
+    .again { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 22px; }
+    .sure-face { width: 84px; height: 84px; }
+  </style>
+  <script>
+    import { clear, hasRecord, lastAnimal, load, setLastAnimal } from '../../client/store.ts';
+    import { home } from '../../client/steps.ts';
+    import { onVoices, sayKeys, line, canSay } from '../../client/sound.ts';
+    const now = lastAnimal();
+    for (const tile of document.querySelectorAll<HTMLElement>('[data-animal]')) {
+      const a = tile.dataset.animal!;
+      tile.classList.toggle('mine', a === now);
+      const link = tile.querySelector('a')!;
+      if (load(a).start) link.href = home;
+      link.addEventListener('click', () => setLastAnimal(a));
+    }
+    const sure = document.querySelector<HTMLDialogElement>('[data-sure]')!;
+    document.querySelector<HTMLElement>('[data-again]')!.hidden = !now || !hasRecord(now);
+    document.querySelector('[data-ask]')!.addEventListener('click', () => { sure.showModal(); sayKeys('animals.ask'); });
+    document.querySelector('[data-no]')!.addEventListener('click', () => sure.close());
+    document.querySelector('[data-yes]')!.addEventListener('click', () => { if (now) clear(now); location.reload(); });
+    let spoken = false;
+    if (!now) onVoices(() => { if (!spoken && canSay([line('animals.choose')])) { spoken = true; sayKeys('animals.choose'); } });
+  </script>
+</Page>

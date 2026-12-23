@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro';
+import Kite from '../components/Kite.astro';
+import Pic from '../components/Pic.astro';
+import Say from '../components/Say.astro';
+import { href, t } from '../lib/site.ts';
+---
+<Page lang="gu" title="ui.lost" plain>
+  <div class="lost"><Kite /><h1>{t('gu', 'ui.lost')}</h1><Say lang="gu" keys={['ui.lost']} /><p lang="en">{t('en', 'ui.lost')}</p><a class="btn main" href={href('gu')}><Pic name="i-home" /><span>{t('gu', 'ui.home')}</span></a></div>
+  <style>.lost { display: grid; justify-items: center; gap: 16px; text-align: center; margin-top: 20px; } .lost > :global(.kite) { width: 120px; } .btn { min-height: 120px; width: 100%; font-size: 30px; }</style>
+</Page>

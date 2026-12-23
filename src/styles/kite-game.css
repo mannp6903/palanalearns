@@ -1,0 +1,25 @@
+.game main { gap: 12px; padding: 0 12px 16px; }
+.game .ask { min-height: 66px; }
+/* The sky stays in view while the child changes the rules below it */
+.stage-box { position: sticky; top: 0; z-index: 2; background: var(--sky); padding-bottom: 6px; }
+.stage-box canvas { display: block; width: 100%; height: 290px; border-radius: 24px; background: #BFE6F7; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.game-name { position: absolute; right: 16px; top: 10px; font-size: 20px; line-height: 1.4; font-weight: 800; color: var(--ink); pointer-events: none; }
+.count { position: absolute; left: 12px; top: 8px; display: flex; align-items: center; gap: 6px; font-size: 24px; }
+.count .pic { width: 32px; }
+.play { position: absolute; right: 14px; bottom: 34px; width: 136px; height: 122px; border-radius: 28px; background: var(--pink); color: var(--white); font-size: 26px; font-weight: 800; display: grid; justify-items: center; align-content: center; border-bottom: 6px solid #8E0A42; }
+.play .pic { width: 60px; }
+.sliders { display: grid; gap: 8px; }
+.slider { display: grid; grid-template-columns: 108px 1fr 48px; align-items: center; gap: 10px; background: var(--white); border-radius: 18px; padding: 8px 10px; }
+.slider label { display: grid; justify-items: center; font-size: 18px; line-height: 1.25; font-weight: 700; text-align: center; }
+.slider label .pic { width: 40px; }
+.slider input { width: 100%; height: 48px; margin: 0; accent-color: var(--pink); }
+.pick { background: var(--white); border-radius: 18px; padding: 8px 10px 12px; margin-top: 8px; }
+.pick p { display: flex; align-items: center; justify-content: space-between; font-weight: 700; min-height: 48px; }
+.pick .row { gap: 8px; }
+.pick .row button { width: 56px; height: 56px; border-radius: 14px; border: 4px solid transparent; display: grid; place-items: center; color: var(--pink); }
+.pick .row button[aria-pressed="true"], .tile-main[aria-pressed="true"] { border: 4px solid var(--ink); }
+.pick .row svg, .dot { width: 38px; height: 38px; }
+.dot { display: block; border-radius: 50%; }
+.show { display: grid; gap: 16px; text-align: center; font-weight: 600; }
+.game-next { display: flex; justify-content: center; }
+.game-next .btn { min-height: 76px; min-width: 180px; font-size: 26px; }

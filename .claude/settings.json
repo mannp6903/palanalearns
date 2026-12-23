@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "Edit(/src/data/approvals.json)",
+      "Write(/src/data/approvals.json)"
+    ]
+  }
+}

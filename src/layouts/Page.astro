@@ -1,0 +1,50 @@
+---
+// Every page: language switch, Help, Home with the child's animal, and Parents at the bottom.
+import '../styles/global.css';
+import Pic from '../components/Pic.astro';
+import Say from '../components/Say.astro';
+import { asset, href, MODE, sounds, t, TODAY } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; title: string; path?: string; bank?: string[]; video?: boolean; home?: boolean; plain?: boolean; class?: string }
+const { lang, title, path = '', bank = [], video = false, home = false, plain = false, class: cls } = Astro.props;
+const to: Lang = lang === 'gu' ? 'en' : 'gu';
+const rules = [
+  "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self'", "connect-src 'self'",
+  `frame-src ${video ? 'https://www.youtube-nocookie.com' : "'none'"}`, "form-action 'none'", "base-uri 'none'",
+].join('; ');
+---
+<!doctype html>
+<html lang={lang} data-built={TODAY} data-base={asset('')} data-lang={lang} data-mode={MODE}>
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content={rules} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#DDF1FB" />
+    {MODE === 'test' && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="description" content={t(lang, 'site.about')} />
+    <link rel="icon" type="image/svg+xml" href={asset('kite.svg')} />
+    <title>{home ? t(lang, 'site.name') : `${t(lang, title)} | ${t(lang, 'site.name')}`}</title>
+  </head>
+  <body class={cls}>
+    {MODE === 'test' && <p class="ribbon">{t(lang, 'test.ribbon')}</p>}
+    <header class="top">
+      {home
+        ? <a class="top-item" href={href(lang, 'animals/')} data-if-child hidden data-read={sounds(lang, 'animals.choose')}><span class="face" data-face></span><span data-face-name></span><span class="sr">{t(lang, 'animals.choose')}</span></a>
+        : <a class="top-item" href={href(lang)} data-read={sounds(lang, 'ui.home')}><span class="face home-face"><Pic name="i-home" /><span class="mini" data-face></span></span><span>{t(lang, 'ui.home')}</span></a>}
+      <button type="button" class="top-item top-listen" data-read-all hidden><span class="face listen-face"><Pic name="i-speaker" /></span><span>{t(lang, 'ui.listen')}</span></button>
+      <a class="top-item" href={href(to, path)} hreflang={to} data-switch={to} data-read={sounds(lang, 'ui.switch')}><span class="face"><Pic name="i-lang" /></span><span lang={to}>{t(lang, 'ui.switch')}</span></a>
+      <a class="top-item" href={href(lang, 'help/')} data-read={sounds(lang, 'ui.help')}><span class="face"><Pic name="i-help" /></span><span>{t(lang, 'ui.help')}</span></a>
+    </header>
+    <main><slot /></main>
+    {!plain && <footer class="foot">
+      <div class="foot-row"><a href={href(lang, 'parents/')}><Pic name="i-parents" /><span>{t(lang, 'ui.parents')}</span></a><Say lang={lang} keys={['ui.parents']} /></div>
+    </footer>}
+    <dialog class="day" data-day aria-labelledby="day-text">
+      <Pic name="i-star" /><p id="day-text">{t(lang, 'day.done')}</p><Say lang={lang} keys={['day.done']} />
+      <div class="row"><a class="btn main" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><button type="button" class="btn" data-day-more><Pic name="i-next" class="ink" /><span>{t(lang, 'day.more')}</span></button></div>
+    </dialog>
+    <script type="application/json" id="bank" set:html={sounds(lang, 'day.done', ...bank).replace(/</g, '\\u003c')} />
+    <script>import '../client/page.ts';</script>
+  </body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "name": "palana-learns",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.23"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "import-resources": "node scripts/import-resources.ts",
+    "rules": "node scripts/check-rules.ts",
+    "audio-script": "node scripts/audio-script.ts",
+    "links": "node scripts/check-links.ts",
+    "helper-result": "node scripts/helper-result.ts",
+    "types": "astro check",
+    "build": "npm run build:test",
+    "build:test": "node scripts/build.ts test",
+    "build:live": "node scripts/build.ts live",
+    "preview": "node scripts/serve.ts dist 4321",
+    "test:unit": "node --test \"tests/unit/*.test.ts\"",
+    "test:live": "node --test \"tests/build/*.test.ts\"",
+    "test:browser": "node tests/fixtures/build-site.ts && playwright test --trace off",
+    "lighthouse": "node scripts/lighthouse.ts",
+    "screenshots": "node scripts/screenshots.ts"
+  },
+  "dependencies": {
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.20.8",
+    "lighthouse": "13.9.1",
+    "typescript": "6.0.3"
+  }
+}

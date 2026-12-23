@@ -1,0 +1,46 @@
+// Turns what a website answered into one of the results of SPEC section 12. No network here, so it can be tested.
+import type { Result } from './link-rules.ts';
+
+export interface Answer { status: number; finalUrl: string; permanent: boolean; title: string | null }
+export interface Verdict { result: Result; title?: string | null; note: string; noName?: boolean }
+
+const bare = (h: string) => h.toLowerCase().replace(/^(www|m)\./, '');
+/** The part of a name that one owner holds: example.org, but example.gov.in or example.co.uk. */
+export function siteOf(host: string): string {
+  const p = bare(host).split('.');
+  const two = p.length > 2 && p.at(-1)!.length === 2 && /^(gov|co|ac|org|net|edu|nic|res|com)$/.test(p.at(-2)!);
+  return p.slice(two ? -3 : -2).join('.');
+}
+const plain = (u: string) => { const x = new URL(u); return bare(x.host) + x.pathname.replace(/\/+$/, '') + x.search; };
+
+const WALL = /just a moment|attention required|access denied|captcha|are you a robot|verify you are human|request rejected|forbidden|security check/i;
+const GONE = /\b404\b|page not found|not found|domain (is )?for sale|this domain/i;
+
+export function judge(url: string, a: Answer): Verdict {
+  if (a.status === 404 || a.status === 410) return { result: 'dead', note: `The site answers ${a.status}` };
+  if (siteOf(new URL(url).host) !== siteOf(new URL(a.finalUrl).host)) return { result: 'moved', note: `Goes to another site: ${new URL(a.finalUrl).host}` };
+  if (a.status !== 200) return { result: 'could-not-check', note: `The site answers ${a.status}` };
+  if (a.title && WALL.test(a.title)) return { result: 'could-not-check', note: `Blocked: ${a.title}` };
+  if (a.title && GONE.test(a.title)) return { result: 'dead', note: `The page says: ${a.title}` };
+  if (a.permanent && plain(url) !== plain(a.finalUrl)) return { result: 'moved', note: `Moved for good to ${a.finalUrl}` };
+  return { result: 'ok', title: a.title, note: '' };
+}
+/** YouTube answers normally even for removed videos, so we use its oEmbed answer. */
+export function judgeYouTube(status: number, title: string | null): Verdict {
+  if (status === 200) return { result: 'ok', title, note: '' };
+  if ([400, 401, 403, 404].includes(status)) return { result: 'dead', note: `YouTube says removed, private or not allowed on other sites (${status})` };
+  return { result: 'could-not-check', note: `YouTube answers ${status}` };
+}
+/**
+ * "The site name does not exist" is only believed when this computer can find most other names in the same run.
+ * If it cannot, the fault is here and not with the sites, so those links are "could not check".
+ */
+export function believeNames(all: Verdict[]): Verdict[] {
+  const missing = all.filter((v) => v.noName).length;
+  if (missing === 0 || missing < all.length * 0.2) return all;
+  return all.map((v) => (v.noName ? { result: 'could-not-check', note: 'This computer cannot find most site names, so nothing is known about this link' } : v));
+}
+export const titleOf = (html: string): string | null => {
+  const t = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1].replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  return t ? t.slice(0, 120) : null;
+};

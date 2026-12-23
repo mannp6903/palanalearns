@@ -1,0 +1,30 @@
+.home main { padding: 0; }
+.home h1 { text-align: center; font-size: 30px; }
+.sky { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 380px; padding: 0 16px; }
+.hello { font-size: 22px; font-weight: 600; }
+.kite-place { --up: 0; position: relative; margin: auto 0; width: 236px; transform: translateY(calc((.5 - var(--up)) * 34px)); }
+.kite-button { display: block; position: relative; border-radius: 50%; }
+.kite-button .kite { display: block; width: 100%; height: auto; }
+.kite-button:active { transform: scale(.96); }
+.kite-face { position: absolute; left: 0; right: 0; top: 19%; height: 44%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--white); }
+.kite-face .pic { width: 74px; }
+.kite-face b { font-size: 32px; line-height: 1.2; font-weight: 800; }
+.kite-face .kite-letter { font-size: 88px; line-height: 1.05; }
+.kite-say { position: absolute; right: -4px; bottom: 62px; width: 60px; height: 60px; padding: 13px; }
+.kite-string { position: absolute; inset: 0; width: 100%; height: calc(100% + 104px); pointer-events: none; }
+.flyer { position: absolute; left: calc(51% - 74px); bottom: -132px; width: 80px; height: 80px; z-index: 1; }
+.spool { position: absolute; left: calc(51% - 26px); bottom: -146px; width: 52px; z-index: 1; }
+.flyer img { display: block; width: 100%; height: 100%; }
+.flyer:empty { display: none; }
+.ground { height: 170px; }
+.village { display: block; width: 100%; height: 100%; }
+.places { background: var(--field); padding: 4px 16px 20px; }
+.home .foot { background: var(--field); color: var(--white); }
+.known .kite-place { width: 212px; }
+.known .sky { min-height: 340px; }
+.known .kite-string { height: calc(100% + 92px); }
+.known .ground { height: 140px; }
+@media (prefers-reduced-motion: no-preference) {
+  .kite-button .kite { animation: sway 5s ease-in-out infinite; transform-origin: 50% 90%; }
+  @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+}

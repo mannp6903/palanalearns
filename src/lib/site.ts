@@ -1,0 +1,106 @@
+// Everything the pages need while the site is being built: words, sounds, links and approvals.
+import { existsSync, readFileSync } from 'node:fs';
+import type { Resource } from './resource-file.ts';
+import { isApproved, watchedVideos, type Status } from './link-rules.ts';
+import { shownLinks, type Approvals } from './rules.ts';
+import { fingerprint, spokenLang, type Lang, type WordFile } from './words.ts';
+
+const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
+
+export const MODE: 'test' | 'live' = process.env.PALANA_MODE === 'live' ? 'live' : 'test';
+export const TODAY = process.env.PALANA_TODAY ?? new Date().toISOString().slice(0, 10);
+export const words: Record<Lang, WordFile> = { gu: json('src/i18n/gu.json'), en: json('src/i18n/en.json') };
+export const resources = json<Resource[]>('src/data/resources.json');
+export const status = json<Record<string, Status>>(process.env.PALANA_STATUS ?? 'src/data/link-status.json');
+/** Tests use pretend approvals and link results from other files. The real approvals are never filled in by a tool. */
+export const approvals = json<Approvals>(process.env.PALANA_APPROVALS ?? 'src/data/approvals.json');
+
+export function t(lang: Lang, key: string): string {
+  const text = words[lang][key];
+  if (!text) throw new Error(`No words for "${key}" in ${lang}.json`);
+  return text;
+}
+
+const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+export const asset = (path: string) => BASE + path;
+export const href = (lang: Lang, path = '') => BASE + (lang === 'en' ? 'en/' : '') + path;
+/** Both languages of every page: Gujarati at the address itself, English under /en/. */
+export const bothLanguages = () => [{ params: { lang: undefined } }, { params: { lang: 'en' } }];
+export const langOf = (param: string | undefined): Lang => (param === 'en' ? 'en' : 'gu');
+
+/** One spoken line: [key, text, which voice, recording or nothing]. */
+export type Sound = [key: string, text: string, voice: Lang, file: string];
+
+export function recording(lang: Lang, key: string): string {
+  const path = `audio/${lang}/${key}.m4a`;
+  const file = `public/${path}`;
+  if (!existsSync(file)) return '';
+  if (MODE === 'live') {
+    const a = approvals.recordings[`${lang}/${key}`];
+    if (!a?.approvedBy || a.approvedText !== words[lang][key] || a.approvedFile !== fingerprint(readFileSync(file))) return '';
+  }
+  return asset(path);
+}
+export const sound = (lang: Lang, key: string): Sound => {
+  const text = t(lang, key);
+  return [key, text, spokenLang(text), recording(lang, key)];
+};
+export const sounds = (lang: Lang, ...keys: string[]) => JSON.stringify(keys.map((k) => sound(lang, k)));
+/** Marks Gujarati words on an English page (and the other way round), so screen readers use the right voice. */
+export const other = (lang: Lang, key: string): Lang | undefined => {
+  const l = spokenLang(t(lang, key));
+  return l === lang ? undefined : l;
+};
+
+export interface ShownLink extends Resource { approved: boolean; opened: string }
+export function linksFor(place?: string): ShownLink[] {
+  const order = Object.keys(LINK_PICTURES); // songs first, because small children start there
+  const shown = shownLinks(resources, status, approvals, TODAY, MODE);
+  return resources
+    .filter((r) => shown.has(r.id) && (!place || r.places.includes(place)))
+    .map((r) => ({ ...r, approved: isApproved(r, approvals.links[r.id]), opened: status[r.id].lastOpened! }))
+    .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+}
+
+/** Pictures for our link buttons. All drawn by us, never the other site's logo. */
+export const LINK_PICTURES: Record<string, string> = {
+  'kakko-song-krv-creations': 'i-song', 'kakko-song-super-child': 'i-song', 'matra-and-barakhadi-rasik-education': 'i-video',
+  'read-along-by-google-app': 'i-read', 'read-along-by-google-website': 'i-mouth', 'storyweaver-gujarati-stories': 'i-story',
+  'gujarati-textbooks-std-1-to-8': 'i-book', 'state-examination-board-gujarat': 'i-exam', 'navodaya-vidyalaya': 'i-school',
+  'national-scholarship-portal': 'i-money', 'digital-gujarat': 'i-office', mysy: 'i-money',
+};
+export const pictureFor = (id: string) => {
+  const p = LINK_PICTURES[id];
+  if (!p) throw new Error(`No picture for link ${id}`);
+  return p;
+};
+
+/** The age sign: a key in the word files, such as sign.age.5 or sign.std.9. */
+export function ageKey(r: Resource): string | null {
+  if (r.stdMin !== null) return /^After/.test(r.ageText) ? `sign.std.${r.stdMin}` : r.stdMin === r.stdMax ? `sign.std.${r.stdMin}only` : `sign.std.${r.stdMin}`;
+  return r.ageMin === null ? null : `sign.age.${r.ageMin}`;
+}
+export interface Sign { pic: string; key: string }
+export function signsFor(r: Resource): Sign[] {
+  const out: Sign[] = [];
+  if (r.account || r.withAdult) out.push({ pic: 'i-adult', key: 'sign.adult' });
+  const age = ageKey(r);
+  if (age) out.push({ pic: 'i-age', key: age });
+  if (r.data === 'ON' || r.data === 'LD' || r.kind !== 'app') out.push({ pic: 'i-data', key: 'sign.data' });
+  if (r.data === 'OFF') out.push({ pic: 'i-offline', key: 'sign.offline' });
+  for (const l of r.languages) if (['gu', 'en', 'hi'].includes(l)) out.push({ pic: 'i-lang', key: `sign.lang.${l}` });
+  return out;
+}
+/**
+ * Videos in a playlist, by number. Once the link checker knows the id of each video, only that one video is opened,
+ * so nothing can follow it. On the live site only the exact videos the owner watched are shown.
+ */
+export function playlistVideos(r: Resource, what: string): { n: number; embed: string }[] {
+  const list = new URL(r.url).searchParams.get('list');
+  const add = (v: { n: number; id: string }) => ({ n: v.n, embed: `${EMBED}/${v.id}` });
+  if (MODE === 'live') return watchedVideos(status[r.id], approvals.links[r.id]?.watchedVideos).map(add);
+  const ids = status[r.id]?.videos;
+  if (ids) return ids.map((id, i) => ({ n: i + 1, id })).filter((v) => v.id).map(add);
+  return Array.from({ length: Number(/(\d+) videos/.exec(what)?.[1] ?? 0) }, (_, i) => ({ n: i + 1, embed: `${EMBED}/videoseries?list=${list}&index=${i + 1}` }));
+}
+export const EMBED = 'https://www.youtube-nocookie.com/embed';

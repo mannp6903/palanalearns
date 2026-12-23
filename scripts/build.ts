@@ -1,0 +1,79 @@
+// Builds the site and checks the finished pages.   npm run build:test   or   npm run build:live
+import { spawnSync } from 'node:child_process';
+import { existsSync, globSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { relative } from 'node:path';
+import { helplineNumbers, RESOURCE_FILE, sourceProblems } from './check-rules.ts';
+import { checkPage } from '../src/lib/built-pages.ts';
+import { watchedVideos, type Status } from '../src/lib/link-rules.ts';
+import { shownLinks, type Approvals } from '../src/lib/rules.ts';
+import type { Resource } from '../src/lib/resource-file.ts';
+import { fingerprint } from '../src/lib/words.ts';
+
+const mode = process.argv[2] === 'live' ? 'live' : 'test';
+const out = process.env.PALANA_OUT ?? 'dist';
+const today = process.env.PALANA_TODAY ?? new Date().toISOString().slice(0, 10);
+const approvalsFile = process.env.PALANA_APPROVALS ?? 'src/data/approvals.json';
+const statusFile = process.env.PALANA_STATUS ?? 'src/data/link-status.json';
+const stop = (title: string, list: string[]): never => { console.error(`\nBUILD STOPPED: ${title}\n- ${list.join('\n- ')}\n`); process.exit(1); };
+// Pretend approvals and pretend link results may never end up in the folder that gets published.
+if ((process.env.PALANA_APPROVALS || process.env.PALANA_STATUS) && out === 'dist') stop('pretend data needs its own folder', ['Set PALANA_OUT']);
+
+const problems = sourceProblems(mode, today, approvalsFile, statusFile);
+if (problems.length) stop(`${problems.length} problems in our files (${mode})`, problems);
+console.log(`Build rules (${mode}): all passed`);
+
+rmSync(out, { recursive: true, force: true });
+const run = spawnSync('npx', ['astro', 'build'], { env: { ...process.env, PALANA_MODE: mode, PALANA_OUT: `./${out}`, PALANA_TODAY: today, ASTRO_TELEMETRY_DISABLED: '1' }, encoding: 'utf8' });
+if (run.status !== 0) { console.error(run.stdout, run.stderr); stop('Astro could not build the pages', ['See above']); }
+
+const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
+const list = read<Resource[]>('src/data/resources.json'), status = read<Record<string, Status>>(statusFile), approvals = read<Approvals>(approvalsFile);
+const shown = shownLinks(list, status, approvals, today, mode);
+const EMBED = 'https://www.youtube-nocookie.com/embed/';
+const urls = new Set<string>();
+for (const r of list.filter((x) => shown.has(x.id))) {
+  urls.add(r.url);
+  const q = new URL(r.url).searchParams;
+  if (r.kind === 'youtube-video') urls.add(EMBED + q.get('v'));
+  if (r.kind === 'youtube-playlist') {
+    if (mode === 'live') for (const v of watchedVideos(status[r.id], approvals.links[r.id].watchedVideos)) urls.add(EMBED + v.id);
+    else for (const id of status[r.id].videos ?? []) if (id) urls.add(EMBED + id);
+    if (!status[r.id].videos && mode === 'test') for (let i = 1; i <= 60; i++) urls.add(`${EMBED}videoseries?list=${q.get('list')}&index=${i}`);
+  }
+}
+const words = new Set([...Object.values(read<Record<string, string>>('src/i18n/gu.json')), ...Object.values(read<Record<string, string>>('src/i18n/en.json'))]);
+const bad: string[] = [];
+const pages = globSync(`${out}/**/*.html`);
+for (const file of pages) {
+  const name = relative(out, file);
+  const desk = /^(en\/)?check\//.test(name);
+  bad.push(...checkPage(name, readFileSync(file, 'utf8'), { urls: desk ? new Set(list.map((r) => r.url)) : urls, numbers: helplineNumbers(readFileSync(RESOURCE_FILE, 'utf8')), words }));
+}
+for (const file of globSync(`${out}/**/*.{js,css,json,svg}`)) bad.push(...checkPage(relative(out, file), readFileSync(file, 'utf8').replace(/>[^<]*</g, '><'), { urls, numbers: new Set(), words }));
+if (mode === 'live') {
+  for (const f of pages) if (/not approved|class="pending"|class="ribbon"/i.test(readFileSync(f, 'utf8'))) bad.push(`${relative(out, f)}: shows a test label on the live site`);
+  if (existsSync(`${out}/check`)) bad.push('The check desk is on the live site');
+  for (const f of globSync(`${out}/audio/**/*.m4a`)) {
+    const id = relative(`${out}/audio`, f).replace(/\.m4a$/, '');
+    if (approvals.recordings[id]?.approvedFile !== fingerprint(readFileSync(f))) rmSync(f); // a recording nobody approved is not published
+  }
+}
+if (bad.length) stop(`${bad.length} problems in the finished pages`, [...new Set(bad)].slice(0, 60));
+
+const zip = (f: string) => gzipSync(readFileSync(f)).length;
+const home = readFileSync(`${out}/index.html`, 'utf8');
+const base = process.env.PALANA_BASE ?? '/';
+const parts = [...new Set([...home.matchAll(/(?:src|href)="([^"]+\.(?:js|css|svg))"/g)].map((m) => `${out}/${m[1].slice(base.length)}`))].filter(existsSync);
+const follow = parts.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/from"\.\/([^"]+\.js)"|import"\.\/([^"]+\.js)"/g)].map((m) => f.replace(/[^/]+$/, '') + (m[1] ?? m[2])));
+const kb = [`${out}/index.html`, ...new Set([...parts, ...follow])].reduce((s, f) => s + zip(f), 0) / 1024;
+console.log(`Finished pages: ${pages.length} checked, all addresses, numbers and words allowed`);
+console.log(`Links shown: ${shown.size} of ${list.filter((r) => r.places.length).length} used in this phase`);
+console.log(`Home: ${kb.toFixed(1)} KB sent to the phone (limit 200 KB)`);
+if (kb > 200) stop('Home is too heavy', [`${kb.toFixed(1)} KB`]);
+if (mode === 'live') {
+  const gu = read<Record<string, string>>('src/i18n/gu.json');
+  const gap = Object.keys(gu).filter((k) => !/^(desk|test|pic)\./.test(k) && !existsSync(`public/audio/gu/${k}.m4a`));
+  console.log(`Recordings still missing for the live site: ${gap.length}`);
+}
+console.log(`Ready in ${out}/ (${(globSync(`${out}/**/*`).filter((f) => statSync(f).isFile()).reduce((s, f) => s + statSync(f).size, 0) / 1024 / 1024).toFixed(2)} MB)`);

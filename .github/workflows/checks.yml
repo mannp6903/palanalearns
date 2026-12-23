@@ -1,0 +1,49 @@
+name: Checks
+# Runs every automatic check from SPEC.md section 20 each time the project is saved.
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    name: Build rules, types and live-site rules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run rules
+      - run: npm run types
+      - run: npm run test:unit
+      - run: npm run test:live
+      - run: npm run build:test
+  phone:
+    name: Phone tests at 360px
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+  speed:
+    name: Lighthouse, slow connection
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core
+      - run: npm run build:test
+      - run: |
+          node scripts/serve.ts dist 4321 / &
+          sleep 1
+          CHROME_PATH=$(which google-chrome) npm run lighthouse

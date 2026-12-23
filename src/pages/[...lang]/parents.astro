@@ -1,0 +1,38 @@
+---
+import Page from '../../layouts/Page.astro';
+import Pic from '../../components/Pic.astro';
+import Say from '../../components/Say.astro';
+import LinkTile from '../../components/LinkTile.astro';
+import Helplines from '../../components/Helplines.astro';
+import { approvals, bothLanguages, langOf, linksFor, MODE, t } from '../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+const links = linksFor('parents');
+const parts = [
+  { title: 'parents.help', pic: 'i-parents', lines: ['parents.help1', 'parents.help2', 'parents.help3'] },
+  { title: 'parents.time', pic: 'i-clock', lines: ['parents.time1', 'parents.time2'] },
+  { title: 'parents.school', pic: 'i-school', lines: ['parents.school1', 'parents.school2'] },
+];
+const facts = ['namo-lakshmi', 'namo-saraswati'].map((id) => ({ id, ok: !!approvals.facts[id]?.confirmedOn })).filter((f) => MODE === 'test' || f.ok);
+const privacy = ['parents.private1', 'parents.private2', 'parents.private3'];
+---
+<Page lang={lang} title="parents.title" path="parents/" class="parents" plain>
+  <h1>{t(lang, 'parents.title')}</h1>
+  {parts.map((p) => <section><div class="part-head"><Pic name={p.pic} /><h2>{t(lang, p.title)}</h2><Say lang={lang} keys={[p.title, ...p.lines]} /></div>{p.lines.map((l) => <p>{t(lang, l)}</p>)}</section>)}
+  <section>
+    <div class="part-head"><Pic name="i-money" /><h2>{t(lang, 'parents.money')}</h2><Say lang={lang} keys={['parents.money', 'parents.money1']} /></div>
+    <p>{t(lang, 'parents.money1')}</p>
+    {links.length > 0 && <div class="stack" data-links>{links.map((link) => <LinkTile lang={lang} link={link} />)}</div>}
+    {facts.map((f) => <div class="fact"><p>{t(lang, `fact.${f.id}.text`)}{!f.ok && <span class="pending">{t(lang, 'test.pending')}</span>}</p><Say lang={lang} keys={[`fact.${f.id}.text`]} /></div>)}
+  </section>
+  <section><div class="part-head"><Pic name="i-help" /><h2>{t(lang, 'parents.phones')}</h2><Say lang={lang} keys={['parents.phones']} /></div><Helplines lang={lang} all /></section>
+  <section><div class="part-head"><Pic name="i-shield" /><h2>{t(lang, 'parents.private')}</h2><Say lang={lang} keys={['parents.private', ...privacy]} /></div>{privacy.map((l) => <p>{t(lang, l)}</p>)}</section>
+  <style>
+    section { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .part-head { display: flex; align-items: center; gap: 12px; }
+    .part-head > :global(.pic) { width: 52px; flex: none; }
+    .part-head h2 { flex: 1; font-size: 23px; }
+    .fact { display: flex; align-items: center; gap: 10px; border-left: 6px solid var(--marigold); padding-left: 12px; }
+    .fact p { flex: 1; } .fact .pending { display: table; margin-top: 4px; }
+  </style>
+</Page>

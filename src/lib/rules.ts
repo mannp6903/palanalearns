@@ -1,0 +1,73 @@
+// The build rules (SPEC section 20, check 1). Each returns a list of problems. An empty list means it passed.
+import { allowedForChildren, behindDoor, derive, parseRows, type Area, type Resource } from './resource-file.ts';
+import { isApproved, isOpenable, watchedVideos, type LinkApproval, type Status } from './link-rules.ts';
+import { hasGujarati, lineApproved, type LineApproval, type WordFile } from './words.ts';
+
+export interface Approvals {
+  links: Record<string, LinkApproval>; lines: Record<string, LineApproval>;
+  safety: Record<string, unknown>;
+  recordings: Record<string, { approvedBy: string; approvedOn: string; approvedText: string; approvedFile: string }>;
+  facts: Record<string, { confirmedBy: string; confirmedOn: string }>;
+  helplines: Record<string, { calledOn: string }>;
+}
+
+/** A link must be exactly a row of sections A to O, and its facts must match that row. */
+export function checkAgainstSource(list: Resource[], markdown: string): string[] {
+  const rows = new Map(parseRows(markdown).map((r) => { const d = derive(r); return [d.id, d]; }));
+  const out: string[] = [];
+  for (const item of list) {
+    const source = rows.get(item.id);
+    if (!source || source.url !== item.url) { out.push(`Link is not in sections A to O of the resource file: ${item.id} ${item.url}`); continue; }
+    for (const [k, v] of Object.entries(source))
+      if (JSON.stringify(v) !== JSON.stringify((item as unknown as Record<string, unknown>)[k])) out.push(`"${k}" of ${item.id} does not match the resource file`);
+  }
+  return out;
+}
+
+export function checkPlaces(list: Resource[]): string[] {
+  const out: string[] = [];
+  for (const r of list) for (const place of r.places) {
+    if (/^stage-[0-3]$/.test(place) && r.account) out.push(`${r.id} needs an account, so it cannot be in ${place}`);
+    if (place !== 'parents' && !allowedForChildren(r)) out.push(`${r.id} is for ${r.audience === 'child' ? r.ageText : r.audience + 's'}, so it cannot be on the child page ${place}`);
+    if (place === 'stage-1' && behindDoor(r, place as Area)) out.push(`${r.id} needs the "for bigger children" door, which ${place} does not have yet`);
+  }
+  return out;
+}
+
+/** Lines the live site can do without: owner's tools, unconfirmed facts, names of links that are not shown. */
+export function neededLive(key: string, shownLinks: Set<string>, approvals: Approvals): boolean {
+  if (key.startsWith('desk.') || key.startsWith('test.')) return false;
+  const fact = /^fact\.([^.]+)/.exec(key)?.[1];
+  if (fact) return !!approvals.facts[fact]?.confirmedOn;
+  const link = /^link\.(.+)\.(name|tip)$/.exec(key)?.[1];
+  if (link) return shownLinks.has(link);
+  return true;
+}
+
+export function shownLinks(list: Resource[], status: Record<string, Status>, approvals: Approvals, today: string, mode: 'test' | 'live'): Set<string> {
+  return new Set(list.filter((r) => r.places.length && isOpenable(r.url, status[r.id], today) && (mode === 'test' || (isApproved(r, approvals.links[r.id]) && (r.kind !== 'youtube-playlist' || watchedVideos(status[r.id], approvals.links[r.id].watchedVideos).length > 0)))).map((r) => r.id));
+}
+
+export function checkLiveLines(gu: WordFile, shown: Set<string>, approvals: Approvals): string[] {
+  return Object.entries(gu)
+    .filter(([k, text]) => neededLive(k, shown, approvals) && hasGujarati(text) && !lineApproved(text, approvals.lines[k]))
+    .map(([k, text]) => `${approvals.lines[k]?.approvedBy ? 'Changed since approval' : 'Not approved'}: ${k} = ${text}`);
+}
+
+/** Catches typing mistakes in the owner's approvals file. Never changes it. */
+export function checkApprovalsShape(a: Approvals): string[] {
+  const out: string[] = [];
+  for (const part of ['links', 'lines', 'safety', 'recordings', 'facts', 'helplines'] as const)
+    if (typeof a[part] !== 'object' || a[part] === null) out.push(`approvals.json: "${part}" is missing`);
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  for (const part of ['links', 'lines', 'recordings'] as const) for (const [k, v] of Object.entries(a[part] ?? {})) {
+    if (!day.test(v.approvedOn ?? '')) out.push(`approvals.json: ${part} ${k} needs a date like 2026-12-31`);
+    if (!v.approvedBy?.trim() || v.approvedBy.length > 5) out.push(`approvals.json: ${part} ${k} needs initials only (up to 5 letters)`);
+  }
+  return out;
+}
+
+/** No Gujarati typed straight into code. Every word must go through the word files and approval. */
+export function checkCodeForWords(files: { name: string; text: string }[]): string[] {
+  return files.filter((f) => hasGujarati(f.text)).map((f) => `Gujarati words outside the two word files: ${f.name}`);
+}

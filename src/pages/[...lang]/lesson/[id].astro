@@ -1,0 +1,28 @@
+---
+import '../../../styles/lesson.css';
+import Page from '../../../layouts/Page.astro';
+import LessonCard from '../../../components/LessonCard.astro';
+import GameCard from '../../../components/GameCard.astro';
+import Pic from '../../../components/Pic.astro';
+import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
+import { cardsFor, lessonIds, START_GAME } from '../../../lessons/children/stage-1.ts';
+export const getStaticPaths = () => bothLanguages().flatMap((l) => lessonIds.map((id) => ({ params: { ...l.params, id } })));
+const lang = langOf(Astro.params.lang);
+const id = Astro.params.id as (typeof lessonIds)[number];
+const cards = cardsFor(id);
+const first = id === 'ga';
+---
+<Page lang={lang} title="stage1.title" path={`lesson/${id}/`} plain class="lesson" bank={['yes.1', 'yes.2', 'yes.3', 'try.this', 'try.good', 'do.compare', 'start.begin']}>
+  <h1 class="sr">{t(lang, 'stage1.title')}</h1>
+  <div class="cards" data-lesson={id}>
+    {first && START_GAME.map((card, n) => <GameCard lang={lang} card={card} n={n} />)}
+    {cards.map((card, n) => <LessonCard lang={lang} card={card} n={n} />)}
+  </div>
+  <nav class="arrows" data-arrows aria-label={t(lang, 'ui.next')}>
+    <button type="button" class="arrow back" data-back data-read={sounds(lang, 'ui.back')}><Pic name="i-back" /><span>{t(lang, 'ui.back')}</span></button>
+    <span class="string" data-string aria-hidden="true">{cards.map(() => <i></i>)}</span>
+    <button type="button" class="arrow next" data-next data-read={sounds(lang, 'ui.next')}><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button>
+    <a class="arrow next" data-finish href={href(lang)} hidden data-read={sounds(lang, 'home.go')}><Pic name="i-next" /><span>{t(lang, 'home.go')}</span></a>
+  </nav>
+  <script>import '../../../client/lesson.ts';</script>
+</Page>

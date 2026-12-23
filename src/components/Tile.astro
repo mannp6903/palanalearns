@@ -1,0 +1,14 @@
+---
+// A button: picture, short word, speaker.
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import { other, t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; pic: string; word: string; href?: string; class?: string; read?: string[]; attrs?: Record<string, string> }
+const { lang, pic, word, href, class: cls, read, attrs = {} } = Astro.props;
+const Tag = href ? 'a' : 'button';
+---
+<div class:list={['tile', cls]} {...attrs}>
+  <Tag class="tile-main" href={href} type={href ? undefined : 'button'}><Pic name={pic} /><span class="tile-text"><span class="word" lang={other(lang, word)}>{t(lang, word)}</span><slot /></span></Tag>
+  <Say lang={lang} keys={read ?? [word]} />
+</div>

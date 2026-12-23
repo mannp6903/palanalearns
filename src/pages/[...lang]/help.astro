@@ -1,0 +1,15 @@
+---
+import Page from '../../layouts/Page.astro';
+import Pic from '../../components/Pic.astro';
+import Say from '../../components/Say.astro';
+import Helplines from '../../components/Helplines.astro';
+import { bothLanguages, langOf, t } from '../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+---
+<Page lang={lang} title="help.title" path="help/">
+  <div class="ask"><h1>{t(lang, 'help.title')}</h1><Say lang={lang} keys={['help.title', 'help.adult']} /></div>
+  <p class="adult"><Pic name="i-adult" /><span>{t(lang, 'help.adult')}</span></p>
+  <Helplines lang={lang} />
+  <style>.adult { display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 700; margin: 10px 0 16px; } .adult :global(.pic) { width: 72px; flex: none; }</style>
+</Page>

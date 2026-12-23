@@ -1,0 +1,99 @@
+name: Links and test site
+# 1. Opens every link (when you press "Run workflow", or when the link list or the checker changed) and saves the result.
+# 2. Builds the TEST site and puts it on the test address, but only after the owner has switched GitHub Pages on.
+# It never touches the real web address. The weekly timer comes in Phase 4.
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: test-site
+  cancel-in-progress: false
+jobs:
+  links:
+    name: Open every link
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - id: need
+        name: Is a link check needed?
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = workflow_dispatch ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
+             git diff --name-only "$BEFORE" HEAD | grep -qE '^(docs/palana-resources\.md|src/data/resources\.json|scripts/check-links\.ts|src/lib/link-(check|rules)\.ts)$'
+          then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "No link or checker changed. Nothing to do."; fi
+      - if: steps.need.outputs.yes
+        run: node scripts/check-links.ts --write
+      - if: steps.need.outputs.yes
+        name: Save the result
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git diff --quiet src/data/link-status.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Link check result" -- src/data/link-status.json
+          git pull --rebase origin "$BRANCH"
+          git push origin "HEAD:$BRANCH"
+  site:
+    name: Build and publish the test site
+    needs: links
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      deployments: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PALANA_BASE: /${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: '${{ github.ref_name }}', fetch-depth: 0 }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Build. If the newest version cannot be built, use the last good one with the newest link results
+        run: |
+          npm run build:test && exit 0
+          sha=$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=1" --jq '.[0].sha // empty')
+          [ -n "$sha" ] || exit 1
+          echo "::error::The newest version could not be built. Publishing the last good one, so bad links still disappear."
+          git worktree add -q ../good "$sha"
+          cp src/data/link-status.json ../good/src/data/
+          cd ../good && npm ci && npm run build:test
+          rm -rf "$GITHUB_WORKSPACE/dist" && mv dist "$GITHUB_WORKSPACE/dist"
+      - id: pages
+        name: Has the owner switched the test address on?
+        run: |
+          if [ "$(gh api "repos/$REPO/pages" --jq .build_type 2>/dev/null)" = workflow ]; then echo "on=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The test address is not switched on yet. Settings, Pages, Source: GitHub Actions."; fi
+      - if: steps.pages.outputs.on
+        uses: actions/upload-pages-artifact@v4
+        with: { path: dist }
+    outputs:
+      on: ${{ steps.pages.outputs.on }}
+  publish:
+    name: Put it on the test address
+    needs: site
+    if: needs.site.outputs.on
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

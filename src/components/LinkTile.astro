@@ -1,0 +1,15 @@
+---
+// A link to another website. It opens our own /go/ page first, never the other site itself.
+import Tile from './Tile.astro';
+import Pic from './Pic.astro';
+import { href, pictureFor, signsFor, t, type ShownLink } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; link: ShownLink }
+const { lang, link } = Astro.props;
+const signs = signsFor(link).filter((s) => ['i-adult', 'i-data', 'i-offline'].includes(s.pic));
+const attrs: Record<string, string> = { 'data-link': link.id, 'data-opened': link.opened, ...(link.kind === 'app' && link.data === 'OFF' ? { 'data-phone': '' } : {}) };
+---
+<Tile lang={lang} pic={pictureFor(link.id)} word={link.nameKey!} href={href(lang, `go/${link.id}/`)} attrs={attrs}>
+  <span class="signs">{signs.map((s) => <Pic name={s.pic} />)}<span class="sr">{signs.map((s) => t(lang, s.key)).map((x) => <span>{x}</span>)}</span></span>
+  {!link.approved && <span class="pending">{t(lang, 'test.pending')}</span>}
+</Tile>

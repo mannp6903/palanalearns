@@ -69,6 +69,13 @@ It does not replace school. It helps children do better at school and learn what
 12. A page for parents and helpers, with audio.
 13. Easy to reach: WhatsApp share button, add to home screen, printable A4 QR poster.
 
+### Exceptions to rule 2, and why
+Six speakers side by side do not fit on a 360px phone, so:
+- **The top row** has four places: Home (with the child's animal on it; on Home itself, the animal), **Listen**, language, Help. **Listen** reads the top buttons and the page's arrow buttons aloud, one by one, and lights each one up.
+- **Answer pictures** have no written word, because the word would give the answer away. The question has a speaker.
+- **Playlist numbers** are only a number, with one speaker for the question above them.
+- **The kite on Home** is itself the one big button, with its speaker beside it.
+
 ## 6. Look
 
 **Idea:** the sky over Palana on a kite day. Big open sky, one bright kite, a thin string that is also the path. The kite is the only thing that shouts. Everything else stays calm so a small child knows where to tap.
@@ -247,8 +254,10 @@ Choose a big number from 1 to 12, then see at most 6 cards. The class filters by
 4. **Find:** tap the letter among three. A miss gently shows the right one and asks again.
 5. **Hear and choose:** which picture starts with this sound?
 6. **Say it:** "Now you say it, loudly!" The child taps when done. **No microphone.**
-7. **Word** (from letter 3 on): read a word made of known letters.
+7. **Word** (from letter 3 on): read a word made of known letters. Extra words for this: જગ (jug) and રસ (juice).
 8. **Surprise:** something small happens and the kite rises.
+
+**Word lessons** (6 or 7 cards: one after letter 4, two after letter 8, one after letter 10) mix reading a word with **writing a letter from memory**: the child writes, taps "Show", and compares. Nobody marks it. This is what makes the skill "I can write letters from memory" true.
 
 **Swipe, or tap a big arrow.** Both always work. Start dots and direction arrows for tracing are left out until the owner approves the writing direction.
 
@@ -391,7 +400,7 @@ With audio for every part:
 - **Sound order for Gujarati:** our recording, else the phone's Gujarati voice (`gu-IN`), else no speaker button.
 - **Sound order for English** (English pages, and English words inside Gujarati lessons): our recording, else the phone's Indian English voice (`en-IN`), else another English voice, else no speaker button. Each line is marked with its language, and **a voice of one language never reads the other**.
 - Recordings: `public/audio/gu/<key>.m4a` and `public/audio/en/<key>.m4a`, small files (about 20 KB each).
-- `docs/audio-script.md` is made automatically from the word file: number, key, language (Gujarati or English), line, what it is for, recorded or not.
+- `docs/audio-script.md` and the line list in `docs/review-list.md` are made automatically from the word file (`npm run audio-script`): number, key, language (Gujarati or English), line, what it is for, recorded or not.
 - Sound plays only after a tap or swipe.
 - If a page has no recording and the phone has no Gujarati voice, a child who cannot read may get stuck. So **the live site needs recordings for everything on the path**, and the build reports any gap.
 
@@ -411,6 +420,8 @@ With audio for every part:
 
 - **Astro**, static, TypeScript. No database. It sends plain light pages, which suits cheap phones.
 - **Packages:** Astro and its official add-ons (`@astrojs/check`), Three.js (Phase 2), Playwright, Lighthouse, one QR library (Phase 4), plus `typescript`, `@types/node`, `@types/three`. Ask before adding anything else. Unit tests use Node's own test runner.
+- Every page carries a strict safety rule in its own code (Content-Security-Policy): our own scripts, pictures and sounds only. Only video pages may hold a `youtube-nocookie.com` frame. So even a mistake in our code cannot contact another website.
+- `npm audit` may list a build tool (`svgo` inside Astro). It only reads our own pictures while building and never reaches a phone. Do not "fix" it by going back to an old Astro.
 - Pin Playwright to the version that matches the installed browser on the coding machine (1.63.0 on 23 December 2026).
 - **Offline (Phase 4):** a small service worker of our own. It saves our own pages and lessons only, never outside content.
 
@@ -427,7 +438,7 @@ src/three/       village (Phase 2)
 src/pages/       pages for both languages
 public/audio/    gu/ and en/ recordings
 scripts/         build rules, link checker, audio list
-tests/           unit, browser, fixtures
+tests/           unit, build (live rules), browser, fixtures (pretend data)
 .github/workflows/  checks, link check, test site
 ```
 

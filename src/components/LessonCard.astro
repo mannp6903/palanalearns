@@ -1,0 +1,36 @@
+---
+// One swipe card. The words come from the word files, the behaviour from src/client/lesson.ts.
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import Kite from './Kite.astro';
+import { sounds, t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+import type { Card } from '../lessons/children/stage-1.ts';
+interface Props { lang: Lang; card: Card; n: number }
+const { lang, card, n } = Astro.props;
+const ASK = { meet: 'do.meet', see: 'do.look', trace: 'do.trace', memory: 'do.memory', find: 'do.tapLetter', choose: 'do.choose', say: 'do.say', read: 'do.readWord', surprise: 'lesson.up' } as const;
+const ask = ASK[card.type];
+const letter = 'letter' in card ? `letter.${card.letter}` : '';
+const word = 'word' in card ? `word.${card.word}` : '';
+const auto = ({ meet: [word], see: [letter, word], trace: [ask, letter], memory: [ask, letter], find: [ask, letter], choose: [ask, letter], say: [ask, letter, word], read: [ask], surprise: [ask] } as Record<string, string[]>)[card.type];
+const hear = ({ meet: [ask, word], see: [letter, word], choose: [ask, letter], find: [ask, letter], say: [ask, letter, word], trace: [ask, letter], memory: [ask, letter] } as Record<string, string[]>)[card.type] ?? [ask];
+const options = card.type === 'find' ? [card.letter, ...card.others] : card.type === 'choose' || card.type === 'read' ? [card.word, ...card.others] : [];
+---
+<section class={`card card-${card.type}`} data-card={card.type} data-letter={'letter' in card ? card.letter : undefined} data-auto={sounds(lang, ...auto)} aria-label={t(lang, ask)} hidden={n > 0} tabindex="-1">
+  <div class="ask"><h2>{t(lang, ask)}</h2><Say lang={lang} keys={hear} /></div>
+  {card.type === 'meet' && <button type="button" class="big-pic" data-meet={sounds(lang, word)}><Pic name={card.word} /><span class="big-word" lang="gu">{t(lang, word)}</span></button>}
+  {card.type === 'see' && <div class="see"><span class="see-pic"><Pic name={card.word} /></span><button type="button" class="letter" lang="gu" data-meet={sounds(lang, letter)}>{t(lang, letter)}</button><p class="big-word" lang="gu">{t(lang, word)}</p></div>}
+  {(card.type === 'trace' || card.type === 'memory') && <div class="paper"><canvas data-paper data-glyph={t(lang, letter)} aria-label={t(lang, ask)} role="img"></canvas><p class="note" data-note role="status"></p>
+    <div class="row"><button type="button" class="btn small" data-clean data-read={sounds(lang, 'ui.clean')}><Pic name="i-clean" /><span>{t(lang, 'ui.clean')}</span></button>
+      {card.type === 'memory' && <button type="button" class="btn small" data-reveal data-read={sounds(lang, 'ui.show')}><Pic name="i-yes" /><span>{t(lang, 'ui.show')}</span></button>}</div></div>}
+  {card.type === 'choose' && <p class="letter mid" lang="gu">{t(lang, letter)}</p>}
+  {card.type === 'read' && <p class="read-word" lang="gu">{t(lang, word)}</p>}
+  {options.length > 0 && <div class:list={['options', card.type === 'find' && 'letters']} data-options>
+    {options.map((o, i) => card.type === 'find'
+      ? <button type="button" class="option" lang="gu" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, `letter.${o}`)}>{t(lang, `letter.${o}`)}</button>
+      : <button type="button" class="option" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, `word.${o}`)} aria-label={t(lang, `pic.${o}`)}><Pic name={o} /></button>)}
+  </div>}
+  {options.length > 0 && <p class="note" data-note role="status"></p>}
+  {card.type === 'say' && <div class="say-card"><p class="letter" lang="gu">{t(lang, letter)}</p><p class="big-word" lang="gu">{t(lang, word)}</p><button type="button" class="btn" data-said data-read={sounds(lang, 'do.said')}><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><p class="note" data-note role="status"></p></div>}
+  {card.type === 'surprise' && <div class="party" data-party><span class="party-face" data-face></span><Kite class="party-kite" /><span class="bits" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <Pic name={i % 3 ? 'i-star' : card.pic} />)}</span></div>}
+</section>

@@ -1,0 +1,10 @@
+---
+// A picture from src/art, placed straight in the page. Always decoration: the word next to it says what it is.
+const art = import.meta.glob<string>('../art/*.svg', { query: '?raw', import: 'default', eager: true });
+interface Props { name: string; class?: string }
+const { name, class: cls } = Astro.props;
+const raw = art[`../art/${name}.svg`];
+if (!raw) throw new Error(`No picture called ${name}`);
+const svg = raw.trim().replace('<svg xmlns="http://www.w3.org/2000/svg"', `<svg class="pic ${cls ?? ''}" aria-hidden="true" focusable="false"`);
+---
+<Fragment set:html={svg} />

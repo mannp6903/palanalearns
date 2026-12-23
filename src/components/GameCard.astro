@@ -1,0 +1,22 @@
+---
+// A card of the starting game: hear or read, tap one of three, or "Show me".
+import Pic from './Pic.astro';
+import Say from './Say.astro';
+import { other, sounds, t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+import type { GameCard } from '../lessons/children/stage-1.ts';
+interface Props { lang: Lang; card: GameCard; n: number }
+const { lang, card, n } = Astro.props;
+const hear = [card.ask, ...(card.hear ? [card.hear] : [])];
+---
+<section class="card card-game" data-game={n + 1} data-auto={sounds(lang, ...hear)} aria-label={t(lang, card.ask)} hidden tabindex="-1">
+  <div class="ask"><h2>{t(lang, card.ask)}</h2>{card.show && <Say lang={lang} keys={[card.ask]} />}</div>
+  {card.hear && <div class="hear"><Say lang={lang} keys={[card.hear]} class="huge" /><p class="read-word only-silent" lang="gu">{t(lang, card.hear)}</p></div>}
+  {card.show && <div class="hear"><p class:list={['read-word', card.show.startsWith('line') || card.show === 'en.duckWater' ? 'long' : '']} lang={other(lang, card.show) ?? lang}>{t(lang, card.show)}</p></div>}
+  <div class:list={['options', card.letters && 'letters']} data-options>
+    {[card.right, ...card.others].map((o, i) => card.letters
+      ? <button type="button" class="option" lang="gu" data-option data-right={i === 0 ? '' : undefined}>{t(lang, `letter.${o}`)}</button>
+      : <button type="button" class="option" data-option data-right={i === 0 ? '' : undefined} aria-label={t(lang, `pic.${o}`)}><Pic name={o} /></button>)}
+  </div>
+  <div class="tile show-me"><button type="button" class="tile-main" data-show-me><Pic name="i-child" /><span class="word">{t(lang, 'start.showme')}</span></button><Say lang={lang} keys={['start.showme']} /></div>
+</section>

@@ -1,0 +1,12 @@
+---
+// The kite: two folds of paper, a spine, a bow and a tail. It is the one big button of the site.
+interface Props { class?: string; tail?: boolean }
+const { class: cls, tail = true } = Astro.props;
+---
+<svg class:list={['kite', cls]} viewBox="0 0 240 330" aria-hidden="true" focusable="false">
+  {tail && <g class="kite-tail" fill="none" stroke-linecap="round"><path d="M120 258q26 22 0 40t2 30" stroke="#14274A" stroke-width="3"/><path d="M120 276l-16-8v16zM120 276l16-8v16z" fill="#FFB81C"/><path d="M121 304l-14-8v15zM121 304l14-8v15z" fill="#1E7B45"/></g>}
+  <path d="M120 6L232 122 120 260z" fill="#A80D4F"/><path d="M120 6L8 122l112 138z" fill="#C4125F"/>
+  <path d="M120 6L8 122h224z" fill="#fff" opacity=".07"/>
+  <path d="M120 6v254" stroke="#8E0A42" stroke-width="3"/><path d="M10 122Q120 70 230 122" fill="none" stroke="#8E0A42" stroke-width="3" stroke-linecap="round"/><path d="M120 6l24 25q-24 11-48 0z" fill="#FFB81C"/>
+  <path d="M120 260l-20-26q20 8 40 0z" fill="#FFB81C"/>
+</svg>

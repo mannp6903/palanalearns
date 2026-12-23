@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-*/
+.astro/
+test-results/
+playwright-report/
+.lighthouse/
+.shots/
+.live-*/
+site-for-tests/

@@ -1,0 +1,9 @@
+---
+// The speaker button. Hidden until the phone knows it can really speak these words (SPEC section 15).
+import Pic from './Pic.astro';
+import { sounds, t } from '../lib/site.ts';
+import type { Lang } from '../lib/words.ts';
+interface Props { lang: Lang; keys: string[]; class?: string }
+const { lang, keys, class: cls } = Astro.props;
+---
+<button type="button" class:list={['say', cls]} data-say={sounds(lang, ...keys)} aria-label={`${t(lang, 'ui.listen')}: ${t(lang, keys[0])}`} hidden><Pic name="i-speaker" /></button>

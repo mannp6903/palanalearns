@@ -1,0 +1,44 @@
+---
+import '../../../styles/kite-game.css';
+import Page from '../../../layouts/Page.astro';
+import Pic from '../../../components/Pic.astro';
+import Say from '../../../components/Say.astro';
+import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+const sliders = [['wind', 'i-wind', 0, 10], ['speed', 'i-speed', 1, 10], ['weight', 'i-weight', 1, 10], ['clouds', 'i-clouds', 0, 8], ['goal', 'i-star', 1, 10]] as const;
+const guesses = [['shake', 'shake'], ['fall', 'fall'], ['same', 'same']] as const;
+const colours = ['#C4125F', '#0B6E82', '#1E7B45', '#D45A00', '#6A3FB5'];
+---
+<Page lang={lang} title="make.kite" path="make/kite-game/" class="game" bank={['kite.hold', 'kite.stars', 'kite.change', 'kite.predict', 'kite.test', 'kite.saw', 'kite.mine', 'kite.show', 'kite.better', 'yes.1', 'kite.name.1', 'kite.name.2', 'kite.name.3', 'kite.name.4']}>
+  <h1 class="sr">{t(lang, 'make.kite')}</h1>
+  <div class="ask"><h2 data-title>{t(lang, 'kite.hold')}</h2>
+    {['kite.hold', 'kite.change', 'kite.predict', 'kite.saw', 'kite.mine', 'kite.show'].map((k, i) => <span data-title-for={k} hidden={i > 0}><Say lang={lang} keys={k === 'kite.hold' ? [k, 'kite.stars'] : k === 'kite.show' ? [k, 'kite.better'] : [k]} /></span>)}</div>
+  <div class="stage-box"><canvas data-sky tabindex="0" role="application" aria-label={t(lang, 'kite.hold')}></canvas><p class="count" aria-hidden="true"><Pic name="i-star" /><b data-count>0</b></p><p class="game-name" data-game-name></p>
+    <button type="button" class="play" data-play><Pic name="i-play" /><span>{t(lang, 'home.play')}</span></button></div>
+
+  <section data-step="change" hidden>
+    <div class="sliders">{sliders.map(([k, pic, min, max]) => <div class="slider"><label for={`s-${k}`}><Pic name={pic} /><span>{t(lang, `kite.${k}`)}</span></label><input id={`s-${k}`} type="range" min={min} max={max} data-rule={k} /><Say lang={lang} keys={[`kite.${k}`]} /></div>)}</div>
+    <div class="pick"><p><span>{t(lang, 'kite.shape')}</span><Say lang={lang} keys={['kite.shape']} /></p><div class="row" role="group" aria-label={t(lang, 'kite.shape')}>
+      {['M30 4L56 28 30 58 4 28z', 'M30 4L56 20 44 56 16 56 4 20z', 'M10 8L50 8 56 34 30 58 4 34z'].map((d, i) => <button type="button" data-shape={i} aria-pressed="false" aria-label={`${t(lang, 'kite.shape')} ${i + 1}`}><svg viewBox="0 0 60 62" aria-hidden="true"><path d={d} fill="currentColor"/></svg></button>)}</div></div>
+    <div class="pick"><p><span>{t(lang, 'kite.colour')}</span><Say lang={lang} keys={['kite.colour']} /></p><div class="row" role="group" aria-label={t(lang, 'kite.colour')}>
+      {colours.map((c, i) => <button type="button" data-colour={i} aria-pressed="false" aria-label={`${t(lang, 'kite.colour')} ${i + 1}`}><span class="dot" style={`background:${c}`}></span></button>)}</div></div>
+  </section>
+
+  <section data-step="predict" class="stack" hidden>
+    {guesses.map(([k, pic]) => <div class="tile"><button type="button" class="tile-main" data-guess={k}><Pic name={pic} /><span class="word">{t(lang, `kite.guess.${k}`)}</span></button><Say lang={lang} keys={[`kite.guess.${k}`]} /></div>)}
+  </section>
+
+  <section data-step="name" hidden>
+    <div class="lead"><h2>{t(lang, 'kite.name')}</h2><Say lang={lang} keys={['kite.name']} /></div>
+    <div class="stack">{[1, 2, 3, 4].map((n) => <div class="tile"><button type="button" class="tile-main" data-name={n} aria-pressed="false"><Pic name={['i-star', 'i-clouds', 'i-wind', 'shake'][n - 1]} /><span class="word">{t(lang, `kite.name.${n}`)}</span></button><Say lang={lang} keys={[`kite.name.${n}`]} /></div>)}</div>
+  </section>
+
+  <section data-step="show" class="show" hidden>
+    <p>{t(lang, 'kite.better')}</p>
+    <div class="row"><button type="button" class="btn" data-again><Pic name="i-again" /><span>{t(lang, 'kite.again')}</span></button><a class="btn" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a></div>
+  </section>
+
+  <div class="game-next" data-next-row hidden><button type="button" class="btn main" data-next data-read={sounds(lang, 'ui.next')}><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></button></div>
+  <script>import '../../../client/kite-game.ts';</script>
+</Page>

@@ -1,0 +1,71 @@
+// Builds the live site with pretend approvals, in its own folder, and looks at what came out.
+import test, { after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
+import { DAY, everythingApproved, everythingOpened, PLAYLIST, save } from '../fixtures/pretend.ts';
+
+const made: string[] = [];
+// The link checker found three videos in the playlist. The second one is gone.
+const opened = everythingOpened(); opened[PLAYLIST].videos = ['aaaaaaaaaaa', '', 'ccccccccccc', 'ddddddddddd'];
+const status = save(opened);
+after(() => made.forEach((d) => rmSync(d, { recursive: true, force: true })));
+function build(name: string, env: Record<string, string>): Promise<{ code: number | null; text: string; dir: string }> {
+  const dir = `.live-${name}`; made.push(dir);
+  return new Promise((done) => {
+    const p = spawn('node', ['scripts/build.ts', 'live'], { env: { ...process.env, PALANA_OUT: dir, PALANA_TODAY: DAY, PALANA_STATUS: status, ...env } });
+    let text = ''; p.stdout.on('data', (d) => { text += d; }); p.stderr.on('data', (d) => { text += d; });
+    p.on('close', (code) => done({ code, text, dir }));
+  });
+}
+const pages = (dir: string) => globSync(`${dir}/**/*.html`).map((f) => ({ f, html: readFileSync(f, 'utf8') }));
+const STORY = 'storyweaver-gujarati-stories';
+
+// Two at a time, so the computer is not overloaded.
+test('live builds', { concurrency: 2 }, async (t) => {
+  await Promise.all([
+    t.test('with the real approvals file, still empty, the live site cannot be built and says what is missing', async () => {
+      const r = await build('empty', {});
+      assert.equal(r.code, 1); assert.match(r.text, /BUILD STOPPED/); assert.match(r.text, /letter\.ga/); assert.equal(existsSync(r.dir), false);
+    }),
+    t.test('with everything approved it builds, without test labels or the check desk', async () => {
+      const a = everythingApproved(); a.links[PLAYLIST].watchedVideos = ['1:aaaaaaaaaaa', '3:otherothero'];
+      const r = await build('all', { PALANA_APPROVALS: save(a) });
+      assert.equal(r.code, 0, r.text);
+      assert.equal(existsSync(`${r.dir}/check`), false); assert.equal(existsSync(`${r.dir}/en/check`), false);
+      const all = pages(r.dir); assert.ok(all.length > 60);
+      for (const { f, html } of all) { assert.doesNotMatch(html, /class="ribbon"|class="pending"|noindex/, f); }
+      assert.ok(existsSync(`${r.dir}/go/${STORY}/index.html`));
+      assert.match(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000/);
+      assert.match(r.text, /Recordings still missing for the live site: \d+/);
+      // Only the exact videos somebody watched. Number 3 was swapped for another video after that, and nobody watched number 4.
+      const list = readFileSync(`${r.dir}/go/${PLAYLIST}/index.html`, 'utf8');
+      assert.deepEqual([...list.matchAll(/data-video="([^"]+)"/g)].map((m) => m[1]), ['https://www.youtube-nocookie.com/embed/aaaaaaaaaaa']);
+    }),
+    t.test('a link the owner did not approve, or approved with another address, is nowhere on the live site', async () => {
+      const a = everythingApproved(); delete a.links[STORY]; a.links['read-along-by-google-app'].approvedUrl = 'https://old.example/'; a.facts = {};
+      const r = await build('some', { PALANA_APPROVALS: save(a) });
+      assert.equal(r.code, 0, r.text);
+      for (const id of [STORY, 'read-along-by-google-app']) {
+        assert.equal(existsSync(`${r.dir}/go/${id}`), false, id);
+        for (const { f, html } of pages(r.dir)) assert.ok(!html.includes(id), `${f} still has ${id}`);
+      }
+      assert.doesNotMatch(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000|25,000/);
+      assert.match(readFileSync(`${r.dir}/help/index.html`, 'utf8'), /tel:1098/);
+    }),
+    t.test('36 days after the last check no outside link is left, and our own lessons are still there', async () => {
+      const r = await build('late', { PALANA_APPROVALS: save(everythingApproved()), PALANA_TODAY: '2027-01-28' });
+      assert.equal(r.code, 0, r.text); assert.match(r.text, /Links shown: 0 of 12/);
+      assert.equal(existsSync(`${r.dir}/go`), false); assert.ok(existsSync(`${r.dir}/lesson/ma/index.html`));
+    }),
+    t.test('a Gujarati line that changed after it was approved stops the live build', async () => {
+      const a = everythingApproved(); a.lines['letter.ma'].approvedText = 'જૂનું';
+      const r = await build('line', { PALANA_APPROVALS: save(a) });
+      assert.equal(r.code, 1); assert.match(r.text, /letter\.ma/);
+    }),
+    t.test('pretend approvals can never be used for the folder that is published', async () => {
+      const r = await build('x', { PALANA_APPROVALS: save(everythingApproved()), PALANA_OUT: 'dist' });
+      assert.equal(r.code, 1); assert.match(r.text, /needs its own folder/);
+    }),
+  ]);
+});
