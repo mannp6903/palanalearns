@@ -3,7 +3,7 @@
 import Page from '../../../layouts/Page.astro';
 import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
-import { bothLanguages, EMBED, href, langOf, linksFor, pictureFor, playlistVideos, signsFor, sounds, t, type ShownLink } from '../../../lib/site.ts';
+import { bothLanguages, EMBED, href, langOf, linksFor, pictureFor, playlistVideos, signsFor, t, type ShownLink } from '../../../lib/site.ts';
 import { parseRows, slug } from '../../../lib/resource-file.ts';
 import { readFileSync } from 'node:fs';
 export const getStaticPaths = () => bothLanguages().flatMap((l) => linksFor().map((link) => ({ params: { ...l.params, id: link.id }, props: { link } })));
@@ -17,8 +17,8 @@ const videos = link.kind === 'youtube-playlist' ? playlistVideos(link, what) : [
 const adultPage = link.places.every((p) => p === 'parents');
 const say = [link.nameKey!, ...(link.tipKey ? [link.tipKey] : []), ...signs.map((s) => s.key), ...(playable ? [link.kind === 'youtube-playlist' ? 'video.pick' : 'video.play'] : ['go.back', 'go.open'])];
 ---
-<Page lang={lang} title="go.title" path={`go/${link.id}/`} class="go" video={playable} bank={['video.done', 'go.phone']}>
-  <div data-link={link.id} data-opened={link.opened} {...(link.kind === 'app' && link.data === 'OFF' ? { 'data-phone': '' } : {})}>
+<Page lang={lang} title="go.title" path={`go/${link.id}/`} class="go" video={playable} bank={['video.done', 'go.phone', 'home.go']}>
+  <div hidden data-link={link.id} data-opened={link.opened} {...(link.kind === 'app' && link.data === 'OFF' ? { 'data-phone': '' } : {})}>
     <div class="ask"><h1>{t(lang, link.nameKey!)}</h1><Say lang={lang} keys={say} /></div>
     {!link.approved && <p class="center"><span class="pending">{t(lang, 'test.pending')}</span></p>}
     <div data-before>
@@ -29,35 +29,36 @@ const say = [link.nameKey!, ...(link.tipKey ? [link.tipKey] : []), ...signs.map(
       {link.kind === 'youtube-playlist'
         ? <div><p class="center strong">{t(lang, 'video.pick')}</p><div class="numbers">{videos.map((v) => <button type="button" data-video={v.embed} aria-label={`${t(lang, 'video.play')} ${v.n}`}>{v.n}</button>)}</div></div>
         : playable
-          ? <button type="button" class="btn main open" data-video={embed}><Pic name="i-video" /><span>{t(lang, 'video.play')}</span></button>
-          : <a class="btn main open" href={link.url} rel="noreferrer" data-open data-read={sounds(lang, 'go.open')}><Pic name="i-open" /><span>{t(lang, 'go.open')}</span></a>}
-      <p class="from-phone-note tip"><Pic name="i-offline" />{t(lang, 'go.phone')}</p>
+          ? <div class="pair"><button type="button" class="btn main open" data-video={embed}><Pic name="i-video" /><span>{t(lang, 'video.play')}</span></button><Say lang={lang} keys={['video.play']} /></div>
+          : <div class="pair" data-open-row><a class="btn main open" href={link.url} rel="noreferrer" data-open><Pic name="i-open" /><span>{t(lang, 'go.open')}</span></a><Say lang={lang} keys={['go.open']} /></div>}
+      {link.kind === 'app' && link.data === 'OFF' && <p class="tip" data-phone-note hidden><Pic name="i-offline" /><span>{t(lang, 'go.phone')}</span><Say lang={lang} keys={['go.phone']} /></p>}
     </div>
-    {playable && <div data-screen hidden class="screen"><div class="frame" data-frame></div><button type="button" class="btn" data-shut data-read={sounds(lang, 'ui.close')}><Pic name="i-close" /><span>{t(lang, 'ui.close')}</span></button></div>}
-    {playable && <div data-after hidden class="after"><Pic name="i-star" /><p>{t(lang, 'video.done')}</p><Say lang={lang} keys={['video.done']} /><a class="btn main" href={href(lang)} data-next-step><Pic name="i-next" /><span>{t(lang, 'home.go')}</span></a></div>}
+    {playable && <div data-screen hidden class="screen"><div class="frame" data-frame></div><div class="pair"><button type="button" class="btn" data-shut><Pic name="i-close" /><span>{t(lang, 'ui.close')}</span></button><Say lang={lang} keys={['ui.close']} /></div></div>}
+    {playable && <div data-after hidden class="after"><Pic name="i-star" /><div class="ask"><p>{t(lang, 'video.done')}</p><Say lang={lang} keys={['video.done']} /></div><div class="pair"><a class="btn main" href={href(lang)} data-next-step><Pic name="i-next" /><span>{t(lang, 'home.go')}</span></a><Say lang={lang} keys={['home.go']} /></div></div>}
   </div>
-  <div data-no-link hidden class="after"><Pic name="i-clouds" /><p>{t(lang, 'go.gone')}</p><Say lang={lang} keys={['go.gone']} /><a class="btn main" href={href(lang, adultPage ? 'parents/' : '')}><Pic name="i-next" /><span>{t(lang, 'home.go')}</span></a></div>
+  <div data-no-link hidden class="after"><Pic name="i-clouds" />
+    <div class="ask" data-when="online"><p>{t(lang, 'go.gone')}</p><Say lang={lang} keys={['go.gone']} /></div>
+    <div class="pair" data-when="online"><a class="btn main" href={href(lang, adultPage ? 'parents/' : '')}><Pic name="i-next" /><span>{t(lang, 'home.go')}</span></a><Say lang={lang} keys={['home.go']} /></div>
+    <div class="ask" data-when="offline" hidden><p>{t(lang, 'go.nonet')}</p><Say lang={lang} keys={['go.nonet']} /></div></div>
   <style>
     .hero { display: block; width: 116px; margin: 8px auto 10px; }
     .center { text-align: center; margin-top: 6px; } .strong { font-weight: 800; font-size: 22px; margin: 4px 0 8px; }
     .tip { display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; margin: 6px 0; }
-    .tip :global(.pic) { width: 36px; flex: none; }
+    .tip > :global(.pic) { width: 36px; flex: none; }
     .sign-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; margin: 12px 0; }
     .sign-list li { width: 100px; display: grid; justify-items: center; align-content: start; gap: 4px; font-size: 18px; line-height: 1.3; font-weight: 600; text-align: center; }
     .sign-list :global(.pic) { width: 52px; }
     .back { display: flex; align-items: center; gap: 14px; background: var(--white); border-radius: 20px; padding: 10px 14px; font-weight: 700; margin: 12px 0 16px; }
     .back :global(.pic) { width: 56px; flex: none; }
-    .open { width: 100%; min-height: 120px; font-size: 30px; }
+    .open { flex: 1; min-height: 120px; font-size: 30px; }
     .open :global(.pic) { width: 60px; }
     .numbers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .numbers button { aspect-ratio: 1; border-radius: 18px; background: var(--white); border-bottom: 5px solid var(--line); font-size: 28px; font-weight: 800; }
-    .from-phone-note { display: none; }
-    :global(.from-phone) .from-phone-note { display: flex; } :global(.from-phone) [data-open] { display: none; }
     .screen { display: grid; justify-items: center; gap: 14px; margin-top: 12px; } .screen[hidden] { display: none; }
     .frame { width: 100%; aspect-ratio: 16 / 10; background: var(--ink); border-radius: 16px; overflow: hidden; }
     .frame :global(iframe) { width: 100%; height: 100%; border: 0; display: block; }
     .after { display: grid; justify-items: center; gap: 14px; text-align: center; font-size: 24px; font-weight: 700; margin-top: 20px; }
-    .after > :global(.pic) { width: 110px; } .after .btn { min-height: 120px; width: 100%; font-size: 30px; }
+    .after > :global(.pic) { width: 110px; } .after .pair { width: 100%; } .after .btn { min-height: 120px; flex: 1; font-size: 30px; }
   </style>
   {playable && <script>import '../../../client/video.ts';</script>}
   {!playable && <script>import '../../../client/open.ts';</script>}

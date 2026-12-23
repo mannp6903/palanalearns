@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { pretendVoices, remember } from './helpers.ts';
+import { problemsOn } from './controls.ts';
+import { ALL_LESSONS, pretendVoices, remember } from './helpers.ts';
 import { CHILD_PAGES, PAGES } from './pages.ts';
 
 const child = { start: 'ga', done: ['ga', 'ma', 'na'], traces: { ga: [[10, 10, 90, 90]] } };
@@ -20,37 +21,49 @@ share(PAGES, 4).forEach((pages, i) => test(`no cookies and no other website, on 
 share(CHILD_PAGES, 4).forEach((pages, i) => test(`buttons, text and Help, on every page (${i + 1} of 4)`, async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', child);
   const problems: string[] = [];
-  for (const p of pages) {
-    await page.goto(p); await page.waitForTimeout(80);
-    problems.push(...(await page.evaluate((path) => {
-      const out: string[] = []; const seen = (e: Element) => (e as HTMLElement).offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
-      const say = (e: Element) => (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 30);
-      const controls = [...document.querySelectorAll('a, button, input')].filter(seen);
-      const boxes = controls.map((e) => ({ e, r: e.getBoundingClientRect() }));
-      for (const { e, r } of boxes) {
-        if (r.width < 47.99 || r.height < 47.99) out.push(`${path}: too small ${Math.round(r.width)}x${Math.round(r.height)} "${say(e)}"`);
-        if (!say(e) && !(e as HTMLInputElement).labels?.length) out.push(`${path}: button without a name`);
-        const answer = e.matches('.say, [data-option], [data-video], [data-shape], [data-colour], input, .path a, .numbers button');
-        if (!answer && !e.querySelector('svg, img')) out.push(`${path}: no picture "${say(e)}"`);
-        if (!answer && !(e as HTMLElement).innerText.trim()) out.push(`${path}: no word "${say(e)}"`);
-      }
-      for (let a = 0; a < boxes.length; a++) for (let b = a + 1; b < boxes.length; b++) {
-        const [x, y] = [boxes[a], boxes[b]]; if (x.e.contains(y.e) || y.e.contains(x.e) || x.e.closest('.kite-place') || y.e.closest('.kite-place')) continue;
-        if (Math.min(x.r.right, y.r.right) - Math.max(x.r.left, y.r.left) > 1 && Math.min(x.r.bottom, y.r.bottom) - Math.max(x.r.top, y.r.top) > 1) out.push(`${path}: "${say(x.e)}" covers "${say(y.e)}"`);
-      }
-      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n = walk.nextNode(); n; n = walk.nextNode()) { const e = n.parentElement!; if (n.textContent!.trim() && seen(e) && !e.closest('.sr, script, style, svg') && parseFloat(getComputedStyle(e).fontSize) < 18) out.push(`${path}: small text "${n.textContent!.trim().slice(0, 20)}"`); }
-      if (document.documentElement.scrollWidth > 360) out.push(`${path}: wider than the phone (${document.documentElement.scrollWidth})`);
-      if (!document.querySelector('.top a[href$="/help/"]')) out.push(`${path}: no Help button`);
-      if (!document.querySelector('[data-switch]')) out.push(`${path}: no language switch`);
-      if (document.querySelectorAll('h1').length !== 1) out.push(`${path}: needs exactly one main heading`);
-      // Every button is read aloud: its own speaker beside it, or the shared "Listen" button.
-      for (const { e } of boxes) if (!e.matches('.say, [data-read-all], input') && !e.matches('[data-read], [data-option], [data-meet], [data-video], .path a, [data-shape], [data-colour], [data-open]') && !e.closest('.tile, .foot-row, .ask, .kite-place, .project, .again, .lines li, .stage-box, dialog, .lost')) out.push(`${path}: no speaker for "${say(e)}"`);
-      return out;
-    }, p)));
-  }
+  for (const p of pages) { await page.goto(p); await page.waitForTimeout(80); problems.push(...(await problemsOn(page, p))); }
   expect(problems).toEqual([]);
 }));
+
+// The same rules on everything that opens later: each lesson card, each question, each step of the kite game, a video.
+for (const lang of ['', 'en/']) {
+  test(`buttons and speakers on every lesson card (${lang || 'gu/'})`, async ({ page }) => {
+    await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ALL_LESSONS, traces: {} });
+    const problems: string[] = [];
+    for (const id of ['ja', 'words-2']) {
+      await page.goto(`${lang}lesson/${id}/`);
+      for (let i = 1; ; i++) {
+        problems.push(...(await problemsOn(page, `${lang}${id} card ${i}`)));
+        if (!(await page.locator('[data-next]').isVisible())) break;
+        await page.locator('[data-next]').click(); await page.waitForTimeout(320);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+  test(`buttons and speakers in questions, the starting game, the poster and a video (${lang || 'gu/'})`, async ({ page }) => {
+    const problems: string[] = []; const look = async (where: string) => { problems.push(...(await problemsOn(page, lang + where))); };
+    await pretendVoices(page); await page.route(/^https?:\/\/(?!localhost)/, (r) => r.fulfill({ contentType: 'text/html', body: 'player' }));
+    await page.goto(`${lang}animals/`); await page.locator('[data-animal=mor] a').click();
+    for (let i = 1; i <= 6; i++) { await expect(page.locator('.card:not([hidden])')).toHaveAttribute('data-game', String(i)); await page.waitForTimeout(320); await look(`starting game ${i}`); if (i < 6) await page.locator('.card:not([hidden]) [data-right]').click(); }
+    await page.evaluate(() => { localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga'], traces: { ga: [[10, 10, 90, 90]] }, easier: true })); });
+    await page.goto(`${lang}`); await look('Home, something easier');
+    await page.goto(`${lang}animals/`); await page.locator('[data-ask]').click(); await expect(page.locator('dialog[open]')).toBeVisible(); await look('question: start again');
+    await page.goto(`${lang}lesson/ma/`); await page.evaluate(() => document.querySelector<HTMLDialogElement>('[data-day]')!.showModal()); await look('well done for today');
+    await page.goto(`${lang}stage/1/#made`); await look('poster');
+    await page.goto(`${lang}go/kakko-song-super-child/`); await look('before the video'); await page.locator('[data-video]').click(); await look('video');
+    await page.evaluate(() => { document.querySelector<HTMLElement>('[data-screen]')!.hidden = true; document.querySelector<HTMLElement>('[data-after]')!.hidden = false; }); await look('after the video');
+    expect(problems).toEqual([]);
+  });
+  test(`buttons and speakers in every step of the kite game (${lang || 'gu/'})`, async ({ page }) => {
+    const problems: string[] = []; const look = async (where: string) => { await page.waitForTimeout(60); problems.push(...(await problemsOn(page, `${lang}kite: ${where}`))); };
+    await pretendVoices(page); await remember(page, 'mor', { start: 'stage-3', done: [], traces: {} });
+    await page.goto(`${lang}make/kite-game/?t=300`); await look('first'); await page.locator('[data-play]').click();
+    await expect(page.locator('[data-rule=wind]')).toBeVisible(); await look('change'); await page.locator('[data-next]').click();
+    await look('guess'); await page.locator('[data-guess=same]').click(); await expect(page.locator('[data-next]')).toBeVisible(); await look('what did you see'); await page.locator('[data-next]').click();
+    await look('make it yours'); await page.locator('[data-next]').click(); await look('show someone');
+    expect(problems).toEqual([]);
+  });
+}
 
 share(CHILD_PAGES.filter((p) => !p.startsWith('en/')), 3).forEach((pages, i) => test(`the language switch works on every page, both ways (${i + 1} of 3)`, async ({ page }) => {
   await remember(page, 'mor', child);
@@ -81,6 +94,10 @@ test('an English voice never reads Gujarati, and the word is shown instead', asy
   await page.goto('en/help/'); await expect(page.locator('[data-say]:visible')).toHaveCount(5);
   await page.addInitScript(() => localStorage.setItem('palana:last', 'mor')); await page.goto('lesson/ga/');
   await expect(page.locator('.card:not([hidden]) .only-silent')).toBeVisible();
+  // "Find the letter" is a question in sound. Without sound the letter is written.
+  await page.evaluate(() => localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga'], traces: {} }))); await page.goto('lesson/ma/');
+  while ((await page.locator('.card:not([hidden])').getAttribute('data-card')) !== 'find') await page.locator('[data-next]').click();
+  await expect(page.locator('.card:not([hidden]) .only-silent')).toHaveText('મ');
   expect(await page.evaluate(() => (window as unknown as { __said: { text: string }[] }).__said.filter((s) => /[\u0A80-\u0AFF]/.test(s.text)))).toEqual([]);
 });
 test('"Listen" reads the top buttons one by one', async ({ page }) => {
@@ -95,4 +112,16 @@ test.describe('reduce motion', () => {
     await remember(page, 'mor', child);
     for (const p of ['./', 'lesson/ja/']) { await page.goto(p); expect(await page.evaluate(() => document.getAnimations().length)).toBe(0); }
   });
+});
+
+test('on English pages the letters and words are still spoken in Gujarati', async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', child); await page.goto('en/lesson/ja/'); await page.locator('.card:not([hidden]) [data-meet]').click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __said: { text: string; lang: string }[] }).__said.map((s) => `${s.lang} ${s.text}`))).toContain('gu-IN જમરૂખ');
+});
+
+test('the button check itself finds a missing speaker, a small button, a missing picture and a cross', async ({ page }) => {
+  await pretendVoices(page); await page.goto('help/'); expect(await problemsOn(page, 'x')).toEqual([]);
+  await page.evaluate(() => { document.querySelectorAll('main a')[0].parentElement!.querySelector('.say')!.remove(); const b = document.createElement('button'); b.textContent = '✗ ઘરઘર'; b.style.width = '30px'; document.querySelector('main')!.append(b); });
+  const found = (await problemsOn(page, 'x')).join('\n');
+  for (const p of [/no speaker says "(?!✗)/, /no speaker says "✗/, /too small/, /no picture/, /a cross/]) expect(found).toMatch(p);
 });

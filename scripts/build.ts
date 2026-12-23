@@ -2,22 +2,23 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, globSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 import { helplineNumbers, RESOURCE_FILE, sourceProblems } from './check-rules.ts';
-import { checkPage } from '../src/lib/built-pages.ts';
+import { checkPage, folderProblem } from '../src/lib/built-pages.ts';
 import { watchedVideos, type Status } from '../src/lib/link-rules.ts';
-import { shownLinks, type Approvals } from '../src/lib/rules.ts';
+import { neededLive, shownLinks, type Approvals } from '../src/lib/rules.ts';
 import type { Resource } from '../src/lib/resource-file.ts';
-import { fingerprint } from '../src/lib/words.ts';
+import { fingerprint, gujaratiLines, recordingApproved } from '../src/lib/words.ts';
+import { SILENT } from './audio-script.ts';
 
 const mode = process.argv[2] === 'live' ? 'live' : 'test';
-const out = process.env.PALANA_OUT ?? 'dist';
+const out = relative('.', resolve(process.env.PALANA_OUT ?? 'dist'));
 const today = process.env.PALANA_TODAY ?? new Date().toISOString().slice(0, 10);
 const approvalsFile = process.env.PALANA_APPROVALS ?? 'src/data/approvals.json';
 const statusFile = process.env.PALANA_STATUS ?? 'src/data/link-status.json';
 const stop = (title: string, list: string[]): never => { console.error(`\nBUILD STOPPED: ${title}\n- ${list.join('\n- ')}\n`); process.exit(1); };
-// Pretend approvals and pretend link results may never end up in the folder that gets published.
-if ((process.env.PALANA_APPROVALS || process.env.PALANA_STATUS) && out === 'dist') stop('pretend data needs its own folder', ['Set PALANA_OUT']);
+const wrong = folderProblem(out, !!(process.env.PALANA_APPROVALS || process.env.PALANA_STATUS || process.env.PALANA_TODAY));
+if (wrong) stop('wrong folder', [wrong]);
 
 const problems = sourceProblems(mode, today, approvalsFile, statusFile);
 if (problems.length) stop(`${problems.length} problems in our files (${mode})`, problems);
@@ -72,8 +73,8 @@ console.log(`Links shown: ${shown.size} of ${list.filter((r) => r.places.length)
 console.log(`Home: ${kb.toFixed(1)} KB sent to the phone (limit 200 KB)`);
 if (kb > 200) stop('Home is too heavy', [`${kb.toFixed(1)} KB`]);
 if (mode === 'live') {
-  const gu = read<Record<string, string>>('src/i18n/gu.json');
-  const gap = Object.keys(gu).filter((k) => !/^(desk|test|pic)\./.test(k) && !existsSync(`public/audio/gu/${k}.m4a`));
-  console.log(`Recordings still missing for the live site: ${gap.length}`);
+  const need = gujaratiLines(read('src/i18n/gu.json'), read('src/i18n/en.json')).filter(([k]) => !SILENT.test(k) && neededLive(k, shown, approvals));
+  const have = need.filter(([k, text]) => existsSync(`public/audio/gu/${k}.m4a`) && recordingApproved(approvals.recordings[`gu/${k}`], text, fingerprint(readFileSync(`public/audio/gu/${k}.m4a`))));
+  console.log(`Gujarati recordings approved for the live site: ${have.length} of ${need.length}. Without them, a phone with no Gujarati voice stays silent`);
 }
 console.log(`Ready in ${out}/ (${(globSync(`${out}/**/*`).filter((f) => statSync(f).isFile()).reduce((s, f) => s + statSync(f).size, 0) / 1024 / 1024).toFixed(2)} MB)`);

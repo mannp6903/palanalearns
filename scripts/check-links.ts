@@ -62,16 +62,15 @@ await round([...list.entries()], 24);
 const again = [...list.entries()].filter(([i, r]) => answers[i].result === 'could-not-check' && !r.openFromIndia);
 if (again.length && again.length < list.length / 2) { await new Promise((r) => setTimeout(r, 10_000)); await round(again, 6); }
 for (const [i, v] of believeNames(answers).entries()) {
-    const r = list[i];
-    const before = status[r.id];
-    const a = approvals.links?.[r.id];
-    const old = a?.approvedUrl === r.url && v.result === 'ok' ? clearChanged(before, v.title ?? null, a.approvedOn) : before;
-    const after = applyCheck(old, { ...v, by: 'auto' }, today, r.openFromIndia);
-    status[r.id] = after;
-    const said = after.result ?? v.result;
-    counts[said] = (counts[said] ?? 0) + 1;
-    const shown = isOpenable(r.url, after, today) ? '' : 'HIDDEN';
-    rows.push(`${said.padEnd(16)}${shown.padEnd(8)}${r.id.padEnd(46)}${r.openFromIndia ? 'India only, helper in Palana. ' : ''}${after.note || after.title || ''}`);
+  const r = list[i];
+  const before = status[r.id];
+  const old = clearChanged(before, approvals.links?.[r.id]);
+  const after = applyCheck(old, { ...v, by: 'auto' }, today, r.openFromIndia);
+  status[r.id] = after;
+  const said = after.result ?? v.result;
+  counts[said] = (counts[said] ?? 0) + 1;
+  const shown = isOpenable(r.url, after, today) ? '' : 'HIDDEN';
+  rows.push(`${said.padEnd(16)}${shown.padEnd(8)}${r.id.padEnd(46)}${r.openFromIndia ? 'India only, helper in Palana. ' : ''}${after.note || after.title || ''}`);
 }
 rows.sort();
 const summary = `${list.length} links on ${today}: ${['ok', 'moved', 'changed', 'dead', 'not-opened', 'could-not-check'].map((k) => `${counts[k] ?? 0} ${k.replaceAll('-', ' ')}`).join(', ')}`;

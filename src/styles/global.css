@@ -56,6 +56,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .btn.main { background: var(--pink); color: var(--white); border-bottom-color: #8E0A42; }
 .btn.main .pic path:first-child { fill: #fff; }
 .pic.ink path { fill: var(--ink); }
+.phone-note { font-size: 18px; font-weight: 700; }
+/* A button and its own speaker, side by side */
+.pair { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 .ask { display: flex; align-items: center; justify-content: center; gap: 12px; }
 .ask p, .ask h1, .ask h2 { font-size: 24px; line-height: 1.35; font-weight: 800; text-wrap: balance; }
@@ -67,6 +70,9 @@ dialog[open] { display: grid; justify-items: center; gap: 14px; }
 dialog::backdrop { background: rgb(20 39 74 / .6); }
 dialog > .pic { width: 96px; }
 dialog p { font-size: 22px; font-weight: 700; }
+dialog .btn:not(.main) { background: var(--sky); }
+dialog > [data-face] { display: block; width: 96px; height: 96px; }
+dialog > [data-face] img { display: block; width: 100%; height: 100%; }
 
 /* Pictures signs on links */
 .signs { display: flex; flex-wrap: wrap; gap: 6px; }

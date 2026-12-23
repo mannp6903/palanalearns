@@ -1,12 +1,12 @@
 // The build rules (SPEC section 20, check 1). Each returns a list of problems. An empty list means it passed.
 import { allowedForChildren, behindDoor, derive, parseRows, type Area, type Resource } from './resource-file.ts';
 import { isApproved, isOpenable, watchedVideos, type LinkApproval, type Status } from './link-rules.ts';
-import { hasGujarati, lineApproved, type LineApproval, type WordFile } from './words.ts';
+import { gujaratiLines, hasGujarati, lineApproved, type LineApproval, type RecordingApproval, type WordFile } from './words.ts';
 
 export interface Approvals {
   links: Record<string, LinkApproval>; lines: Record<string, LineApproval>;
   safety: Record<string, unknown>;
-  recordings: Record<string, { approvedBy: string; approvedOn: string; approvedText: string; approvedFile: string }>;
+  recordings: Record<string, RecordingApproval>;
   facts: Record<string, { confirmedBy: string; confirmedOn: string }>;
   helplines: Record<string, { calledOn: string }>;
 }
@@ -34,11 +34,15 @@ export function checkPlaces(list: Resource[]): string[] {
   return out;
 }
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** A scholarship amount is shown only when a named person confirmed it on a real day. */
+export const factConfirmed = (f: { confirmedBy?: string; confirmedOn?: string } | undefined) => !!f?.confirmedBy?.trim() && DAY.test(f.confirmedOn ?? '');
+
 /** Lines the live site can do without: owner's tools, unconfirmed facts, names of links that are not shown. */
 export function neededLive(key: string, shownLinks: Set<string>, approvals: Approvals): boolean {
   if (key.startsWith('desk.') || key.startsWith('test.')) return false;
   const fact = /^fact\.([^.]+)/.exec(key)?.[1];
-  if (fact) return !!approvals.facts[fact]?.confirmedOn;
+  if (fact) return factConfirmed(approvals.facts[fact]);
   const link = /^link\.(.+)\.(name|tip)$/.exec(key)?.[1];
   if (link) return shownLinks.has(link);
   return true;
@@ -48,9 +52,9 @@ export function shownLinks(list: Resource[], status: Record<string, Status>, app
   return new Set(list.filter((r) => r.places.length && isOpenable(r.url, status[r.id], today) && (mode === 'test' || (isApproved(r, approvals.links[r.id]) && (r.kind !== 'youtube-playlist' || watchedVideos(status[r.id], approvals.links[r.id].watchedVideos).length > 0)))).map((r) => r.id));
 }
 
-export function checkLiveLines(gu: WordFile, shown: Set<string>, approvals: Approvals): string[] {
-  return Object.entries(gu)
-    .filter(([k, text]) => neededLive(k, shown, approvals) && hasGujarati(text) && !lineApproved(text, approvals.lines[k]))
+export function checkLiveLines(gu: WordFile, en: WordFile, shown: Set<string>, approvals: Approvals): string[] {
+  return gujaratiLines(gu, en)
+    .filter(([k, text]) => neededLive(k, shown, approvals) && !lineApproved(text, approvals.lines[k]))
     .map(([k, text]) => `${approvals.lines[k]?.approvedBy ? 'Changed since approval' : 'Not approved'}: ${k} = ${text}`);
 }
 
@@ -59,11 +63,12 @@ export function checkApprovalsShape(a: Approvals): string[] {
   const out: string[] = [];
   for (const part of ['links', 'lines', 'safety', 'recordings', 'facts', 'helplines'] as const)
     if (typeof a[part] !== 'object' || a[part] === null) out.push(`approvals.json: "${part}" is missing`);
-  const day = /^\d{4}-\d{2}-\d{2}$/;
   for (const part of ['links', 'lines', 'recordings'] as const) for (const [k, v] of Object.entries(a[part] ?? {})) {
-    if (!day.test(v.approvedOn ?? '')) out.push(`approvals.json: ${part} ${k} needs a date like 2026-12-31`);
+    if (!DAY.test(v.approvedOn ?? '')) out.push(`approvals.json: ${part} ${k} needs a date like 2026-12-31`);
     if (!v.approvedBy?.trim() || v.approvedBy.length > 5) out.push(`approvals.json: ${part} ${k} needs initials only (up to 5 letters)`);
   }
+  for (const [k, v] of Object.entries(a.facts ?? {})) if (!factConfirmed(v) || v.confirmedBy.length > 5) out.push(`approvals.json: facts ${k} needs initials (up to 5 letters) and a date like 2026-12-31`);
+  for (const [k, v] of Object.entries(a.helplines ?? {})) if (!DAY.test(v.calledOn ?? '')) out.push(`approvals.json: helplines ${k} needs a date like 2026-12-31`);
   return out;
 }
 

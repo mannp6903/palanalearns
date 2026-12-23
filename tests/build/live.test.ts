@@ -3,7 +3,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
-import { DAY, everythingApproved, everythingOpened, PLAYLIST, save } from '../fixtures/pretend.ts';
+import { DAY, everythingApproved, everythingOpened, nothingApproved, PLAYLIST, save } from '../fixtures/pretend.ts';
 
 const made: string[] = [];
 // The link checker found three videos in the playlist. The second one is gone.
@@ -24,9 +24,9 @@ const STORY = 'storyweaver-gujarati-stories';
 // Two at a time, so the computer is not overloaded.
 test('live builds', { concurrency: 2 }, async (t) => {
   await Promise.all([
-    t.test('with the real approvals file, still empty, the live site cannot be built and says what is missing', async () => {
-      const r = await build('empty', {});
-      assert.equal(r.code, 1); assert.match(r.text, /BUILD STOPPED/); assert.match(r.text, /letter\.ga/); assert.equal(existsSync(r.dir), false);
+    t.test('with nothing approved, the live site cannot be built and says what is missing', async () => {
+      const r = await build('empty', { PALANA_APPROVALS: save(nothingApproved()) });
+      assert.equal(r.code, 1); assert.match(r.text, /BUILD STOPPED/); assert.match(r.text, /letter\.ga/); assert.match(r.text, /ui\.switch/); assert.equal(existsSync(r.dir), false);
     }),
     t.test('with everything approved it builds, without test labels or the check desk', async () => {
       const a = everythingApproved(); a.links[PLAYLIST].watchedVideos = ['1:aaaaaaaaaaa', '3:otherothero'];
@@ -37,7 +37,7 @@ test('live builds', { concurrency: 2 }, async (t) => {
       for (const { f, html } of all) { assert.doesNotMatch(html, /class="ribbon"|class="pending"|noindex/, f); }
       assert.ok(existsSync(`${r.dir}/go/${STORY}/index.html`));
       assert.match(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000/);
-      assert.match(r.text, /Recordings still missing for the live site: \d+/);
+      assert.match(r.text, /Gujarati recordings approved for the live site: 0 of \d+/);
       // Only the exact videos somebody watched. Number 3 was swapped for another video after that, and nobody watched number 4.
       const list = readFileSync(`${r.dir}/go/${PLAYLIST}/index.html`, 'utf8');
       assert.deepEqual([...list.matchAll(/data-video="([^"]+)"/g)].map((m) => m[1]), ['https://www.youtube-nocookie.com/embed/aaaaaaaaaaa']);
@@ -64,8 +64,10 @@ test('live builds', { concurrency: 2 }, async (t) => {
       assert.equal(r.code, 1); assert.match(r.text, /letter\.ma/);
     }),
     t.test('pretend approvals can never be used for the folder that is published', async () => {
-      const r = await build('x', { PALANA_APPROVALS: save(everythingApproved()), PALANA_OUT: 'dist' });
-      assert.equal(r.code, 1); assert.match(r.text, /needs its own folder/);
+      for (const PALANA_OUT of ['dist', './dist', 'site-for-tests/../dist', `${process.cwd()}/dist/`]) {
+        const r = await build('x', { PALANA_APPROVALS: save(everythingApproved()), PALANA_OUT });
+        assert.equal(r.code, 1, PALANA_OUT); assert.match(r.text, /needs its own folder/, PALANA_OUT);
+      }
     }),
   ]);
 });

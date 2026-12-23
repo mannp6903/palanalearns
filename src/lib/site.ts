@@ -2,8 +2,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { Resource } from './resource-file.ts';
 import { isApproved, watchedVideos, type Status } from './link-rules.ts';
-import { shownLinks, type Approvals } from './rules.ts';
-import { fingerprint, spokenLang, type Lang, type WordFile } from './words.ts';
+import { factConfirmed, shownLinks, type Approvals } from './rules.ts';
+import { fingerprint, recordingApproved, recordingId, spokenLang, type Lang, type WordFile } from './words.ts';
 
 const json = <T>(path: string): T => JSON.parse(readFileSync(path, 'utf8')) as T;
 
@@ -31,19 +31,17 @@ export const langOf = (param: string | undefined): Lang => (param === 'en' ? 'en
 /** One spoken line: [key, text, which voice, recording or nothing]. */
 export type Sound = [key: string, text: string, voice: Lang, file: string];
 
-export function recording(lang: Lang, key: string): string {
-  const path = `audio/${lang}/${key}.m4a`;
+export function recording(key: string, text: string): string {
+  const id = recordingId(key, text);
+  const path = `audio/${id}.m4a`;
   const file = `public/${path}`;
   if (!existsSync(file)) return '';
-  if (MODE === 'live') {
-    const a = approvals.recordings[`${lang}/${key}`];
-    if (!a?.approvedBy || a.approvedText !== words[lang][key] || a.approvedFile !== fingerprint(readFileSync(file))) return '';
-  }
+  if (MODE === 'live' && !recordingApproved(approvals.recordings[id], text, fingerprint(readFileSync(file)))) return '';
   return asset(path);
 }
 export const sound = (lang: Lang, key: string): Sound => {
   const text = t(lang, key);
-  return [key, text, spokenLang(text), recording(lang, key)];
+  return [key, text, spokenLang(text), recording(key, text)];
 };
 export const sounds = (lang: Lang, ...keys: string[]) => JSON.stringify(keys.map((k) => sound(lang, k)));
 /** Marks Gujarati words on an English page (and the other way round), so screen readers use the right voice. */
@@ -75,9 +73,15 @@ export const pictureFor = (id: string) => {
   return p;
 };
 
-/** The age sign: a key in the word files, such as sign.age.5 or sign.std.9. */
+/** School amounts are hidden on the live site until a school confirmed them. */
+export const factsFor = (...ids: string[]) => ids.map((id) => ({ id, ok: factConfirmed(approvals.facts[id]) })).filter((f) => MODE === 'test' || f.ok);
+
+/**
+ * The age sign: a key in the word files, such as sign.age.5, sign.std.9 or sign.std.5to8.
+ * For ages only the lowest one is shown, so that no older child feels too old for it.
+ */
 export function ageKey(r: Resource): string | null {
-  if (r.stdMin !== null) return /^After/.test(r.ageText) ? `sign.std.${r.stdMin}` : r.stdMin === r.stdMax ? `sign.std.${r.stdMin}only` : `sign.std.${r.stdMin}`;
+  if (r.stdMin !== null) return /^After/.test(r.ageText) ? `sign.std.${r.stdMin}` : r.stdMin === r.stdMax ? `sign.std.${r.stdMin}only` : r.stdMax ? `sign.std.${r.stdMin}to${r.stdMax}` : `sign.std.${r.stdMin}`;
   return r.ageMin === null ? null : `sign.age.${r.ageMin}`;
 }
 export interface Sign { pic: string; key: string }
@@ -86,7 +90,8 @@ export function signsFor(r: Resource): Sign[] {
   if (r.account || r.withAdult) out.push({ pic: 'i-adult', key: 'sign.adult' });
   const age = ageKey(r);
   if (age) out.push({ pic: 'i-age', key: age });
-  if (r.data === 'ON' || r.data === 'LD' || r.kind !== 'app') out.push({ pic: 'i-data', key: 'sign.data' });
+  // An app that works offline still uses data once, to get it.
+  out.push({ pic: 'i-data', key: r.kind === 'app' && r.data === 'OFF' ? 'sign.dataonce' : 'sign.data' });
   if (r.data === 'OFF') out.push({ pic: 'i-offline', key: 'sign.offline' });
   for (const l of r.languages) if (['gu', 'en', 'hi'].includes(l)) out.push({ pic: 'i-lang', key: `sign.lang.${l}` });
   return out;

@@ -36,13 +36,15 @@ function openPaper(card: HTMLElement) {
   const memory = card.dataset.card === 'memory';
   const letter = card.dataset.letter!;
   let done = false;
+  const first = !load(animal).traces[letter]?.length;
   const paper = new Paper(el, memory, {
     paint: () => {},
     lift: (covered, lifts) => {
       if (memory) return;
       if (!done && covered >= 0.7) { done = true; note(card, text('yes.2')); sayKeys(`yes.${(praise++ % 3) + 1}`); ready(); }
       else if (!done && lifts >= 3) { note(card, text('try.good')); if (lifts === 3) sayKeys('try.good'); ready(); }
-      if (done || lifts >= 3) save(animal, (s) => { s.traces[letter] = paper.strokes; });
+      // Every try is worth keeping. Only a good or longer try replaces an older one.
+      if (first || done || lifts >= 3) save(animal, (s) => { s.traces[letter] = paper.strokes; });
     },
   });
   papers.set(card, paper);

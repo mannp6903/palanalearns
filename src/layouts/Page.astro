@@ -42,7 +42,8 @@ const rules = [
     </footer>}
     <dialog class="day" data-day aria-labelledby="day-text">
       <Pic name="i-star" /><p id="day-text">{t(lang, 'day.done')}</p><Say lang={lang} keys={['day.done']} />
-      <div class="row"><a class="btn main" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><button type="button" class="btn" data-day-more><Pic name="i-next" class="ink" /><span>{t(lang, 'day.more')}</span></button></div>
+      <div class="pair"><a class="btn main" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div>
+      <div class="pair"><button type="button" class="btn" data-day-more><Pic name="i-next" class="ink" /><span>{t(lang, 'day.more')}</span></button><Say lang={lang} keys={['day.more']} /></div>
     </dialog>
     <script type="application/json" id="bank" set:html={sounds(lang, 'day.done', ...bank).replace(/</g, '\\u003c')} />
     <script>import '../client/page.ts';</script>

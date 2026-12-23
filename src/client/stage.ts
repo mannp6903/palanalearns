@@ -44,5 +44,6 @@ if (letters.some(([id]) => child.traces[id]?.length)) {
     a.href = URL.createObjectURL(b); a.download = 'palana.png'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000);
   }));
-  if (location.hash === '#made' && next === 'made') { finish(animal, 'made'); }
 }
+// The child has been here, so Home moves on, also when no letter was written yet. The poster waits here for later.
+if (location.hash === '#made' && next === 'made') finish(animal, 'made');

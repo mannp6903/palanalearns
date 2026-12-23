@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { pretendVoices, remember } from './helpers.ts';
+import { pretendVoices, said } from './helpers.ts';
 import { readHelperMessage } from '../../src/lib/helper-result.ts';
 
 const resources = JSON.parse(readFileSync('src/data/resources.json', 'utf8')) as { id: string; url: string; places: string[] }[];
@@ -45,11 +45,15 @@ test('when the status file cannot be read, the dates saved in the page still cou
 });
 
 test('offline: outside links hide, our lessons stay, and a downloaded app says "open it from your phone"', async ({ page, context }) => {
-  await news(page, {}); await page.clock.setFixedTime('2026-12-24T10:00:00Z');
+  await pretendVoices(page); await news(page, {}); await page.clock.setFixedTime('2026-12-24T10:00:00Z');
+  for (const p of ['stage/1/', 'go/read-along-by-google-app/', 'go/kakko-song-super-child/']) { await page.goto(p); await expect(page.locator('[data-link]:visible').first()).toBeVisible(); await expect(page.getByText('આ ઍપ ફોનમાંથી ખોલો')).toHaveCount(p.includes('kakko') ? 0 : 1); await expect(page.locator('[data-phone-note]:visible')).toHaveCount(0); }
   await page.goto('stage/1/'); await context.setOffline(true);
   await expect(page.locator('[data-link]:visible')).toHaveCount(1); await expect(page.locator('.path a')).toHaveCount(14);
+  // Its button stays here and says where to find the app. It must never open the browser's own error page.
+  await expect(page.locator('[data-link] [data-phone-note]:visible')).toHaveText('આ ઍપ ફોનમાંથી ખોલો');
+  await page.locator('[data-link=read-along-by-google-app] a').click(); await expect(page).toHaveURL(/stage\/1\/$/); await expect.poll(async () => (await said(page)).map((s) => s.text)).toContain('આ ઍપ ફોનમાંથી ખોલો');
   await context.setOffline(false); await page.goto('go/read-along-by-google-app/'); await context.setOffline(true);
-  await expect(page.locator('.from-phone-note')).toBeVisible(); await expect(page.locator('[data-open]')).toBeHidden();
+  await expect(page.locator('[data-phone-note]')).toBeVisible(); await expect(page.locator('[data-open]')).toBeHidden();
 });
 
 // A pretend YouTube player. It answers like the real one, and also tries to do what we never allow.
@@ -72,24 +76,50 @@ for (const how of ['state', 'time', 'next']) test(`video: plays only after a tap
   await expect(page.locator('iframe')).toHaveCount(0); await expect(page.locator('[data-after]')).toBeVisible();
   expect(context.pages()).toHaveLength(1); expect(page.url()).toContain('/go/matra'); expect(seen.filter((s) => !s.startsWith('https://www.youtube-nocookie.com/'))).toEqual([]);
 });
+test('video: when the signal drops, the player keeps its Close button. When the link went bad, the player stops', async ({ page, context }) => {
+  await outside(page); await news(page, {}); await page.clock.setSystemTime('2026-12-24T10:00:00Z'); await page.goto('go/kakko-song-super-child/');
+  await page.locator('[data-video]').click(); await expect(page.locator('iframe')).toHaveCount(1);
+  await context.setOffline(true); await expect(page.locator('[data-shut]')).toBeVisible(); await expect(page.locator('iframe')).toHaveCount(1);
+  await page.locator('[data-shut]').click(); await expect(page.locator('iframe')).toHaveCount(0); await expect(page.locator('[data-video]')).toBeHidden();
+  await expect(page.locator('[data-when=offline]')).toBeVisible(); await expect(page.locator('[data-when=online]:visible')).toHaveCount(0);
+  await context.setOffline(false); await expect(page.locator('[data-video]')).toBeVisible(); await page.locator('[data-video]').click(); await expect(page.locator('iframe')).toHaveCount(1);
+  await page.unroute('**/status.json'); await news(page, { 'kakko-song-super-child': ['2026-12-23', 0] });
+  await page.evaluate(() => dispatchEvent(new Event('online'))); await expect(page.locator('iframe')).toHaveCount(0); await expect(page.locator('[data-video]')).toBeHidden(); await expect(page.locator('[data-no-link]')).toBeVisible();
+});
+test.describe('without scripts', () => {
+  test.use({ javaScriptEnabled: false });
+  test('no link shows when the phone cannot check it', async ({ page }) => {
+    for (const p of ['stage/1/', 'parents/', `go/${STORY}/`, 'en/stage/1/']) { await page.goto(p); await expect(page.locator('[data-link]')).not.toHaveCount(0); await expect(page.locator('[data-link]:visible')).toHaveCount(0); }
+  });
+});
 test('video: the close button takes the player away', async ({ page }) => {
   await outside(page); await news(page, {}); await page.clock.setSystemTime('2026-12-24T10:00:00Z'); await page.goto('go/kakko-song-super-child/');
   await page.locator('[data-video]').click(); await expect(page.locator('iframe')).toHaveCount(1); await page.locator('[data-shut]').click(); await expect(page.locator('iframe')).toHaveCount(0); await expect(page.locator('[data-video]')).toBeVisible();
 });
 
-test('check desk: the helper\'s message can be read, and the owner gets one ready block', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await outside(page);
-  await page.goto('en/check/');
-  await page.locator(`[data-helper=navodaya-vidyalaya] input[value=opened]`).check(); await page.locator('[data-helper=mysy] input[value=not-opened]').check();
-  await page.reload(); await expect(page.locator('[data-helper=mysy] input[value=not-opened]')).toBeChecked();
+test('check desk: the helper\'s message can be read, and an old mark keeps its own day', async ({ page }) => {
+  await outside(page); await page.clock.setFixedTime('2026-12-28T10:00:00Z'); await page.goto('en/check/');
+  await page.locator('[data-helper=navodaya-vidyalaya] input[value=opened]').check();
+  await page.clock.setFixedTime('2026-12-30T10:00:00Z'); await page.reload();
+  await expect(page.locator('[data-helper=navodaya-vidyalaya] input[value=opened]')).not.toBeChecked(); await expect(page.locator('[data-helper=navodaya-vidyalaya] [data-marked]')).toHaveText('2026-12-28: Opened');
+  await page.locator('[data-helper=mysy] input[value=not-opened]').check(); await page.reload(); await expect(page.locator('[data-helper=mysy] input[value=not-opened]')).toBeChecked();
   await page.evaluate(() => Object.defineProperty(navigator, 'share', { value: undefined })); await page.locator('[data-send]').click();
-  const m = readHelperMessage(await page.locator('[data-out]').inputValue(), resources, new Date().toISOString().slice(0, 10)); expect(m.marks).toEqual({ 'navodaya-vidyalaya': 'opened', mysy: 'not-opened' });
+  const address = (id: string) => resources.find((r) => r.id === id)!.url;
+  expect(readHelperMessage(await page.locator('[data-out]').inputValue(), resources, '2026-12-30')).toEqual([{ day: '2026-12-28', mark: 'opened', id: 'navodaya-vidyalaya', url: address('navodaya-vidyalaya') }, { day: '2026-12-30', mark: 'not-opened', id: 'mysy', url: address('mysy') }]);
+});
+test('check desk: the owner gets the whole file back, with the new ticks and everything that was already in it', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.goto('en/check/');
   await page.locator('[data-copy]').click(); await expect(page.locator('[data-message]')).toHaveText('First write your initials and the date.');
   await page.locator('[data-who]').fill('AB'); await page.locator('[data-when]').fill('2026-12-30');
+  for (const wrong of ['', '{}', '{"links":']) { await page.locator('[data-paste]').fill(wrong); await page.locator('[data-copy]').click(); await expect(page.locator('[data-message]')).toContainText('This is not the whole file.'); await expect(page.locator('[data-out]')).toBeHidden(); }
+  const before = { links: { mysy: { approvedBy: 'CD', approvedOn: '2026-12-29', approvedUrl: 'x' } }, lines: { 'ui.home': { approvedBy: 'CD', approvedOn: '2026-12-29', approvedText: 'ઘર' } }, safety: {}, recordings: {}, facts: {}, helplines: {} };
+  await page.locator('[data-paste]').fill(JSON.stringify(before));
   await page.locator('[data-tick=links][data-id=kakko-song-super-child]').check(); await page.locator('[data-watched=kakko-song-super-child]').check();
   await page.locator('summary', { hasText: /^letter/ }).click(); await page.locator('details[open] [data-tick-all]').click(); await page.locator('[data-copy]').click();
   const block = JSON.parse(await page.locator('[data-out]').inputValue());
   expect(block.links['kakko-song-super-child']).toEqual({ approvedBy: 'AB', approvedOn: '2026-12-30', approvedUrl: resources.find((r) => r.id === 'kakko-song-super-child')!.url, watchedOn: '2026-12-30' });
-  expect(Object.keys(block.lines)).toHaveLength(10); expect(block.lines['letter.ga'].approvedText).toBe('ગ'); expect(Object.keys(block.links)).toHaveLength(1);
+  expect(block.links.mysy).toEqual(before.links.mysy); expect(Object.keys(block.links)).toHaveLength(2);
+  expect(block.lines['ui.home']).toEqual(before.lines['ui.home']); expect(Object.keys(block.lines)).toHaveLength(11); expect(block.lines['letter.ga'].approvedText).toBe('ગ');
+  await expect(page.locator('[data-tick=lines][data-id="ui.switch"]')).toHaveAttribute('data-value', '{"approvedText":"ગુજરાતી"}');
 });
 test('the test site is hidden from search and says TEST', async ({ page }) => { await page.goto('./'); await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', /noindex/); await expect(page.locator('.ribbon')).toBeVisible(); });

@@ -1,9 +1,9 @@
 ---
 // The check desk. Test site only. It sends nothing by itself and has no form (SPEC section 13).
 import Page from '../../layouts/Page.astro';
-import { approvals, bothLanguages, langOf, linksFor, MODE, resources, sounds, status, t, words } from '../../lib/site.ts';
+import { approvals, bothLanguages, langOf, linksFor, MODE, recording, resources, status, t, words } from '../../lib/site.ts';
 import { videoMark } from '../../lib/link-rules.ts';
-import { hasGujarati, fingerprint, lineApproved } from '../../lib/words.ts';
+import { fingerprint, gujaratiLines, lineApproved, spokenLang } from '../../lib/words.ts';
 import { HELPLINES } from '../../lib/helplines.ts';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 export const getStaticPaths = () => (MODE === 'test' ? bothLanguages() : []);
@@ -13,12 +13,12 @@ const india = resources.filter((r) => r.openFromIndia).sort((a, b) => b.places.l
 // Links used now, and every other link a computer could not check or that is marked bad.
 const others = resources.filter((r) => !r.openFromIndia && (r.places.length || status[r.id].result !== 'ok')).sort((a, b) => b.places.length - a.places.length);
 const approvedLink = new Set(linksFor().filter((l) => l.approved).map((l) => l.id));
-const lines = Object.entries(words.gu).filter(([k, v]) => !/^(desk|test)\./.test(k) && hasGujarati(v));
+const lines = gujaratiLines(words.gu, words.en).filter(([k]) => !/^(desk|test)\./.test(k));
 const groups = [...new Set(lines.map(([k]) => k.split('.')[0]))].map((g) => ({ g, items: lines.filter(([k]) => k.split('.')[0] === g) }));
 const factIds = Object.keys(words.gu).filter((k) => k.startsWith('fact.')).map((k) => k.split('.')[1]);
 const recordings = (['gu', 'en'] as const).flatMap((l) => (existsSync(`public/audio/${l}`) ? readdirSync(`public/audio/${l}`) : []).filter((f) => f.endsWith('.m4a')).map((f) => {
   const key = f.replace(/\.m4a$/, '');
-  return { id: `${l}/${key}`, text: words[l][key] ?? '', file: fingerprint(readFileSync(`public/audio/${l}/${f}`)) };
+  return { id: `${l}/${key}`, text: [words.gu[key], words.en[key]].find((x) => x && spokenLang(x) === l) ?? '', file: fingerprint(readFileSync(`public/audio/${l}/${f}`)) };
 }));
 ---
 <Page lang={lang} title="desk.title" path="check/" class="desk" plain>
@@ -29,7 +29,7 @@ const recordings = (['gu', 'en'] as const).flatMap((l) => (existsSync(`public/au
   <h2>{t(lang, 'desk.helper')}</h2>
   <p>{t(lang, 'desk.helper.how')}</p>
   {[['desk.india', india], ['desk.others', others]].map(([title, list]) => <Fragment><h3>{t(lang, title as string)}</h3><ul class="list">
-    {(list as typeof used).map((r) => <li data-helper={r.id}><b>{r.sourceName}</b><span class="small">{t(lang, 'desk.status')}: {status[r.id].lastOpened ?? '-'}</span>
+    {(list as typeof used).map((r) => <li data-helper={r.id} data-url={r.url}><b>{r.sourceName}</b><span class="small">{t(lang, 'desk.status')}: {status[r.id].lastOpened ?? '-'}</span><span class="small" data-marked></span>
       <span class="row"><a class="btn" href={r.url} target="_blank" rel="noreferrer noopener">{t(lang, 'desk.open')}</a><label class="btn"><input type="radio" name={r.id} value="opened" />{t(lang, 'desk.opened')}</label><label class="btn"><input type="radio" name={r.id} value="not-opened" />{t(lang, 'desk.notopened')}</label></span></li>)}
   </ul></Fragment>)}
   <button type="button" class="btn main wide" data-send>{t(lang, 'desk.send')}</button>
@@ -38,12 +38,12 @@ const recordings = (['gu', 'en'] as const).flatMap((l) => (existsSync(`public/au
   <p>{t(lang, 'desk.owner.how')}</p>
   <div class="row who"><label>{t(lang, 'desk.initials')}<input type="text" maxlength="5" size="5" autocomplete="off" data-who /></label><label>{t(lang, 'desk.date')}<input type="date" data-when /></label></div>
   <h3>{t(lang, 'desk.links')}</h3>
-  <ul class="list">{used.map((r) => <li><label class="tick"><input type="checkbox" data-tick="links" data-id={r.id} data-value={JSON.stringify({ approvedUrl: r.url })} /><span><b>{r.sourceName}</b><span class="small">{r.url}</span>{approvedLink.has(r.id) && <em>{t(lang, 'desk.done')}</em>}</span></label>
+  <ul class="list">{used.map((r) => <li><label class="tick"><input type="checkbox" data-tick="links" data-id={r.id} data-value={JSON.stringify({ approvedUrl: r.url, ...(status[r.id].newTitle ? { approvedTitle: status[r.id].newTitle } : {}) })} /><span><b>{r.sourceName}</b><span class="small">{r.url}</span>{status[r.id].newTitle && <span class="small">{t(lang, 'desk.changed')} <q>{status[r.id].newTitle}</q></span>}{approvedLink.has(r.id) && <em>{t(lang, 'desk.done')}</em>}</span></label>
     {r.kind === 'youtube-video' && <label class="tick sub"><input type="checkbox" data-watched={r.id} />{t(lang, 'desk.watched')}</label>}
     {r.kind === 'youtube-playlist' && (status[r.id].videos ?? []).map((id, i) => id && <label class="tick sub"><input type="checkbox" data-watched={r.id} data-video={videoMark(i + 1, id)} />{i + 1}: {t(lang, 'desk.watched')}</label>)}</li>)}</ul>
   <h3>{t(lang, 'desk.lines')}</h3>
   {groups.map(({ g, items }) => <details><summary>{g} ({items.length})</summary><button type="button" class="btn small" data-tick-all>{t(lang, 'desk.tickall')}</button><ul class="list">
-    {items.map(([k, v]) => <li class="line"><label class="tick"><input type="checkbox" data-tick="lines" data-id={k} data-value={JSON.stringify({ approvedText: v })} /><span><b lang="gu">{v}</b><span class="small" lang="en">{words.en[k]}</span>{lineApproved(v, approvals.lines[k]) && <em>{t(lang, 'desk.done')}</em>}</span></label><button type="button" class="say" data-say={sounds('gu', k)} aria-label={v} hidden>▶</button></li>)}</ul></details>)}
+    {items.map(([k, v]) => <li class="line"><label class="tick"><input type="checkbox" data-tick="lines" data-id={k} data-value={JSON.stringify({ approvedText: v })} /><span><b lang="gu">{v}</b><span class="small" lang="en">{words.en[k]}</span>{lineApproved(v, approvals.lines[k]) && <em>{t(lang, 'desk.done')}</em>}</span></label><button type="button" class="say" data-say={JSON.stringify([[k, v, 'gu', recording(k, v)]])} aria-label={v} hidden>▶</button></li>)}</ul></details>)}
   <h3>{t(lang, 'desk.facts')}</h3>
   <ul class="list">{factIds.map((id) => <li><label class="tick"><input type="checkbox" data-tick="facts" data-id={id} data-value="{}" /><span>{t(lang, `fact.${id}.text`)}</span></label></li>)}</ul>
   <h3>{t(lang, 'desk.calls')}</h3>
@@ -51,11 +51,12 @@ const recordings = (['gu', 'en'] as const).flatMap((l) => (existsSync(`public/au
   <h3>{t(lang, 'desk.recordings')}</h3>
   {recordings.length ? <ul class="list">{recordings.map((r) => <li><label class="tick"><input type="checkbox" data-tick="recordings" data-id={r.id} data-value={JSON.stringify({ approvedText: r.text, approvedFile: r.file })} /><span>{r.id}: {r.text}</span></label></li>)}</ul> : <p>{t(lang, 'desk.none')}</p>}
   <h3>{t(lang, 'desk.safety')}</h3><p>{t(lang, 'desk.none')}</p>
+  <h3>{t(lang, 'desk.copy')}</h3><p>{t(lang, 'desk.paste')}</p>
+  <textarea rows="4" data-paste spellcheck="false" aria-label={t(lang, 'desk.paste')}></textarea>
   <button type="button" class="btn main wide" data-copy>{t(lang, 'desk.copy')}</button>
   <p role="status" class="voice" data-message></p>
   <textarea readonly rows="8" data-out aria-label={t(lang, 'desk.copy')} hidden></textarea>
-  <script type="application/json" data-now set:html={JSON.stringify(approvals).replace(/</g, '\\u003c')} />
-  <script type="application/json" data-words set:html={JSON.stringify({ copied: t(lang, 'desk.copied'), need: t(lang, 'desk.need') })} />
+  <script type="application/json" data-words set:html={JSON.stringify({ copied: t(lang, 'desk.copied'), need: t(lang, 'desk.need'), badfile: t(lang, 'desk.badfile'), opened: t(lang, 'desk.opened'), notopened: t(lang, 'desk.notopened') })} />
   <style>
     h2 { margin: 28px 0 6px; } h3 { margin: 18px 0 8px; font-size: 21px; }
     .list { list-style: none; display: grid; gap: 10px; }

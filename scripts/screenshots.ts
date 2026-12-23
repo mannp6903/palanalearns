@@ -43,6 +43,10 @@ const shots: Shot[] = [
   { name: '30-check', path: 'check/' },
   { name: '31-lost', path: 'nothing-here/' },
   { name: '32-day-done', path: 'lesson/ma/', record: child(['ga'], { day: { d: new Date().toLocaleDateString('en-CA'), s: 1000, told: false } }), act: async (p) => { await next(p, 6); await p.waitForTimeout(300); } },
+  { name: '33-start-again', path: 'animals/', record: child(['ga']), act: async (p) => { await p.locator('[data-ask]').click(); } },
+  { name: '34-made-empty', path: 'stage/1/#made', record: child(ALL_LESSONS), act: async (p) => { await p.locator('#made').scrollIntoViewIfNeeded(); } },
+  { name: '35-links-offline', path: 'stage/1/', record: child(['ga']), act: async (p) => { await p.context().setOffline(true); await p.locator('[data-links]').scrollIntoViewIfNeeded(); } },
+  { name: '36-go-offline', path: 'go/storyweaver-gujarati-stories/', act: async (p) => { await p.context().setOffline(true); } },
 ];
 const browser = await chromium.launch();
 const jobs = shots.flatMap((s) => (['gu', 'en'] as const).filter((l) => l === 'gu' || s.name !== '31-lost').map((lang) => ({ ...s, lang })));

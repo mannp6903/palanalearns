@@ -73,6 +73,7 @@ It does not replace school. It helps children do better at school and learn what
 Six speakers side by side do not fit on a 360px phone, so:
 - **The top row** has four places: Home (with the child's animal on it; on Home itself, the animal), **Listen**, language, Help. **Listen** reads the top buttons and the page's arrow buttons aloud, one by one, and lights each one up.
 - **Answer pictures** have no written word, because the word would give the answer away. The question has a speaker.
+- **Lesson circles** show only the letter or picture of the lesson. A tap opens the lesson, and the lesson speaks.
 - **Playlist numbers** are only a number, with one speaker for the question above them.
 - **The kite on Home** is itself the one big button, with its speaker beside it.
 
@@ -107,7 +108,7 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 | Home | `/` | 1 | First visit: big kite button only. Later: map with kite, one next-step button, then School / Make / Explore |
 | Animal picker | `/animals/` | 1 | 8 animals. Tap one to start or continue as that child |
 | Lesson | `/lesson/<id>/` | 1 | Swipe cards |
-| Stage | `/stage/<n>/` | 1 (Stage 1) | Our lessons, then outside links, world-class skills, "I made this" |
+| Stage | `/stage/<n>/` | 1 (Stage 1) | Our lessons, "I made this", world-class skills, and outside links last, so that nothing jumps when they appear |
 | Make something | `/make/` | 1 | Phase 1: kite game. Phase 3: projects by interest |
 | Kite game | `/make/kite-game/` | 1 | See section 11 |
 | Going outside | `/go/<link id>/` | 1 | Signs, how to come back, one button to open |
@@ -314,9 +315,9 @@ The 106 links that were in the file on 23 December 2026 start with `lastOpened: 
 3. It is not marked "moved", "changed", "dead" or "not opened".
 4. The owner has approved **this exact address** (`approvedUrl`). If the address changes, the approval is gone. YouTube items also need the owner's note that a person watched them.
 
-The live build leaves out anything that fails, including its `/go/` page. **The phone checks points 2 and 3 again** on every page with links and on `/go/` pages: when online it reads a small status file from our own site, and when that is not possible it uses the dates saved in the page. For "today" it uses the later of the phone's date and the build date, so a phone clock set back cannot keep old links alive. When the phone is offline, outside links are hidden, except apps marked "works offline", which show "open it from your phone".
+The live build leaves out anything that fails, including its `/go/` page. Pages are sent with every outside link hidden, and the phone shows a link only after checking it, so if anything goes wrong no link shows. **The phone checks points 2 and 3 again** on every page with links and on `/go/` pages: when online it reads a small status file from our own site, and when that is not possible it uses the dates saved in the page. For "today" it uses the later of the phone's date and the build date, so a phone clock set back cannot keep old links alive. When the phone is offline, outside links are hidden, except apps marked "works offline". Those stay on our page and say "open it from your phone". A video that is already open keeps its Close button when the signal drops.
 
-**Every link check also rebuilds and republishes the site**, so a moved or dead link disappears for everyone at once, not at the next change. The small status file is published even if the page build stops for another reason. Before launch this applies only to the test site. Switching it on for the live site is one of the owner's own launch steps in Phase 5, and the live host must support it.
+**Every link check also rebuilds and republishes the site**, so a moved or dead link disappears for everyone at once, not at the next change. If the newest version cannot be built, the last good version is published again with the newest link results, links that the owner took out are hidden there too, and the job ends red so that somebody looks. The status file says which version is online. Before launch this applies only to the test site. Switching it on for the live site is one of the owner's own launch steps in Phase 5, and the live host must support it.
 
 If a stage has no links left, its links area disappears and our own lessons carry on. The test build may show links that fail only point 4, with a "not approved yet" label. The check desk (test build only, never for children) also lists hidden links, so the helper can open them again.
 
@@ -331,11 +332,12 @@ If a stage has no links left, its links area disappears and our own lessons carr
 | Not opened | The helper in Palana tried and it did not open | Hidden at once |
 | Could not check | Blocked, timed out, server error, certificate error | **Never counts as OK.** `lastOpened` does not change, so the link runs out by itself. Goes on the Palana helper's list |
 
-- **A bad mark stays until the right thing clears it.** "Could not check" never replaces it. Moved or dead: cleared only by a later successful opening of the same address. Not opened: cleared only by the helper opening it. Changed: cleared only by a new owner approval, and only then is the saved title replaced.
+- **A bad mark stays until the right thing clears it.** "Could not check" clears nothing, and one bad mark never replaces another: a link can have two, and both must be cleared. Moved: cleared only by a later automatic opening of the same address. Dead: the same, or the helper opening it on a later day. Not opened: cleared only by the helper opening it. Changed: cleared only when the owner approves the page's **new name** (`approvedTitle`, filled in by the check desk). An older approval never clears it. Only then is the saved title replaced.
+- Common words such as "free", "online" or "for" do not count as main words. A title about betting or adult content always counts as changed.
 - Small same-site changes (adding `/`, or `http` to `https`) are not "moved".
 - YouTube answers normally even for removed videos, so those use YouTube's own oEmbed answer.
 - **India-only sites:** the 13 marked "Opened from India" and Infosys Springboard ("Opens only in some countries, India included"), 14 in all. A failed automatic check of these is always "could not check", never "dead", "moved" or "changed", because the file warns that a check from abroad may be wrong. Only the helper in Palana can mark them opened or not opened.
-- **The helper's result:** "opened" sets `lastOpened` to that day with `openedBy: palana`. "Not opened" hides the link at once. The owner pastes the helper's message into a Claude session. A script reads it, refuses anything it does not understand, and shows what changed. This is a check result, not an approval, so Claude may save it.
+- **The helper's result:** each mark has its own day and the address that was opened. A mark from last week counts for last week, never for today, and a mark for an older address does not count at all. "Opened" sets `lastOpened` to that day with `openedBy: palana`. "Not opened" hides the link at once. The owner pastes the helper's message into a Claude session. A script reads it, refuses anything it does not understand, and shows what changed. This is a check result, not an approval, so Claude may save it.
 - The checker runs on GitHub's computers, because the coding machine cannot open most of these sites. From Phase 4 it runs weekly. GitHub runs weekly jobs only from the main branch, and may pause them in a quiet project. If it stops, links hide themselves, which is the safe result.
 
 ### YouTube
@@ -355,18 +357,18 @@ If a stage has no links left, its links area disappears and our own lessons carr
 
 | Part | Fields | Needed for the live site |
 |---|---|---|
-| Links | `approvedBy`, `approvedOn`, `approvedUrl`; for videos also `watchedOn` and `watchedVideos` | Each link |
-| Gujarati lines | `approvedBy`, `approvedOn`, `approvedText` | Each line. If the text changes later, it is a draft again |
+| Links | `approvedBy`, `approvedOn`, `approvedUrl`; after a page changed also `approvedTitle`; for videos also `watchedOn` and `watchedVideos` | Each link |
+| Gujarati lines | `approvedBy`, `approvedOn`, `approvedText` | Each line, also the Gujarati that stands on the English pages (letters, words, the name of the language). If the text changes later, it is a draft again |
 | Safety lessons | `approvedBy`, `approvedOn`, `role` (teacher or health worker), `approvedVersion` | Each safety lesson, **as well as** the Gujarati approval. `approvedVersion` is made from all its words and pictures. Any change makes the whole lesson a draft again |
 | Recordings | `approvedBy`, `approvedOn`, `approvedText`, `approvedFile` | Each recording. If the line or the sound file changes, the old recording is not played |
-| Facts | `confirmedBy`, `confirmedOn` | Scholarship amounts and writing direction. Hidden until confirmed |
+| Facts | `confirmedBy`, `confirmedOn` | Scholarship amounts and writing direction. Hidden until a person with initials and a real date confirmed them |
 | Helplines | `calledOn` | **Never hides a number.** 1098, 112 and 14416 always show. Calls not yet made only block the launch checklist |
 
 Use initials, not full names, because the project is public.
 
 **Check desk (`/check/`, test build only)** has two simple lists:
 - **For the helper in Palana:** links to open. Tap, look, mark "opened" or "not opened", then send the result to the owner with the phone's own share button.
-- **For the owner:** everything in the table above: links, watched videos, Gujarati lines, safety lessons, recordings, facts and helpline calls. Tick, then copy one ready block to paste into `approvals.json` on GitHub. The desk fills in the exact address, text, version and file mark by itself, so nobody has to work them out. The person's initials and the date are typed by the owner. A teacher or health worker can use the same page and send their block to the owner.
+- **For the owner:** everything in the table above: links, watched videos, Gujarati lines, safety lessons, recordings, facts and helpline calls. First paste the file as it is now on GitHub, so nothing newer gets lost. Tick, then copy one ready block to paste over everything in `approvals.json` on GitHub. The desk fills in the exact address, text, version and file mark by itself, so nobody has to work them out. The person's initials and the date are typed by the owner. A teacher or health worker can use the same page and send their block to the owner.
 
 It sends nothing by itself. It uses no form and no server.
 

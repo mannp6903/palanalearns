@@ -1,7 +1,7 @@
 // The build rules (SPEC section 20, check 1) on the files we write. scripts/build.ts runs this first and stops on any problem.
 import { existsSync, globSync, readFileSync } from 'node:fs';
 import { checkAgainstSource, checkApprovalsShape, checkCodeForWords, checkLiveLines, checkPlaces, shownLinks, type Approvals } from '../src/lib/rules.ts';
-import { missingWords, type WordFile } from '../src/lib/words.ts';
+import { differentGujarati, missingWords, type WordFile } from '../src/lib/words.ts';
 import type { Resource } from '../src/lib/resource-file.ts';
 import { HELPLINES } from '../src/lib/helplines.ts';
 import { audioScript, withLines } from './audio-script.ts';
@@ -17,7 +17,7 @@ export function sourceProblems(mode: 'test' | 'live', today: string, approvalsFi
   const approvals = json<Approvals>(approvalsFile);
   const code = globSync('{src,scripts}/**/*.{ts,astro,css,svg}').map((name) => ({ name, text: readFileSync(name, 'utf8') }));
   const problems = [
-    ...checkAgainstSource(list, md), ...checkPlaces(list), ...missingWords(gu, en), ...checkApprovalsShape(approvals), ...checkCodeForWords(code),
+    ...checkAgainstSource(list, md), ...checkPlaces(list), ...missingWords(gu, en), ...differentGujarati(gu, en), ...checkApprovalsShape(approvals), ...checkCodeForWords(code),
     ...HELPLINES.filter((h) => !helplineNumbers(md).has(h.number)).map((h) => `Helpline ${h.number} is not in the resource file`),
     ...['1098', '112', '14416'].filter((n) => !HELPLINES.some((h) => h.child && h.number === n)).map((n) => `The Help page must show ${n}`),
   ];
@@ -25,7 +25,7 @@ export function sourceProblems(mode: 'test' | 'live', today: string, approvalsFi
   if (!existsSync('docs/audio-script.md') || readFileSync('docs/audio-script.md', 'utf8') !== audioScript(gu, en)) problems.push('docs/audio-script.md is out of date. Run: npm run audio-script');
   const review = readFileSync('docs/review-list.md', 'utf8');
   if (review !== withLines(review, gu, en)) problems.push('The Gujarati lines in docs/review-list.md are out of date. Run: npm run audio-script');
-  if (mode === 'live') problems.push(...checkLiveLines(gu, shownLinks(list, json(statusFile), approvals, today, 'live'), approvals));
+  if (mode === 'live') problems.push(...checkLiveLines(gu, en, shownLinks(list, json(statusFile), approvals, today, 'live'), approvals));
   return problems;
 }
 if (import.meta.main) {

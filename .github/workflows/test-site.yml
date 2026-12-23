@@ -52,7 +52,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
-      deployments: read
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
@@ -63,16 +62,14 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Build. If the newest version cannot be built, use the last good one with the newest link results
+      - id: build
+        name: Build. If the newest version cannot be built, use the last good one with the newest link results
         run: |
-          npm run build:test && exit 0
-          sha=$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=1" --jq '.[0].sha // empty')
-          [ -n "$sha" ] || exit 1
-          echo "::error::The newest version could not be built. Publishing the last good one, so bad links still disappear."
-          git worktree add -q ../good "$sha"
-          cp src/data/link-status.json ../good/src/data/
-          cd ../good && npm ci && npm run build:test
-          rm -rf "$GITHUB_WORKSPACE/dist" && mv dist "$GITHUB_WORKSPACE/dist"
+          # The site itself says which version it is, also when it is an older one that was published again.
+          address=$(gh api "repos/$REPO/pages" --jq '.html_url // empty' 2>/dev/null || true)
+          [ -z "$address" ] || LAST_GOOD=$(curl -fsS --max-time 20 "${address%/}/status.json" | jq -r '.version // empty' || true)
+          export LAST_GOOD
+          bash scripts/build-or-last-good.sh
       - id: pages
         name: Has the owner switched the test address on?
         run: |
@@ -83,6 +80,7 @@ jobs:
         with: { path: dist }
     outputs:
       on: ${{ steps.pages.outputs.on }}
+      fallback: ${{ steps.build.outputs.fallback }}
   publish:
     name: Put it on the test address
     needs: site
@@ -97,3 +95,10 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+  say-so:
+    name: The newest version could not be built
+    needs: [site, publish]
+    if: always() && needs.site.outputs.fallback
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "::error::An older version of the test site is online, because the newest one could not be built. See the job 'Build and publish the test site'."; exit 1

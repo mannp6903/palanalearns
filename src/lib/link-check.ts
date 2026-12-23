@@ -14,15 +14,15 @@ export function siteOf(host: string): string {
 const plain = (u: string) => { const x = new URL(u); return bare(x.host) + x.pathname.replace(/\/+$/, '') + x.search; };
 
 // Pages that ask "are you a robot?" answer like a normal page, but nobody has seen the real one.
-const WALL = /client challenge|just a moment|one moment|checking your browser|ddos|request unsuccessful|incapsula|attention required|access denied|captcha|are you a robot|verify you are human|request rejected|forbidden|security check/i;
-const GONE = /\b404\b|page not found|not found|domain (is )?for sale|this domain/i;
+const WALL = /client challenge|just a moment|one moment|checking your browser|ddos|request unsuccessful|incapsula|attention required|access denied|captcha|are you a robot|verify you are human|request rejected|forbidden|security check|pardon our interruption|being redirected|^redirecting|\bblocked\b|maintenance|unavailable|bad gateway|gateway time-?out|server error|^[45]\d\d\b/i;
+const GONE = /\b404\b|page not found|not found|for sale|this domain|domain (has )?expired|parked|suspended/i;
 
 export function judge(url: string, a: Answer): Verdict {
   if (a.status === 404 || a.status === 410) return { result: 'dead', note: `The site answers ${a.status}` };
   if (siteOf(new URL(url).host) !== siteOf(new URL(a.finalUrl).host)) return { result: 'moved', note: `Goes to another site: ${new URL(a.finalUrl).host}` };
   if (a.status !== 200) return { result: 'could-not-check', note: `The site answers ${a.status}` };
-  if (a.title && WALL.test(a.title)) return { result: 'could-not-check', note: `Blocked: ${a.title}` };
   if (a.title && GONE.test(a.title)) return { result: 'dead', note: `The page says: ${a.title}` };
+  if (a.title && WALL.test(a.title)) return { result: 'could-not-check', note: `Blocked: ${a.title}` };
   if (!a.title) return { result: 'could-not-check', note: 'It answers, but the page has no name, so a person must look at it' };
   if (a.permanent && plain(url) !== plain(a.finalUrl)) return { result: 'moved', note: `Moved for good to ${a.finalUrl}` };
   return { result: 'ok', title: a.title, note: '' };

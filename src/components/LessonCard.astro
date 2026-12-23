@@ -21,8 +21,10 @@ const options = card.type === 'find' ? [card.letter, ...card.others] : card.type
   {card.type === 'meet' && <button type="button" class="big-pic" data-meet={sounds(lang, word)}><Pic name={card.word} /><span class="big-word" lang="gu">{t(lang, word)}</span></button>}
   {card.type === 'see' && <div class="see"><span class="see-pic"><Pic name={card.word} /></span><button type="button" class="letter" lang="gu" data-meet={sounds(lang, letter)}>{t(lang, letter)}</button><p class="big-word" lang="gu">{t(lang, word)}</p></div>}
   {(card.type === 'trace' || card.type === 'memory') && <div class="paper"><canvas data-paper data-glyph={t(lang, letter)} aria-label={t(lang, ask)} role="img"></canvas><p class="note" data-note role="status"></p>
-    <div class="row"><button type="button" class="btn small" data-clean data-read={sounds(lang, 'ui.clean')}><Pic name="i-clean" /><span>{t(lang, 'ui.clean')}</span></button>
-      {card.type === 'memory' && <button type="button" class="btn small" data-reveal data-read={sounds(lang, 'ui.show')}><Pic name="i-yes" /><span>{t(lang, 'ui.show')}</span></button>}</div></div>}
+    <div class="row"><span class="pair"><button type="button" class="btn small" data-clean><Pic name="i-clean" /><span>{t(lang, 'ui.clean')}</span></button><Say lang={lang} keys={['ui.clean']} /></span>
+      {card.type === 'memory' && <span class="pair"><button type="button" class="btn small" data-reveal><Pic name="i-yes" /><span>{t(lang, 'ui.show')}</span></button><Say lang={lang} keys={['ui.show']} /></span>}</div></div>}
+  {/* The question is a sound. On a phone without sound the letter is written instead. */}
+  {card.type === 'find' && <div class="hear"><Say lang={lang} keys={[letter]} class="huge" /><p class="read-word only-silent" lang="gu">{t(lang, letter)}</p></div>}
   {card.type === 'choose' && <p class="letter mid" lang="gu">{t(lang, letter)}</p>}
   {card.type === 'read' && <p class="read-word" lang="gu">{t(lang, word)}</p>}
   {options.length > 0 && <div class:list={['options', card.type === 'find' && 'letters']} data-options>
@@ -31,6 +33,6 @@ const options = card.type === 'find' ? [card.letter, ...card.others] : card.type
       : <button type="button" class="option" data-option data-right={i === 0 ? '' : undefined} data-hear={sounds(lang, `word.${o}`)} aria-label={t(lang, `pic.${o}`)}><Pic name={o} /></button>)}
   </div>}
   {options.length > 0 && <p class="note" data-note role="status"></p>}
-  {card.type === 'say' && <div class="say-card"><p class="letter" lang="gu">{t(lang, letter)}</p><p class="big-word" lang="gu">{t(lang, word)}</p><button type="button" class="btn" data-said data-read={sounds(lang, 'do.said')}><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><p class="note" data-note role="status"></p></div>}
+  {card.type === 'say' && <div class="say-card"><p class="letter" lang="gu">{t(lang, letter)}</p><p class="big-word" lang="gu">{t(lang, word)}</p><div class="pair"><button type="button" class="btn" data-said><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><Say lang={lang} keys={['do.said']} /></div><p class="note" data-note role="status"></p></div>}
   {card.type === 'surprise' && <div class="party" data-party><span class="party-face" data-face></span><Kite class="party-kite" /><span class="bits" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <Pic name={i % 3 ? 'i-star' : card.pic} />)}</span></div>}
 </section>

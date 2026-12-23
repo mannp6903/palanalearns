@@ -77,7 +77,8 @@ function play(then: () => void) {
   $('[data-play]').hidden = true; running = true; last = performance.now(); canvas.focus({ preventScroll: true });
   requestAnimationFrame(tick);
 }
-function finishPlay() { running = false; hold = false; after?.(); }
+// The end of a round is a good moment to stop for today, in every round and not only the first.
+function finishPlay() { running = false; hold = false; after?.(); maybeRest(15); }
 
 canvas.addEventListener('pointerdown', (e) => { hold = true; canvas.setPointerCapture(e.pointerId); });
 for (const e of ['pointerup', 'pointercancel']) canvas.addEventListener(e, () => { hold = false; });
@@ -99,7 +100,7 @@ function step(title: string, parts: string[], next: (() => void) | null, playThe
   scrollTo(0, 0); draw();
 }
 const first = (speak = true) => step('kite.hold', [], null, change, speak);
-const change = () => { strong = 0; if (maybeRest(15)) { /* the child may still continue */ } step('kite.change', ['change'], predict, change); };
+const change = () => { strong = 0; step('kite.change', ['change'], predict, change); };
 const predict = () => step('kite.predict', ['predict'], null, null);
 const test = () => { strong = 10; step('kite.predict', [], null, null, false); play(() => { strong = 0; step('kite.saw', [], mine, null); }); };
 const mine = () => step('kite.mine', ['change', 'name'], show, mine);

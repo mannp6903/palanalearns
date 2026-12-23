@@ -4,6 +4,11 @@ const decode = (s: string) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePo
 
 export interface Allowed { urls: Set<string>; numbers: Set<string>; words: Set<string> }
 
+/** Where a build may go. Pretend approvals, dates or link results may never end up in dist, the folder that gets published. */
+export function folderProblem(folder: string, pretend: boolean): string | null {
+  if (folder === 'dist') return pretend ? 'Pretend data needs its own folder. Set PALANA_OUT' : null;
+  return /^(site-for-tests|\.live-[a-z]+)$/.test(folder) ? null : `Not a folder for a finished site: ${folder}`;
+}
 export function checkPage(name: string, html: string, allowed: Allowed): string[] {
   const out: string[] = [];
   const NAMESPACES = ['http://www.w3.org/2000/svg', 'http://www.w3.org/1999/xlink'];

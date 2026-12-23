@@ -1,8 +1,8 @@
 // Counts active minutes, on the phone only. After 15 minutes it kindly suggests a stop, once a day.
 import { lastAnimal, load, save } from './store.ts';
 import { sayKeys } from './sound.ts';
+import { localDay as today } from '../lib/link-rules.ts';
 
-const today = () => new Date().toLocaleDateString('en-CA');
 let lastTouch = Date.now();
 export function startDay() {
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { lastTouch = Date.now(); }, { passive: true });

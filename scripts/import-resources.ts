@@ -13,7 +13,7 @@ const list: Resource[] = rows.map((row) => {
   const places = [...(STAGE_1.includes(d.id) ? ['stage-1'] : []), ...(PARENTS.includes(d.id) ? ['parents'] : [])];
   return { ...d, places, nameKey: places.length ? `link.${d.id}.name` : null, tipKey: TIPS.includes(d.id) ? `link.${d.id}.tip` : null, warningKeys: [] };
 });
-for (const id of [...STAGE_1, ...PARENTS]) if (!list.some((r) => r.id === id)) throw new Error(`Not in the resource file: ${id}`);
+for (const id of [...STAGE_1, ...PARENTS]) if (!list.some((r) => r.id === id)) console.log(`::warning::${id} is no longer in the resource file, so it is not on the site any more`);
 writeFileSync('src/data/resources.json', JSON.stringify(list, null, 1) + '\n');
 
 // The 106 links in the file on 23 December 2026 start with that date. Anything added later starts with no date.

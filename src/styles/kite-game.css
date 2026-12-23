@@ -8,6 +8,8 @@
 .count .pic { width: 32px; }
 .play { position: absolute; right: 14px; bottom: 34px; width: 136px; height: 122px; border-radius: 28px; background: var(--pink); color: var(--white); font-size: 26px; font-weight: 800; display: grid; justify-items: center; align-content: center; border-bottom: 6px solid #8E0A42; }
 .play .pic { width: 60px; }
+.play-say { position: absolute; right: 14px; bottom: 164px; }
+.play[hidden] + .play-say { display: none; }
 .sliders { display: grid; gap: 8px; }
 .slider { display: grid; grid-template-columns: 108px 1fr 48px; align-items: center; gap: 10px; background: var(--white); border-radius: 18px; padding: 8px 10px; }
 .slider label { display: grid; justify-items: center; font-size: 18px; line-height: 1.25; font-weight: 700; text-align: center; }
@@ -21,5 +23,5 @@
 .pick .row svg, .dot { width: 38px; height: 38px; }
 .dot { display: block; border-radius: 50%; }
 .show { display: grid; gap: 16px; text-align: center; font-weight: 600; }
-.game-next { display: flex; justify-content: center; }
+.game-next { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .game-next .btn { min-height: 76px; min-width: 180px; font-size: 26px; }

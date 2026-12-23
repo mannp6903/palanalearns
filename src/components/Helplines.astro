@@ -8,7 +8,7 @@ interface Props { lang: Lang; all?: boolean }
 const { lang, all = false } = Astro.props;
 ---
 <ul class="lines">
-  {HELPLINES.filter((h) => all || h.child).map((h) => <li><a href={`tel:${h.number}`}><Pic name={h.pic} class="who" /><span class="what"><b>{h.number}</b><span>{t(lang, h.key)}</span></span><span class="call"><Pic name="i-call" /><span>{t(lang, 'help.call')}</span></span></a><Say lang={lang} keys={[h.key]} /></li>)}
+  {HELPLINES.filter((h) => all || h.child).map((h) => <li><a href={`tel:${h.number}`}><Pic name={h.pic} class="who" /><span class="what"><b>{h.number}</b><span>{t(lang, h.key)}</span></span><span class="call"><Pic name="i-call" /><span>{t(lang, 'help.call')}</span></span></a><Say lang={lang} keys={[h.key, 'help.call']} /></li>)}
 </ul>
 <style>
   .lines { list-style: none; display: grid; gap: 14px; }

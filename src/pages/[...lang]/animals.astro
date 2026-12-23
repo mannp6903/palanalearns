@@ -15,7 +15,8 @@ const lang = langOf(Astro.params.lang);
   </div>
   <div class="again" data-again hidden><button type="button" class="btn" data-ask><Pic name="i-again" /><span>{t(lang, 'animals.again')}</span></button><Say lang={lang} keys={['animals.again']} /></div>
   <dialog data-sure aria-labelledby="sure"><span class="sure-face" data-face></span><p id="sure">{t(lang, 'animals.ask')}</p><Say lang={lang} keys={['animals.ask']} />
-    <div class="row"><button type="button" class="btn" data-no><Pic name="i-no" /><span>{t(lang, 'ui.no')}</span></button><button type="button" class="btn" data-yes><Pic name="i-yes" /><span>{t(lang, 'ui.yes')}</span></button></div></dialog>
+    <div class="pair"><button type="button" class="btn" data-no><Pic name="i-no" /><span>{t(lang, 'ui.no')}</span></button><Say lang={lang} keys={['ui.no']} /></div>
+    <div class="pair"><button type="button" class="btn" data-yes><Pic name="i-yes" /><span>{t(lang, 'ui.yes')}</span></button><Say lang={lang} keys={['ui.yes']} /></div></dialog>
   <style>
     .animal-grid { margin-top: 10px; }
     .animal-grid :global(.tile) { flex-direction: row; flex-wrap: wrap; justify-content: center; }

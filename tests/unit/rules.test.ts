@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { checkAgainstSource, checkApprovalsShape, checkCodeForWords, checkLiveLines, checkPlaces, shownLinks, type Approvals } from '../../src/lib/rules.ts';
-import { missingWords, spokenLang } from '../../src/lib/words.ts';
-import { checkPage } from '../../src/lib/built-pages.ts';
+import { checkAgainstSource, checkApprovalsShape, checkCodeForWords, checkLiveLines, checkPlaces, factConfirmed, neededLive, shownLinks, type Approvals } from '../../src/lib/rules.ts';
+import { differentGujarati, missingWords, recordingApproved, recordingId, spokenLang } from '../../src/lib/words.ts';
+import { checkPage, folderProblem } from '../../src/lib/built-pages.ts';
 import { behindDoor, type Resource } from '../../src/lib/resource-file.ts';
 
 const md = readFileSync('docs/palana-resources.md', 'utf8');
@@ -48,12 +48,36 @@ test('missing Gujarati or English text stops the build', () => {
   assert.deepEqual(missingWords({ a: 'અ', b: '' }, { a: 'a' }), ['Gujarati missing: b', 'English missing: b']);
 });
 test('live: an unapproved or changed line stops the build', () => {
-  const gu = { 'ui.home': 'ઘર' };
-  assert.match(checkLiveLines(gu, new Set(), none)[0], /Not approved/);
+  const gu = { 'ui.home': 'ઘર' }, en = { 'ui.home': 'Home' };
+  assert.match(checkLiveLines(gu, en, new Set(), none)[0], /Not approved/);
   const old = { ...none, lines: { 'ui.home': { approvedBy: 'AB', approvedOn: '2026-12-24', approvedText: 'જૂનું' } } };
-  assert.match(checkLiveLines(gu, new Set(), old)[0], /Changed since approval/);
+  assert.match(checkLiveLines(gu, en, new Set(), old)[0], /Changed since approval/);
   const good = { ...none, lines: { 'ui.home': { approvedBy: 'AB', approvedOn: '2026-12-24', approvedText: 'ઘર' } } };
-  assert.deepEqual(checkLiveLines(gu, new Set(), good), []);
+  assert.deepEqual(checkLiveLines(gu, en, new Set(), good), []);
+});
+test('live: Gujarati on the English pages needs approval too', () => {
+  const gu = { 'ui.switch': 'English' }, en = { 'ui.switch': 'ગુજરાતી' };
+  assert.match(checkLiveLines(gu, en, new Set(), none)[0], /Not approved.*ui\.switch/);
+  assert.deepEqual(checkLiveLines(gu, en, new Set(), { ...none, lines: { 'ui.switch': { approvedBy: 'AB', approvedOn: '2026-12-24', approvedText: 'ગુજરાતી' } } }), []);
+  assert.equal(differentGujarati({ a: 'ગ' }, { a: 'મ' }).length, 1); assert.deepEqual(differentGujarati({ a: 'ગ' }, { a: 'Ga' }), []);
+});
+test('a scholarship amount needs a person and a real day', () => {
+  for (const f of [undefined, {}, { confirmedBy: '', confirmedOn: '2026-12-24' }, { confirmedBy: 'AB', confirmedOn: 'yes' }, { confirmedBy: 'AB', confirmedOn: '' }]) {
+    assert.equal(factConfirmed(f), false, JSON.stringify(f));
+    assert.equal(neededLive('fact.x.text', new Set(), { ...none, facts: { x: f } } as unknown as Approvals), false);
+  }
+  assert.equal(factConfirmed({ confirmedBy: 'AB', confirmedOn: '2026-12-24' }), true);
+  assert.match(checkApprovalsShape({ ...none, facts: { x: { confirmedBy: 'AB', confirmedOn: 'yes' } } }).join(), /facts x/);
+  assert.match(checkApprovalsShape({ ...none, helplines: { 1098: { calledOn: 'yes' } } }).join(), /helplines 1098/);
+});
+test('a recording counts only for its own line and its own file, and Gujarati sounds the same on English pages', () => {
+  assert.equal(recordingId('letter.ga', 'ગ'), 'gu/letter.ga'); assert.equal(recordingId('en.ball', 'ball'), 'en/en.ball');
+  const a = { approvedBy: 'AB', approvedOn: '2026-12-24', approvedText: 'ગ', approvedFile: 'f1' };
+  assert.equal(recordingApproved(a, 'ગ', 'f1'), true); assert.equal(recordingApproved(a, 'મ', 'f1'), false); assert.equal(recordingApproved(a, 'ગ', 'f2'), false); assert.equal(recordingApproved(undefined, 'ગ', 'f1'), false);
+});
+test('pretend data can never be built into the folder that is published', () => {
+  assert.equal(folderProblem('dist', false), null); assert.match(folderProblem('dist', true)!, /own folder/);
+  assert.equal(folderProblem('.live-all', true), null); for (const f of ['src', '..', '', 'dist/x', '../dist']) assert.match(folderProblem(f, true)!, /Not a folder/, f);
 });
 test('live: no link is shown without approval', () => {
   const status = JSON.parse(readFileSync('src/data/link-status.json', 'utf8'));

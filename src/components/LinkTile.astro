@@ -7,9 +7,12 @@ import type { Lang } from '../lib/words.ts';
 interface Props { lang: Lang; link: ShownLink }
 const { lang, link } = Astro.props;
 const signs = signsFor(link).filter((s) => ['i-adult', 'i-data', 'i-offline'].includes(s.pic));
-const attrs: Record<string, string> = { 'data-link': link.id, 'data-opened': link.opened, ...(link.kind === 'app' && link.data === 'OFF' ? { 'data-phone': '' } : {}) };
+const phone = link.kind === 'app' && link.data === 'OFF';
+// Hidden until the phone itself has checked the date (src/client/links.ts).
+const attrs: Record<string, string> = { hidden: 'hidden', 'data-link': link.id, 'data-opened': link.opened, ...(phone ? { 'data-phone': '' } : {}) };
 ---
 <Tile lang={lang} pic={pictureFor(link.id)} word={link.nameKey!} href={href(lang, `go/${link.id}/`)} attrs={attrs}>
   <span class="signs">{signs.map((s) => <Pic name={s.pic} />)}<span class="sr">{signs.map((s) => t(lang, s.key)).map((x) => <span>{x}</span>)}</span></span>
   {!link.approved && <span class="pending">{t(lang, 'test.pending')}</span>}
+  {phone && <span class="phone-note" data-phone-note hidden>{t(lang, 'go.phone')}</span>}
 </Tile>

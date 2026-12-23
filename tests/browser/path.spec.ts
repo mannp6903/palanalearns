@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { problemsOn } from './controls.ts';
 import { ALL_LESSONS, paint, pretendVoices, remember, said } from './helpers.ts';
 
 const card = (page: Page) => page.locator('.card:not([hidden])');
@@ -118,7 +119,10 @@ test('a miss is kind: the right one lights up, no cross, no score', async ({ pag
   for (let i = 0; i < 3; i++) await page.locator('[data-next]').click();
   await card(page).locator('[data-option]:not([data-right])').first().click();
   await expect(card(page).locator('[data-right]')).toHaveClass(/look/);
-  await expect(card(page).locator('.wrong, .bad')).toHaveCount(0);
+  // The one that was tapped looks exactly like before, and like the other one. Nothing red, no cross, no number.
+  const looks = await card(page).locator('[data-option]:not([data-right])').evaluateAll((b) => b.map((x) => { const s = getComputedStyle(x); return [s.borderColor, s.backgroundColor, s.color, s.opacity, x.className].join(); }));
+  expect(new Set(looks).size).toBe(1); expect(looks[0]).toContain('rgb(255, 255, 255)');
+  await expect(card(page).locator('[data-note]')).toHaveText('આ જુઓ. હવે આને અડો!'); await expect(page.locator('main')).not.toContainText(/[0-9૦-૯✗✘❌]/);
   await card(page).locator('[data-right]').click();
   await expect(card(page).locator('[data-right]')).toHaveClass(/won/);
 });
@@ -132,6 +136,20 @@ test('tracing: 70% passes, and three small tries still get "good try"', async ({
   await expect(card(page).locator('[data-note]')).toHaveText('સરસ પ્રયત્ન!'); await expect(page.locator('[data-next]')).toHaveClass(/ready/);
   await card(page).locator('[data-clean]').click(); await paint(page);
   await expect(card(page).locator('[data-note]')).toHaveText('સરસ!');
+});
+
+test('one short line of writing is kept, also after a refresh', async ({ page }) => {
+  await remember(page, 'popat', { start: 'ga', done: ['ga'], traces: {} });
+  await page.goto('lesson/ma/'); for (let i = 0; i < 2; i++) await page.locator('[data-next]').click();
+  const b = (await card(page).locator('canvas').boundingBox())!;
+  await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 90, b.y + 60, { steps: 4 }); await page.mouse.up();
+  await page.reload(); expect((await saved(page, 'popat')).traces.ma).toHaveLength(1);
+});
+test('a child who wrote no letter is not stuck at "I made this"', async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'unt', { start: 'ga', done: ALL_LESSONS, traces: {} });
+  await page.goto('./'); await page.locator('[data-main]').click(); await expect(page).toHaveURL(/stage\/1\/#made$/);
+  await expect(page.locator('[data-made-empty] a')).toHaveAttribute('href', '/lesson/ga/'); expect(await problemsOn(page, 'made, empty')).toEqual([]);
+  await page.goto('./'); await expect(page.locator('[data-main]')).toHaveAttribute('href', '/make/kite-game/');
 });
 
 test('swipe and arrows both work, and tracing does not turn the page', async ({ page }) => {
@@ -159,12 +177,12 @@ test('locked lessons stay kind, open ones open', async ({ page }) => {
   await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} });
   await page.goto('stage/1/');
   await page.locator('[data-lesson-id=ka] a').click();
-  await expect(page.locator('[data-path-note]')).toHaveText('પહેલા આ કરીએ'); await expect(page).toHaveURL(/stage\/1\/$/);
+  await expect(page.locator('[data-path-note]')).toHaveText('પહેલાં આ કરીએ'); await expect(page).toHaveURL(/stage\/1\/$/);
   await page.locator('[data-lesson-id=ma] a').click(); await expect(page).toHaveURL(/lesson\/ma\/$/);
 });
 
 test('end of the day: after 15 minutes at the end of a lesson, once, and the child may go on', async ({ page }) => {
-  await page.addInitScript(() => { if (localStorage.length) return; localStorage.setItem('palana:last', 'mor'); localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga'], traces: {}, day: { d: new Date().toLocaleDateString('en-CA'), s: 905, told: false } })); });
+  await page.addInitScript(() => { if (localStorage.length) return; localStorage.setItem('palana:last', 'mor'); localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga'], traces: {}, day: { d: new Date(Date.now() + 19_800_000).toISOString().slice(0, 10), s: 905, told: false } })); });
   await page.goto('lesson/ma/');
   await page.locator('[data-next]').click(); await expect(page.locator('[data-day]')).toBeHidden();
   for (let i = 0; i < 5; i++) await page.locator('[data-next]').click();
@@ -174,9 +192,17 @@ test('end of the day: after 15 minutes at the end of a lesson, once, and the chi
   await expect(page.locator('[data-day]')).toBeHidden();
 });
 test('end of the day: after 20 minutes it does not wait for the end of the lesson', async ({ page }) => {
-  await page.addInitScript(() => { if (localStorage.length) return; localStorage.setItem('palana:last', 'mor'); localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga'], traces: {}, day: { d: new Date().toLocaleDateString('en-CA'), s: 1205, told: false } })); });
+  await page.addInitScript(() => { if (localStorage.length) return; localStorage.setItem('palana:last', 'mor'); localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga'], traces: {}, day: { d: new Date(Date.now() + 19_800_000).toISOString().slice(0, 10), s: 1205, told: false } })); });
   await page.goto('lesson/ma/'); await page.locator('[data-next]').click();
   await expect(page.locator('[data-day]')).toBeVisible();
+});
+test('end of the day: also in the later rounds of the kite game', async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', { start: 'stage-3', done: [], traces: {} });
+  await page.goto('make/kite-game/?t=300'); await page.locator('[data-play]').click(); await expect(page.locator('[data-rule=wind]')).toBeVisible(); await expect(page.locator('[data-day]')).toBeHidden();
+  await page.locator('[data-next]').click(); await page.locator('[data-guess=same]').click(); await expect(page.locator('[data-next]')).toBeVisible(); await page.locator('[data-next]').click();
+  await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('palana:a:mor')!); s.day = { d: new Date(Date.now() + 19_800_000).toISOString().slice(0, 10), s: 905, told: false }; localStorage.setItem('palana:a:mor', JSON.stringify(s)); });
+  await page.locator('[data-play]').click(); await expect(page.locator('[data-day]')).toBeVisible();
+  await page.locator('[data-day-more]').click(); await page.locator('[data-play]').click(); await page.waitForTimeout(700); await expect(page.locator('[data-day]')).toBeHidden();
 });
 test('active time is counted on the phone, and not while nobody touches it', async ({ page }) => {
   await page.clock.install(); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} });

@@ -21,7 +21,7 @@ const L: Record<string, Letter> = {
   va: { word: 'vahan', find: ['ja', 'ma'], choose: ['ramakda', 'nal'], read: ['van', ['bas', 'dado']] },
   ra: { word: 'ramakda', find: ['va', 'na'], choose: ['saslu', 'jamrukh'], read: ['ram', ['nal', 'vahan']] },
   sa: { word: 'saslu', find: ['ra', 'ga'], choose: ['dado', 'vahan'], read: ['ras', ['jag', 'magar']] },
-  da: { word: 'dado', find: ['sa', 'va'], choose: ['kamal', 'ramakda'], read: ['das', ['nav', 'mag']] },
+  da: { word: 'dado', find: ['sa', 'va'], choose: ['kamal', 'vahan'], read: ['das', ['nav', 'mag']] },
   ka: { word: 'kamal', find: ['da', 'ra'], choose: ['batak', 'saslu'], read: ['garam', ['ras', 'van']] },
   ba: { word: 'batak', find: ['ka', 'sa'], choose: ['galudiyu', 'jamrukh'], read: ['bas', ['vahan', 'nagar']] },
 };
@@ -37,7 +37,7 @@ const letterLesson = (id: string): Card[] => {
 const read = (word: string, ...others: [string, string]): Card => ({ type: 'read', word, others });
 const memory = (letter: string): Card => ({ type: 'memory', letter });
 const WORDS: Record<string, Card[]> = {
-  'words-1': [read('mag', 'jag', 'dado'), memory('ga'), read('jag', 'mag', 'batak'), memory('ma'), memory('na'), { type: 'surprise', pic: 'jag' }],
+  'words-1': [read('mag', 'batak', 'dado'), memory('ga'), read('jag', 'mag', 'batak'), memory('ma'), memory('na'), { type: 'surprise', pic: 'jag' }],
   'words-2': [read('van', 'nagar', 'nal'), read('ram', 'ras', 'saslu'), memory('ra'), read('nav', 'das', 'van'), read('das', 'nav', 'ras'), memory('sa'), { type: 'surprise', pic: 'ram' }],
   'words-3': [read('magar', 'nagar', 'saslu'), read('nagar', 'magar', 'garam'), memory('va'), read('garam', 'ras', 'nagar'), read('saras', 'das', 'mag'), { type: 'surprise', pic: 'magar' }],
   'words-4': [read('bas', 'ras', 'das'), memory('ba'), read('ras', 'bas', 'jag'), memory('ka'), read('nagar', 'bas', 'van'), { type: 'surprise', pic: 'bas' }],

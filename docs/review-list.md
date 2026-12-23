@@ -3,7 +3,12 @@
 Updated at the end of every phase. Last update: Phase 1, 23 December 2026.
 Use initials only, because this project is public.
 
-**The easy way:** open the test site, then the page `check/` at the end of its address. There you tick, type your initials and the date, and copy one ready block. Paste that block over everything in `src/data/approvals.json` on GitHub (open the file, press the pencil, paste, "Commit changes"). Only you do this, never Claude.
+**The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
+
+1. Tick what is right, and type your initials and the date.
+2. On GitHub, open `src/data/approvals.json`, copy everything in it, and paste it into the box at the end of the page `check/`. This way nothing you approved earlier gets lost.
+3. Press "Copy the block".
+4. On GitHub, press the pencil, paste the block over everything, and press "Commit changes".
 
 ## 1. Do these first
 - [ ] **Switch the test address on** (GitHub, Settings, Pages, Source: GitHub Actions). Claude gave you the steps.
@@ -27,6 +32,7 @@ A computer cannot check these. Please write yes or no.
 | **Kakko song:** play it to the very end. Does the player go away and show "Well done", with no suggested videos? Tap the video title and the YouTube logo: do you stay on our page? | |
 | **Matra videos:** the same with number 1 and number 9. Does the next video stay off? | |
 | Is the kite game smooth? | |
+| Switch the internet off. Do the outside links go away, and does the Read Along button say "open it from your phone"? | |
 
 **If a video does not go away at the end, tell Claude.** Then the videos leave the children's pages.
 
@@ -63,6 +69,8 @@ A link needs two things: it opened (checked automatically, or by the helper in P
 | MYSY | Parents page | Could not check. Helper in Palana | |
 | Navodaya Vidyalaya | Parents page | Could not check. Helper in Palana | |
 
+If a page changes completely, the site hides it by itself. The page `check/` then shows its new name. Look at the page again before you tick it.
+
 ### The 14 links only a person in India can check
 Gujarati textbooks Std 1 to 8, Gujarati textbooks Std 9 to 12, NCERT textbooks, Vande Gujarat, GCERT, GIET Gujarat, SWAYAM Prabha, Navodaya Vidyalaya, Digital Gujarat, MYSY, Bharat Skills, National Career Service, Infosys Springboard, NIOS.
 
@@ -85,7 +93,7 @@ Please look at these ten words first. Is each word right, well known in Palana, 
 | ન | નળ | water tap | |
 | જ | જમરૂખ | guava | |
 | વ | વહાણ | ship | |
-| ર | રમકડાં | toys | |
+| ર | રમકડાં | toys (blocks, a star and a spinning top) | |
 | સ | સસલું | rabbit | |
 | દ | દડો | ball | |
 | ક | કમળ | lotus | |
@@ -97,7 +105,7 @@ Reading words: મગ, જગ, વન, રમ, રસ, નવ, દસ, મગર
 Tick them on the page `check/`. If a line is wrong, send Claude the better line. These lists are made automatically, so do not write in them.
 
 <!-- lines: made by npm run audio-script -->
-212 lines.
+216 lines.
 
 **Name of the site**
 
@@ -112,6 +120,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 |---|---|
 | ઘર | Home |
 | મદદ | Help |
+| ગુજરાતી | Gujarati (the language button on English pages) |
 | સાંભળો | Listen |
 | આગળ | Next |
 | પાછળ | Back |
@@ -284,7 +293,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 |---|---|
 | મારા અક્ષરો | My letters |
 | શબ્દો વાંચો | Read words |
-| પહેલા આ કરીએ | First, this one |
+| પહેલાં આ કરીએ | Let's do this first |
 
 **Stage page**
 
@@ -307,7 +316,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | મેં આ બનાવ્યું! | I made this! |
 | ઘરે કોઈને બતાવો | Show someone at home |
 | ફોનમાં રાખો | Keep on phone |
-| પહેલા થોડા અક્ષર લખીએ | First, let's write some letters |
+| પહેલાં થોડા અક્ષર લખીએ | First, let's write some letters |
 
 **End of the day**
 
@@ -325,6 +334,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | ખોલો | Open |
 | આ લિંક હમણાં બંધ છે. ચાલો, બીજું શીખીએ. | This link is closed now. Let's learn something else. |
 | આ ઍપ ફોનમાંથી ખોલો | Open this app from your phone |
+| હમણાં ઇન્ટરનેટ નથી. થોડી વાર પછી આવજો. | There is no internet now. Come back in a little while. |
 
 **Signs on links**
 
@@ -337,13 +347,15 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | 5 વર્ષ અને ઉપર | Age 5 and up |
 | 6 વર્ષ અને ઉપર | Age 6 and up |
 | ધોરણ 1 અને ઉપર | Std 1 and up |
-| ધોરણ 5 અને ઉપર | Std 5 and up |
 | ધોરણ 5 | Std 5 |
 | ધોરણ 9 અને ઉપર | Std 9 and up |
 | ધોરણ 10 પછી | After Std 10 |
 | ગુજરાતીમાં | In Gujarati |
 | અંગ્રેજીમાં | In English |
 | હિન્દીમાં | In Hindi |
+| લેતી વખતે ઇન્ટરનેટ વપરાશે | Uses data once, to get it |
+| ધોરણ 1 થી 8 | Std 1 to 8 |
+| ધોરણ 5 થી 8 | Std 5 to 8 |
 
 **Videos**
 
@@ -427,7 +439,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 |---|---|
 | વાલીઓ અને મદદ કરનારા માટે | For parents and helpers |
 | ફોનનો સમય સાથે મળીને નક્કી કરો | Agree on phone time together |
-| પહેલા શીખવાનું, પછી રમવાનું. | Learn first, then play. |
+| પહેલાં શીખવાનું, પછી રમવાનું. | Learn first, then play. |
 | રોજ એક જ સમય રાખો. વઢ્યા વગર, પ્રેમથી વાત કરો. | Keep the same time each day. Talk kindly, without scolding. |
 | રોજ 15 મિનિટ સાથે બેસો | Sit together for 15 minutes a day |
 | તમને વાંચતાં ન આવડતું હોય તો પણ ચાલે. | It is fine even if you cannot read. |
@@ -455,7 +467,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 ## 7. Audio to record
 The full list, with the exact file name for each line, is in `docs/audio-script.md`. **Approve the lines before recording them**, so nobody records twice.
 
-- **First list: 82 lines.** A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
-- **Second list: 104 lines,** for Parents, Help, the kite game and signs.
-- In all about 7 minutes of speaking. Plan one or two afternoons.
+- **First list: 83 lines.** A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
+- **Second list: 107 lines,** for Parents, Help, the kite game and signs.
+- In all about 8 minutes of speaking. Plan one or two afternoons.
 - The two scholarship lines wait until a school confirms the amounts.
