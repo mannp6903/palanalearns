@@ -8,7 +8,7 @@ Use initials only, because this project is public.
 ## 1. Do these first
 - [ ] **Switch the test address on** (GitHub, Settings, Pages, Source: GitHub Actions). Claude gave you the steps.
 - [ ] **Send the test address to the helper in Palana.** They open the page `check/`, part 1, and send you the result. The 14 India-only links come first, then the others that a computer cannot check.
-- [ ] **Before 27 January 2027:** every link must have been opened again, or the site hides it. 70 of the 106 were opened again automatically on 23 December 2026. The automatic check starts running every week in Phase 4. Until then, press "Run workflow" once a month (GitHub, Actions, "Links and test site").
+- [ ] **Before 27 January 2027:** every link must have been opened again, or the site hides it. 76 of the 106 were opened again automatically on 23 December 2026. The automatic check starts running every week in Phase 4. Until then, press "Run workflow" once a month (GitHub, Actions, "Links and test site").
 - [ ] **Three links have moved.** Please open each one, and if the page is right, change the address in `docs/palana-resources.md`. Until then they stay hidden. None of them is used in Phase 1.
   - Gujarati Wikipedia: now goes to its own start page, `https://gu.wikipedia.org/wiki/મુખપૃષ્ઠ`
   - Gujarati Wikisource: now goes to its own start page, `https://gu.wikisource.org/wiki/મુખપૃષ્ઠ`
@@ -70,8 +70,10 @@ Gujarati textbooks Std 1 to 8, Gujarati textbooks Std 9 to 12, NCERT textbooks, 
 Please add these to the helper's monthly list. The last check still counts until 27 January 2027.
 
 - **Used in Phase 1:** Read Along (website).
-- **Needed in Phase 2 and 3:** Khan Academy (Gujarati maths, Hindi, grammar, history), PhET in Gujarati, Polypad, OLabs, Arvind Gupta toys, GUJCOST, GSEB, MIT App Inventor, Tele-MANAS (website), Tata STRIVE, Magic Bus, Kiwix, Sugamya Pustakalaya.
-- **For teachers only:** Canva for Education, Teaching at the Right Level.
+- **Needed later:** Khan Academy (Gujarati maths, Hindi, grammar), PhET in Gujarati, OLabs, Arvind Gupta toys, Tele-MANAS (website), Tata STRIVE, DeepLearning.AI, Sugamya Pustakalaya.
+- **For teachers and helpers only:** Canva for Education, Teaching at the Right Level.
+
+This list can change a little each month, because some sites are only slow or busy for a day. The page `check/` always shows the newest list.
 
 ## 6. Gujarati lines to approve
 Please look at these ten words first. Is each word right, well known in Palana, and easy for a 4-year-old? Write a better word if you have one. Is it clearly this word that a child says when they see the picture?
