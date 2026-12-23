@@ -1,0 +1,504 @@
+# Palana Learns (પલાણા શીખે): SPEC
+
+Approved plan of 23 December 2026. The hard rules are in `CLAUDE.md` and win over this file if the two ever disagree.
+`docs/palana-resources.md` ("the resource file") is the only source for links, the learning path, helplines, licences and privacy.
+"The owner" is the person who asked for this site. All Gujarati in this file is a **draft** until a native speaker approves it.
+
+---
+
+## 1. Goal
+
+A completely free learning website, palanalearns.com, for the children of Palana, a village in Gujarat, India. They already have smartphones and data but spend the time on video games and Instagram. The site must be so easy and so much fun that they choose it for part of that time, and grow from it.
+
+It does not replace school. It helps children do better at school and learn what school may not teach: speaking English, confidence, right and wrong, science by doing, making games and apps, and AI. The aim is that a child from Palana can stand next to an international school student.
+
+**Finished means:**
+1. A child who cannot read taps one picture and is learning in Gujarati within 10 seconds.
+2. A teenager can go from English basics to building a game and training a small AI.
+3. Every link on the site opens.
+
+**Not goals:** replacing school; accounts or teacher dashboards; ranking children; hosting other people's content; sections for youth, women, farmers or older people (leave room, do not build).
+
+**It has failed if** a child is shamed, is sent somewhere unsafe, meets a dead link, is told or nudged to skip school, or gets hooked by tricks instead of learning.
+
+## 2. Who it is for
+
+- Children from about 4 to 17. Many have very low confidence and almost no English.
+- Phones: cheap Android, 3 to 4 GB memory, Chrome. Small children use a parent's phone.
+- Parents and helpers, who may not read well, so their page has audio too.
+
+## 3. Decisions made by the owner
+
+| Topic | Decision |
+|---|---|
+| Theme | A bright path from Palana to the world, with a kite |
+| Map places in Palana | School, lake (તળાવ) and big tree, fields and milk dairy, bus stand or station |
+| First 10 letters | School order: ગ મ ન જ, વ ર સ દ, ક બ |
+| Gujarati | The owner or family checks every line and records it |
+| Link helper | One adult in Palana opens the India-only links every month |
+| Trying it on a phone | Free test web address, marked TEST, hidden from Google |
+| Extra packages | `typescript`, `@types/node`, `@types/three` allowed, for development only |
+| Links outside A to O | Only `tel:` numbers and the WhatsApp share button |
+| First "Make something" project | "Make your own kite game" |
+| Approvals | Own file, `src/data/approvals.json`, edited only by the owner |
+| Teacher or health worker | Not found yet. Safety lessons stay off the live site until one approves them |
+
+## 4. How we win time, honestly
+
+1. **Fun in 10 seconds.** No sign-up, no long text. One tap and something moves, speaks or plays.
+2. **Short lessons**, 1 to 3 minutes, as big swipe cards with sound, picture and one thing to do.
+3. **Like a game:** a map with levels, a kite that rises with each step, new places to unlock, small surprises.
+4. **From player to maker.** Ask "What do you love?" with pictures and use the answer to choose projects (section 9).
+5. **Every stage ends with "I made this":** something real to show family or friends.
+6. **None of the bad tricks:** no endless scrolling, no autoplay, no nagging messages, no lost streaks, no ads. After about 15 to 20 minutes: "Well done for today. Go and show someone what you learned."
+7. **Never shame children for playing games.**
+
+## 5. Design rules
+
+1. Home shows one big button: the child's next step. Under it, only three more: "Help with school", "Make something", "Explore". A button appears only once its page is real (Make in Phase 1, Help with school in Phase 2, Explore in Phase 3). Never "coming soon".
+2. Every button has a picture, a short Gujarati word and a speaker button that reads it aloud. A child who cannot read can use the learning path alone.
+3. A new child plays a short picture game that finds the right starting stage. Never ask for name, age or phone number.
+4. Each child picks an animal, so brothers and sisters can share a phone. Progress is saved only on that phone.
+5. "Help with school": choose Std 1 to 12, then see that class's textbooks, Vande Gujarat channel, Khan Academy in Gujarati and science simulations.
+6. Teach by doing, speaking and asking questions, not only memorising. Show "World-class skills" for each stage.
+7. Be kind. Praise trying. No red crosses or rankings. Never call the children poor, weak or behind.
+8. Simple SVG art for 2D, simple low-poly models for 3D. No photos or names of real children.
+9. Gujarati by default, with an English switch on every page.
+10. Outside links show small picture signs: uses data, works offline, ask an adult (needs an account). Tell the child how to come back.
+11. A Help button on every page, with tap-to-call for 1098, 112 and 14416.
+12. A page for parents and helpers, with audio.
+13. Easy to reach: WhatsApp share button, add to home screen, printable A4 QR poster.
+
+## 6. Look
+
+**Idea:** the sky over Palana on a kite day. Big open sky, one bright kite, a thin string that is also the path. The kite is the only thing that shouts. Everything else stays calm so a small child knows where to tap.
+
+| Colour | Code | Use |
+|---|---|---|
+| Sky | `#DDF1FB` | Page background |
+| Ink | `#14274A` | All text (12.7:1 on Sky) |
+| Kite pink | `#C4125F` | The one main button, white text (5.8:1) |
+| Marigold | `#FFB81C` | Rewards, highlights, always with Ink text (8.5:1). Never as text or as the only sign on Sky |
+| Field green | `#1E7B45` | "Done", fields, white text (5.3:1) |
+| Lake blue | `#0B6E82` | Speaker buttons, links, white text (5.9:1) |
+| White | `#FFFFFF` | Cards |
+
+- **Text:** the phone's own font: `"Noto Sans Gujarati", system-ui, sans-serif`. No font downloads. Smallest text 18px, lesson letters at least 160px.
+- **Buttons:** at least 48px, target 64px, at least 8px apart. The main button is at least 120px tall.
+- **Meaning never depends on colour alone.** Every state also has a picture.
+- **Movement:** small and useful (kite rises, card slides). With "reduce motion" on, things appear without moving.
+- **Kite safety:** never show glass thread (માંજો), kite cutting, or kite flying on rooftops, roads or near wires.
+- **For all families:** no religious or political symbols on the map or in lessons.
+- **Teenagers must not feel it is a baby site.** Animals and sky for everyone, but no baby talk, and older projects look like tools.
+
+## 7. Pages
+
+Gujarati is at the address shown; English is the same address under `/en/`.
+
+| Page | Address | Phase | What is on it |
+|---|---|---|---|
+| Home | `/` | 1 | First visit: big kite button only. Later: map with kite, one next-step button, then School / Make / Explore |
+| Animal picker | `/animals/` | 1 | 8 animals. Tap one to start or continue as that child |
+| Lesson | `/lesson/<id>/` | 1 | Swipe cards |
+| Stage | `/stage/<n>/` | 1 (Stage 1) | Our lessons, then outside links, world-class skills, "I made this" |
+| Make something | `/make/` | 1 | Phase 1: kite game. Phase 3: projects by interest |
+| Kite game | `/make/kite-game/` | 1 | See section 11 |
+| Going outside | `/go/<link id>/` | 1 | Signs, how to come back, one button to open |
+| Help | `/help/` | 1 | 1098, 112, 14416 |
+| Parents and helpers | `/parents/` | 1 | Section 14 |
+| Check desk | `/check/` | 1 | **Test build only.** Section 13 |
+| Daily plan | on Home | 2 | Learn one, do one, show one (about 15 minutes) |
+| Help with school | `/school/`, `/school/<std>/` | 2 | Section 10 |
+| What do you love? | `/love/` | 3 | 8 pictures |
+| Explore | `/explore/`, `/explore/<topic>/` | 3 | Picture topics, at most 6 items each |
+| Credits | `/credits/` | 4 | Everything we copied, with credit. If anything reusable is used earlier, this page comes in that phase |
+| QR poster | `/poster/` | 4 | A4, print |
+
+**On every page:** language switch, Help button, current animal, Home button. The bottom of the page links to Parents.
+
+### First visit
+1. Tap 1: the big kite. Animals appear and the site says "Choose your friend".
+2. Tap 2: an animal. **Lesson 1 opens and its first cards are the starting game.** The first card speaks by itself, because the child has just tapped.
+3. The path begins at the right place. No extra page in between.
+
+### Next visits
+Home already knows the last animal. The big button is the next step. Tapping the animal changes child.
+
+### Going to an outside link
+1. The child taps a link picture. Our own `/go/` page opens. Nothing outside has loaded.
+2. It shows signs: uses data, works offline, ask an adult, age (such as 12+), language, and with a picture and sound: "Press the Back button to come home."
+3. The child taps "Open". It opens in the same tab, so the phone's Back button returns.
+4. For YouTube items that can play inside our site, "Open" loads the player in our page instead (section 12).
+
+### End of the day
+The site counts active minutes per animal, on the phone. After 15 minutes, at the end of the current lesson (20 minutes at most, at the end of a card), it shows "Well done for today. Go and show someone what you learned." The child can still continue. It appears once a day. There are no streaks and nothing is lost by missing a day.
+
+## 8. Learning path
+
+A stage is reached by finishing the one before or by the starting game. A child may always open anything already unlocked, and may open Stage 0 at any time. **Stage 0 is for everyone:** from Phase 2, wherever a child starts, Home offers the first Stage 0 lesson as the next step after any three finished activities (lessons, kite game or school help), then mixes in the others until Stage 0 is done. Safety lessons that are not approved yet are skipped, and each one is offered as soon as it is approved, even to a child who finished Stage 0 before. Outside links in a stage are extra: the child never needs one to move on.
+
+| Stage | Place on the map | Our own lessons | Outside links (names as in the resource file) |
+|---|---|---|---|
+| **0** Confidence and safety | Home in Palana | Safety lessons, "I can ask", "I can try again". **Safety lessons need a teacher or health worker** | The helplines (1098, 112, 14416). Be Internet Awesome (8-12, English, behind the "for bigger children" door) |
+| **1** Gujarati letters | School | 10 letters (Phase 1), remaining letters, barakhadi (Phase 2) | Kakko song (Krv Creations), Kakko song (Super Child), Matra and barakhadi (Rasik Education), Gujarati textbooks Std 1 to 8, StoryWeaver Gujarati Level 1, Read Along app and website |
+| **2** Fluent reading and numbers | Lake and big tree; fields and milk dairy | Numbers, counting with real things, short stories | StoryWeaver Gujarati Levels 2 to 4, Pratham Open School, Khan Academy Gujarati maths, Vande Gujarat |
+| **3** English from zero | Bus stand | First words, first sentences, speaking games | Read Along in English, LearnEnglish Kids. **StoryWeaver is left out here for now:** the resource file has its Gujarati and Hindi pages but no English page, and we never add a link from memory. The owner is asked in `docs/review-list.md`. For 12+: Vijay Nakiya, Learn English with Sameer, Sameer 60-day playlist, GujLish |
+| **4** Strong at school | Big school and science lab | Science by doing, with safe things from home | Both textbook pages, Vande Gujarat, G-Shala (account), DIKSHA, Khan Academy, PhET in Gujarati, State Examination Board |
+| **5** Phone and computer as tools | Computer room | Typing, searching, spotting a fake message | Gboard, LearnFree, Spoken Tutorial in Gujarati |
+| **6** Make games and apps | Workshop | From kite game to Scratch | ScratchJr, Blockly Games, Code.org, Scratch, MIT App Inventor (account), CodeWithHarry (14+), then freeCodeCamp (14+, account) or CS50x (16+) |
+| **7** AI basics | Robot lab | What AI is, when it is wrong | AI for Oceans, Teachable Machine (10+ with an adult), Machine Learning for Kids (10+ with an adult), Skill India SOAR (account), YUVA AI for All (14+, account) |
+| **8** Advanced AI, exams and jobs | The world | Planning the next step | Google ML Crash Course (16+), Kaggle Learn (16+, account), Microsoft AI for Beginners (16+), fast.ai (17+), scholarships (section M), Skill India |
+
+**Stages 0 to 3 contain no item that needs an account.** The build stops if one appears.
+
+StoryWeaver has one Gujarati address for all levels, so its `/go/` page tells the child, with a picture, which level to tap.
+
+| Stage | World-class skills | "I made this" |
+|---|---|---|
+| 0 | "I can ask for help." "I can try again." | A helping hand drawn on paper: five people I can go to |
+| 1 | "I can read real words." "I can write letters from memory." | A poster of my own traced letters |
+| 2 | "I can read a story aloud to someone." "I can explain how I counted." | My own four-picture story |
+| 3 | "I can speak English for two minutes." | My two-minute talk, given to my family |
+| 4 | "I can explain my experiment." | A science toy or experiment that works |
+| 5 | "I can type in Gujarati and English." "I can spot a fake message." | A typed letter to someone in my family |
+| 6 | "I can design, test and improve a game." | My own game |
+| 7 | "I can train a small AI and say where it makes mistakes." | My own trained AI, shown to family |
+| 8 | "I can plan my next step after Std 10 or Std 12." | My plan and a small AI project |
+
+### Ages without asking age
+- Every item keeps the age from the resource file and shows it as a sign.
+- **The "for bigger children" door is used on every page that shows links.** The limits are our choice, not the youngest child a page is for:
+  - An item goes behind the door if its lowest age is above **4** in Stage 0, above **6** in Stages 1 to 3, Make and Explore (so Read Along, 5+, and the Std 1 textbook stay open), and above **10** in Stages 4 to 8.
+  - Everything for 12 and over is behind it.
+  - Everything marked "with an adult" is behind it, whatever the age.
+  - **In Help with school there is no door.** The chosen Std decides: an item shows only if that Std is in its range. Items that need an account keep the adult sign.
+  - The door says the age aloud, because a small child cannot read the sign.
+- Items marked "with an adult" or "with parent permission" (Teachable Machine, Machine Learning for Kids, OpenAI Academy) show the adult sign, and the door says "Call an adult first".
+- Items marked 18+, Teachers, Helpers or Parents never appear in the child pages. They may appear on the Parents page. This covers Claude Academy, Tata STRIVE, National Career Service, Canva for Education, CBSE handbooks, Magic Bus, UNICEF India, NCPCR (its note says "For parents and helpers"), Kolibri, Kiwix and Teaching at the Right Level.
+- NIOS appears only on the Parents page, worded for someone who has **already** left school, with the exam-fee and fake-site warnings.
+- Never send a child to an AI chatbot. A link that turns into one is removed.
+
+### Starting game (Phase 1)
+At most 6 cards. Each is: hear it, tap one of three pictures, or tap "Show me" (મને શીખવો).
+
+| Card | What it checks | Draft content | First miss or "Show me" starts at |
+|---|---|---|---|
+| 1 | Listening | Hear મગર, tap the crocodile | Stage 1, letter ગ |
+| 2 | One letter | Hear ગ, tap ગ | Stage 1, letter ગ |
+| 3 | One word | Read બસ, tap the bus | Stage 1, first word card |
+| 4 | One sentence | Read મગર પાણીમાં છે, tap the picture | Stage 2 |
+| 5 | English word | Read "ball", tap the ball | Stage 3 |
+| 6 | English sentence | Read "The duck is on the water", tap the picture | Stage 3 |
+| All right | | | Stage 4 |
+
+- It stops at the first miss and starts teaching at once, kindly. It never shows a level, a score or a wrong mark.
+- It can be corrected later: if the child misses two cards in the first lesson, Home offers an easier step.
+- **In Phase 1** only Stage 1 exists. A child who starts higher gets the kite game as the next step, and the Stage 1 word cards.
+- **In Phase 2** a child who starts at Stage 4 gets "Help with school" and the kite game until Stage 4 is built in Phase 3.
+
+## 9. "What do you love?" (Phase 3)
+
+Pictures: games, videos, drawing, music, cricket, animals, stories, machines. The answer (one or more) is saved on the phone and chooses **projects**. The skills stay the same.
+
+| Love | Example project | Skill |
+|---|---|---|
+| Games | Kite game, then a Scratch game | Rules, logic, testing |
+| Videos | Film a one-minute "how to" and show it at home | Speaking, planning, English |
+| Drawing | Draw and animate a character in ScratchJr | Story, order of steps |
+| Music | Make a tune in Chrome Music Lab | Patterns, counting |
+| Cricket | Keep score and find the average | Maths, data |
+| Animals | Teach an AI to sort animals (10+ with an adult) | AI, observing |
+| Stories | Write and read your own four-picture story | Reading, writing |
+| Machines | Make a toy from waste (Arvind Gupta) | Science, building |
+
+Films stay on the family's phone and are shown at home. The site never asks a child to upload or post one.
+
+## 10. Help with school (Phase 2)
+
+Choose a big number from 1 to 12, then see at most 6 cards. The class filters by the ages and notes in the resource file:
+
+| Card | Shown for | Detail |
+|---|---|---|
+| Gujarati textbooks | Std 1 to 8, and Std 9 to 12 | Two pages. We tell the child which Std to tap |
+| Vande Gujarat | All | Channel 5 for Std 1 to 5. Channels 6 to 12 match the Std |
+| Khan Academy Gujarati maths | Std 1 to 4 and 6 to 10 | Std 5, 11 and 12 get Khan Academy India |
+| PhET in Gujarati | Std 3 to 12 | |
+| G-Shala | Std 1 to 12, in Phase 3, always the last card | "Ask an adult" sign: needs a mobile number and student ID |
+| Exams and scholarships (one card) | Std 5 and up | Inside: only the items whose Std in section M matches, such as State Examination Board for Std 5 to 8. "Ask an adult" sign where an account is needed |
+
+## 11. Phase 1 content
+
+### First 10 letters (drafts)
+
+| Letter | Picture word | Meaning | Letter | Picture word | Meaning |
+|---|---|---|---|---|---|
+| ગ | ગલૂડિયું | puppy | ર | રમકડાં | toys |
+| મ | મગર | crocodile | સ | સસલું | rabbit |
+| ન | નળ | water tap | દ | દડો | ball |
+| જ | જમરૂખ | guava | ક | કમળ | lotus |
+| વ | વહાણ | ship | બ | બતક | duck |
+
+**Words they can now read** (word cards after each group): મગ; then વન, રમ, નવ, દસ, મગર, નગર, ગરમ, સરસ; then બસ.
+
+### One letter lesson: 6 to 8 cards, about 2 minutes
+1. **Meet:** the picture moves and speaks. Tap it.
+2. **See:** the letter grows out of the picture. Hear its sound.
+3. **Trace:** paint inside the big letter with a finger. The shape comes from the phone's own Gujarati font, so it is always correct. It passes at about 70% covered and never fails. After three tries it says "good try" and moves on.
+4. **Find:** tap the letter among three. A miss gently shows the right one and asks again.
+5. **Hear and choose:** which picture starts with this sound?
+6. **Say it:** "Now you say it, loudly!" The child taps when done. **No microphone.**
+7. **Word** (from letter 3 on): read a word made of known letters.
+8. **Surprise:** something small happens and the kite rises.
+
+**Swipe, or tap a big arrow.** Both always work. Start dots and direction arrows for tracing are left out until the owner approves the writing direction.
+
+**"I made this":** the child's 10 traced letters become a poster picture, made on the phone and saved only there.
+
+### Kite game: "Make your own kite game" (for older children)
+1. **Play** a ready game for 20 seconds: hold to rise, let go to fall, fly through clouds, collect stars.
+2. **Change one rule:** wind, speed, gravity, number of clouds, kite shape and colour. Each is a big slider with a picture.
+3. **Predict:** "What will happen if the wind is stronger?" Then test it.
+4. **Make it yours:** choose rules, a goal and a kite. Pick a title from ready words, so no typing.
+5. **Show:** give the phone to someone at home. Watch them play. Change one thing to make it better.
+
+It teaches rules, testing and improving. No scores against others, no lives, no cutting other kites. Settings stay on the phone.
+
+## 12. Links
+
+### Data
+`src/data/resources.json` holds every item we use from the resource file:
+
+```json
+{
+  "id": "storyweaver-gu",
+  "section": "A",
+  "sourceName": "StoryWeaver, Gujarati stories",
+  "url": "exactly as in the resource file",
+  "nameKey": "link.storyweaver-gu.name",
+  "ageText": "3-14",
+  "ageMin": 3, "ageMax": 14, "stdMin": null, "stdMax": null,
+  "audience": "child | teacher | helper | parent",
+  "withAdult": false,
+  "languages": ["gu"],
+  "account": false,
+  "data": "OFF | LD | ON",
+  "reuse": "BY 4.0",
+  "openFromIndia": false,
+  "kind": "site | app | youtube-video | youtube-playlist | youtube-channel",
+  "places": ["stage-1", "stage-2"],
+  "sourceNote": "the Note column, word for word",
+  "warningKeys": []
+}
+```
+
+- **The build reads the tables in `docs/palana-resources.md` itself** and stops if the name, address, age text, account, data, reuse or note differs from the row there, or if `ageMin`, `stdMin`, `audience`, `withAdult` or `openFromIndia` does not follow from it. Nobody copies these by hand without a check.
+- Rows with a class and no age keep `ageMin` empty and use `stdMin`. Where an age is needed, Std 1 counts as 6, Std 2 as 7, and so on.
+- `warningKeys` point to short spoken warnings for notes that matter to a child, such as "made for a computer", "may show ads", "the exam has a fee".
+- **No words that a child or parent sees live in `resources.json` or in `src/lessons/`, only keys.** (`sourceName`, `ageText` and `sourceNote` are there only for the build to compare, and are never shown.) All words are in the two word files, so every word goes through approval and gets a recording.
+
+`src/data/link-status.json` holds, for each id: `checkedUrl`, `lastOpened`, `openedBy` (`file`, `auto` or `palana`), `lastTried`, `result`, `title`, `note`. **If `checkedUrl` is not the same as the link's address now, the old check does not count.**
+The 106 links that were in the file on 23 December 2026 start with `lastOpened: 2026-12-23`, `openedBy: file`, because the resource file records that check. A link or address added later starts with **no date** and stays hidden until it is checked. **So links hide after 27 January 2027 unless checked again.**
+
+### A link is shown only if all are true
+1. Its address is exactly in sections A to O of the resource file.
+2. It opened in the last 35 days, checked automatically or by a person in Palana.
+3. It is not marked "moved", "changed", "dead" or "not opened".
+4. The owner has approved **this exact address** (`approvedUrl`). If the address changes, the approval is gone. YouTube items also need the owner's note that a person watched them.
+
+The live build leaves out anything that fails, including its `/go/` page. **The phone checks points 2 and 3 again** on every page with links and on `/go/` pages: when online it reads a small status file from our own site, and when that is not possible it uses the dates saved in the page. For "today" it uses the later of the phone's date and the build date, so a phone clock set back cannot keep old links alive. When the phone is offline, outside links are hidden, except apps marked "works offline", which show "open it from your phone".
+
+**Every link check also rebuilds and republishes the site**, so a moved or dead link disappears for everyone at once, not at the next change. The small status file is published even if the page build stops for another reason. Before launch this applies only to the test site. Switching it on for the live site is one of the owner's own launch steps in Phase 5, and the live host must support it.
+
+If a stage has no links left, its links area disappears and our own lessons carry on. The test build may show links that fail only point 4, with a "not approved yet" label. The check desk (test build only, never for children) also lists hidden links, so the helper can open them again.
+
+### Link checker results
+
+| Result | When | What happens |
+|---|---|---|
+| OK | Opens a real page on the same site | `lastOpened` = today |
+| Moved | Sends you to another address for good, or to a different site for any reason | Hidden at once. Reported. The owner updates the resource file, and the new address needs a new check and a new approval |
+| Changed | Same address, but the page title shares no main word with the saved title. A closed site can be taken over by adverts or worse | Hidden at once, until the owner has looked at it |
+| Dead | Page not found, site name gone, or YouTube says the video is removed or private | Hidden at once. Reported |
+| Not opened | The helper in Palana tried and it did not open | Hidden at once |
+| Could not check | Blocked, timed out, server error, certificate error | **Never counts as OK.** `lastOpened` does not change, so the link runs out by itself. Goes on the Palana helper's list |
+
+- **A bad mark stays until the right thing clears it.** "Could not check" never replaces it. Moved or dead: cleared only by a later successful opening of the same address. Not opened: cleared only by the helper opening it. Changed: cleared only by a new owner approval, and only then is the saved title replaced.
+- Small same-site changes (adding `/`, or `http` to `https`) are not "moved".
+- YouTube answers normally even for removed videos, so those use YouTube's own oEmbed answer.
+- **India-only sites:** the 13 marked "Opened from India" and Infosys Springboard ("Opens only in some countries, India included"), 14 in all. A failed automatic check of these is always "could not check", never "dead", "moved" or "changed", because the file warns that a check from abroad may be wrong. Only the helper in Palana can mark them opened or not opened.
+- **The helper's result:** "opened" sets `lastOpened` to that day with `openedBy: palana`. "Not opened" hides the link at once. The owner pastes the helper's message into a Claude session. A script reads it, refuses anything it does not understand, and shows what changed. This is a check result, not an approval, so Claude may save it.
+- The checker runs on GitHub's computers, because the coding machine cannot open most of these sites. From Phase 4 it runs weekly. GitHub runs weekly jobs only from the main branch, and may pause them in a quiet project. If it stops, links hide themselves, which is the safe result.
+
+### YouTube
+- Playable inside our site: 2 kakko songs, the matra playlist and Sameer's playlist. Use `youtube-nocookie.com`, load only after a tap, never autoplay.
+- The other 5 are channels, which YouTube does not allow inside other sites. They open YouTube itself, only behind "for bigger children" (12+ or 14+ as in the file).
+- **One video at a time.** The matra playlist is for ages 5 to 8, so our page shows its videos as numbers drawn by us (never YouTube's own pictures, which would contact YouTube before a tap) and plays only the one tapped. It uses the approved playlist's own address plus the number, so no new address is needed. The next never starts by itself.
+- When a video ends, our page removes the player at once and shows "Well done" with our own next step, so the child never sees suggested videos. Use `rel=0`, and a frame that cannot open new windows or leave our page. Phase 1 must test that this works. If it cannot be made safe, **the video leaves the child pages**. At most it is listed on the Parents page as "watch together", and the owner is told. Small children are never sent to YouTube itself.
+- The approval stores which videos the person watched. The link checker checks each of those videos separately and compares the playlist with that list. If a playlist changes, the new or changed videos stay hidden until someone has watched them.
+- Never download or upload again.
+
+### Allowed addresses that are not in A to O
+`tel:` numbers from the resource file's helpline table, the WhatsApp share action, and the `youtube-nocookie.com` form of an approved YouTube link. Nothing else.
+
+## 13. Approvals
+
+`src/data/approvals.json` is edited **only by the owner**. Claude never writes in it after creating it empty, and `.claude/settings.json` will block Claude's edit tools on it. **Making that lock is the first job of Phase 1**, before anything else.
+
+| Part | Fields | Needed for the live site |
+|---|---|---|
+| Links | `approvedBy`, `approvedOn`, `approvedUrl`; for videos also `watchedOn` and `watchedVideos` | Each link |
+| Gujarati lines | `approvedBy`, `approvedOn`, `approvedText` | Each line. If the text changes later, it is a draft again |
+| Safety lessons | `approvedBy`, `approvedOn`, `role` (teacher or health worker), `approvedVersion` | Each safety lesson, **as well as** the Gujarati approval. `approvedVersion` is made from all its words and pictures. Any change makes the whole lesson a draft again |
+| Recordings | `approvedBy`, `approvedOn`, `approvedText`, `approvedFile` | Each recording. If the line or the sound file changes, the old recording is not played |
+| Facts | `confirmedBy`, `confirmedOn` | Scholarship amounts and writing direction. Hidden until confirmed |
+| Helplines | `calledOn` | **Never hides a number.** 1098, 112 and 14416 always show. Calls not yet made only block the launch checklist |
+
+Use initials, not full names, because the project is public.
+
+**Check desk (`/check/`, test build only)** has two simple lists:
+- **For the helper in Palana:** links to open. Tap, look, mark "opened" or "not opened", then send the result to the owner with the phone's own share button.
+- **For the owner:** everything in the table above: links, watched videos, Gujarati lines, safety lessons, recordings, facts and helpline calls. Tick, then copy one ready block to paste into `approvals.json` on GitHub. The desk fills in the exact address, text, version and file mark by itself, so nobody has to work them out. The person's initials and the date are typed by the owner. A teacher or health worker can use the same page and send their block to the owner.
+
+It sends nothing by itself. It uses no form and no server.
+
+**Two builds**
+
+| | Test | Live |
+|---|---|---|
+| Unapproved links | Shown, "not approved yet" | Left out |
+| Unapproved Gujarati | Shown, marked draft | Left out. If a page needs the line, the build stops and lists what is missing |
+| Safety lessons without approval | Shown, marked draft | Left out |
+| Check desk, frame-speed number | Yes | No |
+| TEST ribbon and hidden from Google | Yes | No |
+
+Tests of the live rules use pretend data in `tests/fixtures/`. The real approvals file is never filled in to make a test pass.
+
+## 14. Parents and helpers page
+
+With audio for every part:
+1. **Agree on phone time at home:** learn first, then play. Kind words, no blame.
+2. **How to help for 15 minutes a day**, even if you cannot read: sit, ask "show me", listen, praise trying.
+3. **Why going to school every day matters.** This site is for before and after school, never instead.
+4. **Scholarships:** State Examination Board, National Scholarship Portal, Digital Gujarat, MYSY, Navodaya. "Only trust the official site for exam dates."
+5. **Money help without a website** (Namo Lakshmi, Namo Saraswati): text only, hidden on the live site until a school confirms the amounts.
+6. **Helplines:** 1098, 112, 14416, and 1930 for online fraud.
+7. **Privacy in two sentences** (section 17).
+
+## 15. Words and sound
+
+- All words are in `src/i18n/gu.json` and `src/i18n/en.json`, with the same keys. The build stops if one is missing in either.
+- Short, spoken, village-friendly Gujarati. No heavy textbook words. No English words where a common Gujarati word exists.
+- **Sound order for Gujarati:** our recording, else the phone's Gujarati voice (`gu-IN`), else no speaker button.
+- **Sound order for English** (English pages, and English words inside Gujarati lessons): our recording, else the phone's Indian English voice (`en-IN`), else another English voice, else no speaker button. Each line is marked with its language, and **a voice of one language never reads the other**.
+- Recordings: `public/audio/gu/<key>.m4a` and `public/audio/en/<key>.m4a`, small files (about 20 KB each).
+- `docs/audio-script.md` is made automatically from the word file: number, key, language (Gujarati or English), line, what it is for, recorded or not.
+- Sound plays only after a tap or swipe.
+- If a page has no recording and the phone has no Gujarati voice, a child who cannot read may get stuck. So **the live site needs recordings for everything on the path**, and the build reports any gap.
+
+## 16. Saved on the phone
+
+`localStorage`, with names starting `palana:` because the free test address is shared with other projects. For each animal: starting place, finished lessons, poster drawings, kite game settings, active minutes today, interests. Also the last animal and language. A "start again" button on the animal page clears one animal, after asking. If storage is full or blocked, the site still works and just does not remember.
+
+## 17. Children's privacy and safety
+
+- India's DPDP Act 2023 and Rules 2025: under 18 is a child, and tracking or targeted ads aimed at children are banned. A parent's checked consent is needed before using any child's data. The child rules take effect on 13 May 2027. So a later idea that needs any child's data is a "no" unless the owner decides otherwise with proper advice.
+- **We collect nothing.** No accounts, forms, cookies, ads, analytics or trackers. No name, age, phone number, photo, voice or location. No microphone or camera on our pages.
+- Like every website, the hosting company sees technical addresses of visitors. The site says this plainly on the Parents page. In Phase 5 we check that the live host adds no cookies.
+- No page contacts another website until the child taps something. No outside fonts, scripts, pictures or early connections.
+- Safety lessons tell the child: it is not your fault, tell an adult you trust, call 1098. They are written with a teacher or health worker.
+
+## 18. Technology
+
+- **Astro**, static, TypeScript. No database. It sends plain light pages, which suits cheap phones.
+- **Packages:** Astro and its official add-ons (`@astrojs/check`), Three.js (Phase 2), Playwright, Lighthouse, one QR library (Phase 4), plus `typescript`, `@types/node`, `@types/three`. Ask before adding anything else. Unit tests use Node's own test runner.
+- Pin Playwright to the version that matches the installed browser on the coding machine (1.63.0 on 23 December 2026).
+- **Offline (Phase 4):** a small service worker of our own. It saves our own pages and lessons only, never outside content.
+
+```
+SPEC.md  CLAUDE.md
+.claude/         settings.json (blocks edits to approvals.json)
+docs/            palana-resources.md  review-list.md  audio-script.md
+src/data/        resources.json  link-status.json  approvals.json
+src/i18n/        gu.json  en.json
+src/lib/         progress, audio, link rules, starting game, day timer
+src/lessons/     card types and lesson content
+src/components/  button with picture and speaker, signs, header
+src/three/       village (Phase 2)
+src/pages/       pages for both languages
+public/audio/    gu/ and en/ recordings
+scripts/         build rules, link checker, audio list
+tests/           unit, browser, fixtures
+.github/workflows/  checks, link check, test site
+```
+
+**Room for later:** content is grouped by audience (`children` today). A new audience can be added as a new folder and map area without changing the children's pages.
+
+### 3D (Phase 2)
+- Three.js without React, only for the Home village map and level rewards. Lessons stay 2D.
+- 2D Home shows first (under 200 KB), then the 3D loads after it. The site works fully without 3D.
+- Models are drawn by code, so there are no model files. Limits: under 25,000 polygons (target 10,000), no 3D file over 1 MB, 30 frames a second on a cheap Android phone.
+- **Stay in 2D when:** data saver is on, "reduce motion" is on, the connection is slow, the phone has no WebGL or less than 2 GB memory, or the 3D runs under 30 frames a second for 3 seconds. That last choice is remembered. A picture button also switches between 2D and 3D.
+- 3D stops drawing when it is not on the screen.
+- The map buttons are normal page buttons over the picture, so they work the same with and without 3D.
+
+## 19. Reuse and credits
+
+| Use | Items |
+|---|---|
+| May copy or translate with credit | StoryWeaver books (not read-aloud videos), PhET, Spoken Tutorial (same licence), Wikipedia, Microsoft AI for Beginners, Google ML Crash Course |
+| Non-commercial only, so the site stays free | Khan Academy, Code.org, CS50x |
+| Link only, never copy text, pictures or files | Textbooks, NCERT, G-Shala, Read Along, BBC, British Council, company academies, and anything else marked ARR |
+| YouTube | Play inside with `youtube-nocookie.com`, or link |
+
+Phase 1 copies nothing from others. All lessons, art and models are our own. Each copied thing later gets a credit: title, maker, licence, address as plain text, and what we changed.
+
+## 20. Checks after every phase
+
+Fix the cause of any failure, repeat until they pass, and show the output.
+
+1. **Build** must stop if: a link is not in A to O; a Stage 0 to 3 item needs an account; any text is missing in Gujarati or English. It must also stop if an item differs from its row in the resource file, a child page holds an 18+, teacher or helper item, **something shown** relies on an approval for an older address or text (an item that is simply left out does not stop the build), words sit outside the two word files, or a built page holds an address that is not allowed. Each rule has a test that breaks it on purpose.
+2. **Link checker:** every link listed as OK, moved, changed, dead, not opened or could not check. Tests prove that "could not check" never brings a hidden link back.
+3. **Playwright, 360px wide:**
+   - First lesson in 2 taps, first card active within 10 seconds on a slow connection, and the lesson can be finished.
+   - Progress stays after a refresh. Two animals keep separate progress.
+   - The language switch works on every page.
+   - No cookies. No other website contacted before a tap.
+   - Every button at least 48px, with a picture and a word. The speaker shows when there is sound and hides when there is none.
+   - Links older than 35 days, and links marked moved, changed, dead or not opened, are hidden on the phone, also on `/go/` pages and with the phone clock set back.
+   - A video plays only after a tap, stops at its end, and does not lead anywhere else.
+   - Help on every page with the right numbers.
+   - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline.
+4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D.
+5. **Screenshots** of every page at 360px, in both languages. Look at them, compare with sections 5 and 6, list the differences, fix them.
+6. **A subagent** reviews the work against this file and the hard rules. It reports only gaps in correctness, child safety or requirements, not style.
+
+**Only people can check these, so never report them as passed:** 30 frames a second on a real cheap phone; how the Gujarati sounds; whether a small child understands; whether the helplines answer from Palana; whether India-only links open.
+
+## 21. Phases
+
+Stop after each phase and wait for "go".
+
+**Phase 1, first working version.** First the approvals lock (section 13). Then Home, animal picker, starting game, language switch, Help, Parents page, Stage 1 with the first 10 letters and Stage 1 links, kite game, going-outside page, check desk, test address, and all checks from section 20. Tell the owner how to open it on a phone.
+
+**Phase 2.** 3D village with its 2D version, Stages 0, 2 and 3, remaining letters, barakhadi, numbers, daily plan, Help with school.
+
+**Phase 3.** Stages 4 to 8, "What do you love?" projects, Explore with picture topics and at most 6 of the best items per topic. Never show the whole file. The owner sees the picks before they are final.
+
+**Phase 4.** Offline use after the first visit for our own pages and lessons, QR poster and WhatsApp share (both carry only the live address, never the test one), add to home screen, Credits, speed, automatic weekly link check that hides links that stop working.
+
+**Phase 5, get ready to launch.** Run every check again and write a launch checklist. **Do not deploy, publish or buy anything.** Give the owner simple steps to do it, including the live host, the web address, a check that the host adds no cookies, and calling 1098, 14416 and 1930 from Palana. **Do not test-call 112**, a real emergency line: ask the local police station how to confirm it.
+
+### End of every phase
+Say in simple English what works and what does not yet. Update `docs/review-list.md`. Save with a git commit. Give the exact short prompt for the next phase. Stop.
+
+## 22. Risks
+
+| Risk | What we do |
+|---|---|
+| Gujarati not approved in time | Build and test as draft. The live build refuses until it is approved |
+| No teacher or health worker found | Safety lessons stay off. Helplines still show |
+| The Palana helper stops checking | Those links hide themselves. Our own lessons still work |
+| Phone date is wrong | Set forward: links may hide, lessons still work. Set back: the build date is used instead |
+| Many sites block automatic checks | They go on the helper's list. If the list is too long, the owner chooses which to keep |
+| A good site turns bad | The 35-day limit, the title-change warning, and easy removal in one file |
+| GitHub cannot serve the test address | The owner can still open it on a computer on the same Wi-Fi |

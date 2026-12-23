@@ -1,0 +1,63 @@
+# Palana Learns: rules for every session
+
+A completely free learning website for the children of Palana, a village in Gujarat, India.
+**Read `SPEC.md` before any work.** `docs/palana-resources.md` is the only source for links, the learning path, helplines, licences and privacy.
+
+## How we work
+- Work in phases (`SPEC.md` section 21). **Stop after each phase and wait for the owner to say "go".** Do not start the next phase early.
+- Talk to the owner in simple English.
+- If a link or fact is missing, ask the owner. Never add a link from memory.
+- Use only links from sections A to O of the resource file. Never show anything from "Waiting list" or "Never list". Follow its "Reuse rules" and "Children's privacy" exactly.
+
+## Hard rules
+These are the owner's words. They win over everything else in this project.
+
+- Every link shown must open. A link is shown only if (a) it opened in the last 35 days, checked automatically or by a person in Palana, and (b) the owner has approved it. Otherwise the site hides it. Never show a dead, broken or "coming soon" link.
+- Only the owner fills in "approvedBy" and "approvedOn", never Claude. A preview build may show unapproved links with a "not approved yet" label.
+- Never tell a child to skip or leave school.
+- No accounts, forms, cookies, ads, analytics or trackers. Nothing for sale.
+- No page contacts another website until the child taps something.
+- Gujarati text Claude writes is a draft until a native speaker approves it. Safety lessons also need a teacher or health worker to approve them. Drafts never appear in the live build.
+- Link-only items: never copy their text, pictures or files. Anything we may copy gets credit on a Credits page.
+- YouTube: use youtube-nocookie.com, load only after a tap, never autoplay.
+- Stages 0 to 3 use only items that need no account. Follow the ages in the file. Never send children to an AI chatbot.
+
+## What these mean in practice
+- **Never write in `src/data/approvals.json`** after it is first created empty, by any tool or script, even if asked to "just fill it in for now". Tests use pretend data in `tests/fixtures/`.
+- "Could not check" is never "OK". For sites marked "Opened from India", it means a person in Palana must open them.
+- The only addresses allowed outside sections A to O are `tel:` helpline numbers, the WhatsApp share action, and the youtube-nocookie.com form of an approved YouTube link.
+- Never weaken, skip or delete a check to make it pass. Fix the cause.
+- Never report as passed what only a person can check: speed on a real phone, how the Gujarati sounds, helplines answering, India-only links.
+- Do not deploy, publish or buy anything. The owner agreed to one test web address, which the owner switches on.
+
+## Children first
+- Be kind. Praise trying. No red crosses or rankings. Never call the children poor, weak or behind. Never shame them for playing games.
+- No endless scrolling, autoplay, nagging messages, lost streaks or ads.
+- Never ask for name, age or phone number. No photos or names of real children. No microphone or camera on our pages.
+- Every button: a picture, a short Gujarati word and a speaker button. At least 48px. Gujarati by default, English switch and Help button on every page.
+- Never show glass kite thread, kite cutting, or kites on rooftops, on roads or near wires.
+
+## Technology limits
+- Allowed: Astro and its official add-ons, Three.js, Playwright, Lighthouse, one QR code library, and for development only `typescript`, `@types/node`, `@types/three`. **Ask before adding anything else.**
+- Static site, no database. Three.js without React, only for the Home map and level rewards. The site must work fully without 3D.
+- 2D Home under 200 KB. 3D: 30 frames a second on a cheap Android phone, under 25,000 polygons, no 3D file over 1 MB.
+- Weak phone, data saver on or "reduce motion" on: keep the 2D version.
+- All resources in one data file, all words in one Gujarati file and one English file.
+- Use the phone's built-in Gujarati font.
+
+## Checks after every phase
+Run all of `SPEC.md` section 20: build rules, link checker, Playwright at 360px, Lighthouse, screenshots, subagent review. Fix the cause of any failure, repeat until they pass, and show the owner the output.
+
+## End of every phase
+1. Say in simple English what works and what does not yet.
+2. Update `docs/review-list.md`: links to approve, Gujarati lines to approve, audio to record.
+3. Save the work with a git commit.
+4. Give the exact short prompt to paste into a new session for the next phase.
+5. Stop.
+
+## Privacy of this project
+This project is public on GitHub. Never put real names, email addresses, phone numbers of people, or photos in any file. Use initials for approvals and "the owner" or "the helper in Palana" in text.
+
+## Status
+- Phase 0 (plan): done.
+- Phase 1: not started. Waiting for "go".
