@@ -10,7 +10,8 @@ export const getStaticPaths = () => (MODE === 'test' ? bothLanguages() : []);
 const lang = langOf(Astro.params.lang);
 const used = resources.filter((r) => r.places.length);
 const india = resources.filter((r) => r.openFromIndia).sort((a, b) => b.places.length - a.places.length);
-const others = used.filter((r) => !r.openFromIndia);
+// Links used now, and every other link a computer could not check or that is marked bad.
+const others = resources.filter((r) => !r.openFromIndia && (r.places.length || status[r.id].result !== 'ok')).sort((a, b) => b.places.length - a.places.length);
 const approvedLink = new Set(linksFor().filter((l) => l.approved).map((l) => l.id));
 const lines = Object.entries(words.gu).filter(([k, v]) => !/^(desk|test)\./.test(k) && hasGujarati(v));
 const groups = [...new Set(lines.map(([k]) => k.split('.')[0]))].map((g) => ({ g, items: lines.filter(([k]) => k.split('.')[0] === g) }));

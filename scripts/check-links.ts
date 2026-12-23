@@ -53,10 +53,14 @@ async function check(r: Resource): Promise<Verdict> {
   } catch (e) { return broken(e); }
 }
 
-const rows: string[] = []; const counts: Record<string, number> = {}; const queue = [...list.entries()]; const answers: Verdict[] = [];
-await Promise.all(Array.from({ length: 24 }, async () => {
-  for (let q = queue.shift(); q; q = queue.shift()) answers[q[0]] = await check(q[1]);
-}));
+const rows: string[] = []; const counts: Record<string, number> = {}; const answers: Verdict[] = [];
+async function round(queue: [number, Resource][], together: number) {
+  await Promise.all(Array.from({ length: together }, async () => { for (let q = queue.shift(); q; q = queue.shift()) answers[q[0]] = await check(q[1]); }));
+}
+await round([...list.entries()], 24);
+// Some sites are only slow or busy for a moment, so they get one more try. India-only sites wait for the helper anyway.
+const again = [...list.entries()].filter(([i, r]) => answers[i].result === 'could-not-check' && !r.openFromIndia);
+if (again.length && again.length < list.length / 2) { await new Promise((r) => setTimeout(r, 10_000)); await round(again, 6); }
 for (const [i, v] of believeNames(answers).entries()) {
     const r = list[i];
     const before = status[r.id];
