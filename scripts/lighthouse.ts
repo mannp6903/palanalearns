@@ -32,7 +32,8 @@ const one = async (page: string, i: number, more: string[] = [], label = '') => 
 await run('404.html', `${dir}/warm-up.json`);
 // Two at a time: enough processor is left, so the speed marks stay true.
 await Promise.all([0, 1].map(async () => { for (let q = queue.shift(); q; q = queue.shift()) await one(...q); }));
-const PORT = 9333, browser = await chromium.launch({ args: [`--remote-debugging-port=${PORT}`] });
+// The same browser as above: on GitHub that is Chrome, because Playwright's own browser is not installed for this job.
+const PORT = 9333, browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: [`--remote-debugging-port=${PORT}`] });
 // Lighthouse opens its own tab in this browser. That tab shares the memory of the browser's first window.
 const cdp = await browser.newBrowserCDPSession(), { targetId } = await cdp.send('Target.createTarget', { url: `${site}help/` });
 const port = async (path: string) => (await fetch(`http://localhost:${PORT}${path}`)).json() as Promise<{ id: string; webSocketDebuggerUrl: string }[]>;
