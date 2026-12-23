@@ -39,11 +39,13 @@ test('link checker: what each answer means', () => {
   assert.equal(judge(u, { ...page, finalUrl: 'https://other.example.com/a' }).result, 'moved');
   for (const s of [404, 410]) assert.equal(judge(u, { ...page, status: s, finalUrl: u }).result, 'dead');
   for (const s of [401, 403, 429, 500, 503]) assert.equal(judge(u, { ...page, status: s, finalUrl: u }).result, 'could-not-check');
-  assert.equal(judge(u, { ...page, title: 'Just a moment...', finalUrl: u }).result, 'could-not-check');
+  for (const title of ['Just a moment...', 'Client Challenge', 'Attention Required! | Cloudflare', null]) assert.equal(judge(u, { ...page, title, finalUrl: u }).result, 'could-not-check', String(title));
   assert.equal(judge(u, { ...page, title: 'This domain is for sale', finalUrl: u }).result, 'dead');
   assert.equal(judgeYouTube(200, 'x').result, 'ok'); assert.equal(judgeYouTube(404, null).result, 'dead'); assert.equal(judgeYouTube(500, null).result, 'could-not-check');
   assert.equal(siteOf('gsstb.gujarat.gov.in'), 'gujarat.gov.in'); assert.equal(siteOf('www.example.co.uk'), 'example.co.uk');
   assert.equal(titleOf('<title> A &amp; B\n</title>'), 'A & B');
+  assert.equal(titleOf('<title></title><meta content="Real name" property="og:title">'), 'Real name');
+  assert.equal(titleOf('<body>nothing</body>'), null);
 });
 test('link checker: when this computer cannot find names, no link is called dead', () => {
   const ok: Verdict = { result: 'ok', note: '' }, gone: Verdict = { result: 'dead', note: 'x', noName: true }, page404: Verdict = { result: 'dead', note: '404' };

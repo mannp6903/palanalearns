@@ -48,10 +48,10 @@ export function isApproved(link: { url: string; kind: string }, approval: LinkAp
  * Not opened: only the helper clears it. Changed: only a new owner approval clears it (see clearChanged).
  */
 export function applyCheck(old: Status, check: { result: Result; title?: string | null; note?: string; by: 'auto' | 'palana' }, today: string, openFromIndia = false): Status {
-  let { result } = check;
-  // A check from abroad may be wrong about India-only sites, so only the helper can say what happened.
-  if (openFromIndia && check.by === 'auto' && result !== 'ok') result = 'could-not-check';
-  const next: Status = { ...old, lastTried: today, note: check.note ?? '' };
+  // A check from abroad may be wrong about India-only sites, good or bad, so only the helper can say what happened.
+  const abroad = openFromIndia && check.by === 'auto';
+  const result = abroad ? 'could-not-check' : check.result;
+  const next: Status = { ...old, lastTried: today, note: abroad && check.result === 'ok' ? 'It answers from abroad, but only a person in India can say that it opens' : check.note ?? '' };
   if (result === 'could-not-check') return { ...next, result: BAD.includes(old.result) ? old.result : 'could-not-check' };
   if (result !== 'ok') return { ...next, result };
   if (old.result === 'changed') return { ...next, result: 'changed' };

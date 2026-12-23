@@ -33,9 +33,11 @@ test('only the helper clears "not opened"', () => {
   const h = applyCheck(s, { result: 'ok', by: 'palana' }, '2026-12-30');
   assert.equal(h.result, 'ok'); assert.equal(h.openedBy, 'palana'); assert.equal(h.lastOpened, '2026-12-30');
 });
-test('an automatic check from abroad never marks an India-only site as bad', () => {
-  for (const result of ['dead', 'moved', 'changed'] as const)
-    assert.equal(applyCheck(base, { result, by: 'auto' }, '2026-12-30', true).result, 'could-not-check');
+test('an automatic check from abroad never decides about an India-only site, good or bad', () => {
+  for (const result of ['ok', 'dead', 'moved', 'changed'] as const) {
+    const s = applyCheck(base, { result, by: 'auto' }, '2026-12-30', true);
+    assert.equal(s.result, 'could-not-check'); assert.equal(s.lastOpened, base.lastOpened);
+  }
   assert.equal(applyCheck(base, { result: 'not-opened', by: 'palana' }, '2026-12-30', true).result, 'not-opened');
 });
 test('a taken-over site hides, and stays hidden until the owner approves again', () => {

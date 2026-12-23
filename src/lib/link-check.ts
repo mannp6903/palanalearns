@@ -13,7 +13,8 @@ export function siteOf(host: string): string {
 }
 const plain = (u: string) => { const x = new URL(u); return bare(x.host) + x.pathname.replace(/\/+$/, '') + x.search; };
 
-const WALL = /just a moment|attention required|access denied|captcha|are you a robot|verify you are human|request rejected|forbidden|security check/i;
+// Pages that ask "are you a robot?" answer like a normal page, but nobody has seen the real one.
+const WALL = /client challenge|just a moment|one moment|checking your browser|ddos|request unsuccessful|incapsula|attention required|access denied|captcha|are you a robot|verify you are human|request rejected|forbidden|security check/i;
 const GONE = /\b404\b|page not found|not found|domain (is )?for sale|this domain/i;
 
 export function judge(url: string, a: Answer): Verdict {
@@ -22,6 +23,7 @@ export function judge(url: string, a: Answer): Verdict {
   if (a.status !== 200) return { result: 'could-not-check', note: `The site answers ${a.status}` };
   if (a.title && WALL.test(a.title)) return { result: 'could-not-check', note: `Blocked: ${a.title}` };
   if (a.title && GONE.test(a.title)) return { result: 'dead', note: `The page says: ${a.title}` };
+  if (!a.title) return { result: 'could-not-check', note: 'It answers, but the page has no name, so a person must look at it' };
   if (a.permanent && plain(url) !== plain(a.finalUrl)) return { result: 'moved', note: `Moved for good to ${a.finalUrl}` };
   return { result: 'ok', title: a.title, note: '' };
 }
@@ -41,6 +43,9 @@ export function believeNames(all: Verdict[]): Verdict[] {
   return all.map((v) => (v.noName ? { result: 'could-not-check', note: 'This computer cannot find most site names, so nothing is known about this link' } : v));
 }
 export const titleOf = (html: string): string | null => {
-  const t = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1].replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  // Some pages get their title later, by script. Then the name they give to other sites is used.
+  const named = (key: string) => [...html.matchAll(/<meta\b[^>]*>/gi)].map((m) => m[0]).find((m) => new RegExp(`(?:property|name)=["']?${key}["'\\s]`, 'i').test(m))?.match(/content=(?:"([^"]*)"|'([^']*)')/i)?.slice(1).find(Boolean);
+  const raw = [/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1], named('og:title'), named('application-name'), named('apple-mobile-web-app-title')].find((x) => x?.trim());
+  const t = raw?.replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
   return t ? t.slice(0, 120) : null;
 };

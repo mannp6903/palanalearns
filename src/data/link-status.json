@@ -20,9 +20,9 @@
  "read-along-by-google-website": {
   "checkedUrl": "https://readalong.google.com",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
   "title": null,
   "note": ""
  },
@@ -238,10 +238,10 @@
  "khan-academy-grammar": {
   "checkedUrl": "https://www.khanacademy.org/humanities/grammar",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
-  "title": "Client Challenge",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
+  "title": null,
   "note": ""
  },
  "storyweaver-hindi-reading-programme": {
@@ -265,19 +265,19 @@
  "khan-academy-gujarati-maths": {
   "checkedUrl": "https://gu.khanacademy.org/math",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
-  "title": "Client Challenge",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
+  "title": null,
   "note": ""
  },
  "khan-academy-hindi": {
   "checkedUrl": "https://hi.khanacademy.org",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
-  "title": "Client Challenge",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
+  "title": null,
   "note": ""
  },
  "khan-academy-india": {
@@ -409,9 +409,9 @@
  "phet-in-gujarati": {
   "checkedUrl": "https://phet.colorado.edu/gu/simulations/filter?type=html",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
   "title": null,
   "note": ""
  },
@@ -463,10 +463,10 @@
  "khan-academy-history-and-civics": {
   "checkedUrl": "https://www.khanacademy.org/humanities",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
-  "title": "Client Challenge",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
+  "title": null,
   "note": ""
  },
  "be-internet-awesome-google": {
@@ -895,19 +895,19 @@
  "bharat-skills": {
   "checkedUrl": "https://bharatskills.gov.in",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
-  "title": "Bharat Skills",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
+  "title": null,
   "note": ""
  },
  "national-career-service": {
   "checkedUrl": "https://www.ncs.gov.in",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
-  "title": "National Career Service",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
+  "title": null,
   "note": ""
  },
  "infosys-springboard": {
@@ -949,9 +949,9 @@
  "sugamya-pustakalaya": {
   "checkedUrl": "https://sugamyapustakalaya.org.in",
   "lastOpened": "2026-12-23",
-  "openedBy": "auto",
-  "lastTried": "2026-12-23",
-  "result": "ok",
+  "openedBy": "file",
+  "lastTried": null,
+  "result": null,
   "title": null,
   "note": ""
  },
