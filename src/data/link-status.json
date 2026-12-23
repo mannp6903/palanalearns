@@ -21,10 +21,10 @@
   "checkedUrl": "https://readalong.google.com",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "It answers, but the page has no name, so a person must look at it"
  },
  "gujarati-textbooks-std-1-to-8": {
   "checkedUrl": "https://gsstb.gujarat.gov.in/Home/gsstb/Std1to8",
@@ -239,10 +239,10 @@
   "checkedUrl": "https://www.khanacademy.org/humanities/grammar",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "Blocked: Client Challenge"
  },
  "storyweaver-hindi-reading-programme": {
   "checkedUrl": "https://storyweaver.org.in/en/foundational-literacy-programme/grades?language=hi&grade=1",
@@ -266,19 +266,19 @@
   "checkedUrl": "https://gu.khanacademy.org/math",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "Blocked: Client Challenge"
  },
  "khan-academy-hindi": {
   "checkedUrl": "https://hi.khanacademy.org",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "Blocked: Client Challenge"
  },
  "khan-academy-india": {
   "checkedUrl": "https://india.khanacademy.org",
@@ -303,9 +303,9 @@
   "lastOpened": "2026-12-23",
   "openedBy": "auto",
   "lastTried": "2026-12-23",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "Polypad – The Mathematical Playground",
-  "note": ""
+  "note": "The site answers 403"
  },
  "vande-gujarat": {
   "checkedUrl": "https://vande.gujarat.gov.in",
@@ -314,7 +314,7 @@
   "lastTried": "2026-12-23",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.234.162.26:443, timeou"
+  "note": "ETIMEDOUT: "
  },
  "gujarati-textbooks-std-9-to-12": {
   "checkedUrl": "https://gsstb.gujarat.gov.in/Home/gsstb/Std9to12",
@@ -323,7 +323,7 @@
   "lastTried": "2026-12-23",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.78.200.163:443, timeou"
+  "note": "ETIMEDOUT: "
  },
  "g-shala-app": {
   "checkedUrl": "https://play.google.com/store/apps/details?id=com.org.g_shala",
@@ -339,9 +339,9 @@
   "lastOpened": "2026-12-23",
   "openedBy": "auto",
   "lastTried": "2026-12-23",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "Gujarat Secondary and Higher Secondary Education Board, Gandhinagar",
-  "note": ""
+  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.gseb.org:443, timeout: 1"
  },
  "gcert": {
   "checkedUrl": "https://gcert.gujarat.gov.in",
@@ -350,7 +350,7 @@
   "lastTried": "2026-12-23",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.78.200.163:443, timeou"
+  "note": "ETIMEDOUT: "
  },
  "giet-gujarat": {
   "checkedUrl": "https://giet.gujarat.gov.in",
@@ -359,7 +359,7 @@
   "lastTried": "2026-12-23",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.78.200.163:443, timeou"
+  "note": "ETIMEDOUT: "
  },
  "diksha-app": {
   "checkedUrl": "https://play.google.com/store/apps/details?id=in.gov.diksha.app",
@@ -410,10 +410,10 @@
   "checkedUrl": "https://phet.colorado.edu/gu/simulations/filter?type=html",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "It answers, but the page has no name, so a person must look at it"
  },
  "arvind-gupta-toys-from-trash": {
   "checkedUrl": "https://www.arvindguptatoys.com/toys.html",
@@ -422,7 +422,7 @@
   "lastTried": "2026-12-23",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_SOCKET: other side closed"
+  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.arvindguptatoys.com:443,"
  },
  "olabs": {
   "checkedUrl": "https://www.olabs.edu.in",
@@ -438,9 +438,9 @@
   "lastOpened": "2026-12-23",
   "openedBy": "auto",
   "lastTried": "2026-12-23",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "Gujarat Council on Science and Technology (GUJCOST)",
-  "note": ""
+  "note": "ETIMEDOUT: "
  },
  "google-arts-culture": {
   "checkedUrl": "https://artsandculture.google.com",
@@ -464,10 +464,10 @@
   "checkedUrl": "https://www.khanacademy.org/humanities",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "Blocked: Client Challenge"
  },
  "be-internet-awesome-google": {
   "checkedUrl": "https://beinternetawesome.withgoogle.com",
@@ -546,9 +546,9 @@
   "lastOpened": "2026-12-23",
   "openedBy": "auto",
   "lastTried": "2026-12-23",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "Magic Bus India Foundation | Life Skills Education NGO",
-  "note": ""
+  "note": "Blocked: One moment, please..."
  },
  "spoken-tutorial-in-gujarati-iit-bombay": {
   "checkedUrl": "https://spoken-tutorial.org/tutorial-search/?search_foss=&search_language=Gujarati",
@@ -627,9 +627,9 @@
   "lastOpened": "2026-12-23",
   "openedBy": "auto",
   "lastTried": "2026-12-23",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "MIT App Inventor",
-  "note": ""
+  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 128.52.141.56:443, 128.52."
  },
  "codewithharry": {
   "checkedUrl": "https://www.youtube.com/@CodeWithHarry",
@@ -796,11 +796,11 @@
  "deeplearning-ai": {
   "checkedUrl": "https://www.deeplearning.ai",
   "lastOpened": "2026-12-23",
-  "openedBy": "file",
+  "openedBy": "auto",
   "lastTried": "2026-12-23",
-  "result": "could-not-check",
-  "title": null,
-  "note": "The site answers 403"
+  "result": "ok",
+  "title": "DeepLearning.AI: Start or Advance Your Career in AI",
+  "note": ""
  },
  "ibm-skillsbuild": {
   "checkedUrl": "https://skillsbuild.org",
@@ -896,19 +896,19 @@
   "checkedUrl": "https://bharatskills.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "It answers from abroad, but only a person in India can say that it opens"
  },
  "national-career-service": {
   "checkedUrl": "https://www.ncs.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "It answers from abroad, but only a person in India can say that it opens"
  },
  "infosys-springboard": {
   "checkedUrl": "https://infyspringboard.onwingspan.com",
@@ -950,10 +950,10 @@
   "checkedUrl": "https://sugamyapustakalaya.org.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": null,
-  "result": null,
+  "lastTried": "2026-12-23",
+  "result": "could-not-check",
   "title": null,
-  "note": ""
+  "note": "It answers, but the page has no name, so a person must look at it"
  },
  "kolibri": {
   "checkedUrl": "https://learningequality.org/kolibri/",
@@ -969,9 +969,9 @@
   "lastOpened": "2026-12-23",
   "openedBy": "auto",
   "lastTried": "2026-12-23",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "Kiwix - Home",
-  "note": ""
+  "note": "UND_ERR_SOCKET: other side closed"
  },
  "teaching-at-the-right-level": {
   "checkedUrl": "https://teachingattherightlevel.org",
@@ -980,6 +980,6 @@
   "lastTried": "2026-12-23",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_SOCKET: other side closed"
+  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: teachingattherightlevel.org:"
  }
 }
