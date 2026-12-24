@@ -101,7 +101,7 @@ const wide = (x: number) => (x <= 3 ? 'few' : x <= 6 ? 'some' : 'lots');
     ? <button type="button" class="option" data-option data-right={o.right ? '' : undefined} aria-label={t(lang, `pic.${o.pic}`)}><Pic name={o.pic} /></button>
     : <button type="button" class="option" lang="gu" data-option data-right={o.right ? '' : undefined}>{t(lang, o.key!)}</button>))}</div>}
   {lines && card.type === 'pick' && <div class="stack answers" data-options data-good={card.good ? sounds(lang, card.good) : undefined}>{options.map((o) => <div class="tile"><button type="button" class="tile-main" data-option data-right={o.right ? '' : undefined} data-hear={sounds(lang, o.key!)}><Pic name={o.pic!} /><span class="word">{t(lang, o.key!)}</span></button><Say lang={lang} keys={[o.key!]} /></div>)}</div>}
-  {(letters.length > 0 || pics.length > 0 || options.length > 0) && <p class="note" data-note role="status"></p>}
+  {(letters.length > 0 || pics.length > 0 || options.length > 0) && <p class:list={['note', card.type === 'pick' && card.good && t(lang, card.good).length > 30 && 'long']} data-note role="status"></p>}
 
   {card.type === 'speak' && <div class="say-card">{card.scene && <Scene name={card.scene} />}<div class="how"><Pic name={card.how === 'lion' ? 'sinh' : card.how === 'soft' ? 'saslu' : 'hathi'} /><p class="big-word" lang={other(lang, card.line)}>{t(lang, card.line)}</p></div>{card.mean && t(lang, card.mean) !== t(lang, card.line) && <p class="mean">{t(lang, card.mean)}</p>}
     <div class="pair"><button type="button" class="btn" data-said><Pic name="i-mouth" /><span>{t(lang, 'do.said')}</span></button><Say lang={lang} keys={['do.said']} /></div><p class="note" data-note role="status"></p></div>}

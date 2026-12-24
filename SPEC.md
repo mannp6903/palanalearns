@@ -579,6 +579,7 @@ Fix the cause of any failure, repeat until they pass, and show the output.
    - Progress stays after a refresh. Two animals keep separate progress.
    - The language switch works on every page.
    - No cookies. No other website contacted before a tap.
+   - Every lesson card fits on the screen, before and after an answer, so no hint is cut off. Tested at the four tightest screen heights (640, 641, 731 and 801px).
    - Every button at least 48px, with a picture and a word. The speaker shows when there is sound and hides when there is none.
    - Links older than 35 days, and links marked moved, changed, dead or not opened, are hidden on the phone, also on `/go/` pages and with the phone clock set back.
    - A video plays only after a tap, stops at its end, and does not lead anywhere else.

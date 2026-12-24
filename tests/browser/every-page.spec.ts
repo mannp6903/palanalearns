@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { doCard, pretendVoices, remember } from './helpers.ts';
@@ -27,13 +28,15 @@ share(CHILD_PAGES, 8).forEach((pages, i) => test(`buttons, text and Help, on eve
   expect(problems).toEqual([]);
 }));
 
+// 640 is a short phone. The pictures get bigger just above 640, 730 and 800 (src/styles/lesson.css), so these are the tightest heights of all.
+const HEIGHTS = [640, 641, 731, 801];
 // Many phones show only about 640px of a page. Nothing on a card may be out of sight, because a small child does not know how to scroll.
 share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).forEach((pages, i) => test(`every card fits on the screen, with Next in sight, on a short phone too (${i + 1} of 4) @online`, async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} });
   const problems: string[] = [];
   for (const p of pages) {
     await page.setViewportSize({ width: 360, height: 640 }); await page.goto(p);
-    for (const height of [640, 740]) { await page.setViewportSize({ width: 360, height }); problems.push(...(await page.evaluate((where) => {
+    for (const height of HEIGHTS) { await page.setViewportSize({ width: 360, height }); problems.push(...(await page.evaluate((where) => {
       const box = document.querySelector<HTMLElement>('.cards')!, cards = [...box.children] as HTMLElement[]; const out: string[] = [];
       for (const c of cards) {
         for (const x of cards) x.hidden = x !== c;
@@ -43,6 +46,43 @@ share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).for
       }
       return out;
     }, `${p} at ${height}px`))); }
+  }
+  expect(problems).toEqual([]);
+}));
+
+// The same after an answer: a hint or some praise comes under the card, and it must be readable to its last word.
+share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).forEach((pages, i) => test(`every hint after an answer fits on the screen, on a short phone too (${i + 1} of 4) @online`, async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} });
+  const problems: string[] = [];
+  for (const p of pages) {
+    const words = JSON.parse(readFileSync(`src/i18n/${p.startsWith('en/') ? 'en' : 'gu'}.json`, 'utf8')) as Record<string, string>;
+    // These come only after drawing or after a program has run, so they are written on the card here. All others come from real taps.
+    const later = { trace: ['yes.2', 'try.good'], memory: ['do.compare'], arrows: ['try.wall', 'try.more'] };
+    for (const height of HEIGHTS) {
+      await page.setViewportSize({ width: 360, height }); await page.goto(p);
+      problems.push(...(await page.evaluate(([where, hints]) => {
+        const box = document.querySelector<HTMLElement>('.cards')!, cards = [...box.children] as HTMLElement[], out: string[] = [];
+        // The starting game has no hints: a tap there leads on at once.
+        for (const c of cards.filter((x) => !x.classList.contains('card-game'))) {
+          for (const x of cards) x.hidden = x !== c;
+          const note = c.querySelector<HTMLElement>('[data-note]'), tap = (b?: Element | null) => (b as HTMLElement | null | undefined)?.click();
+          const look = () => {
+            const over = Math.max(box.scrollHeight - box.clientHeight, note ? Math.round(note.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom) : 0);
+            if (over > 1) out.push(`${where} card ${cards.indexOf(c) + 1} (${c.dataset.card}): ${over}px too tall with "${note?.textContent}"`);
+          };
+          for (const h of hints[c.dataset.card!] ?? []) { note!.textContent = h; look(); }
+          tap(c.querySelector('[data-option]:not([data-right])')); look();
+          for (const b of c.querySelectorAll('[data-option][data-right]')) { tap(b); look(); }
+          tap(c.querySelector('[data-said]')); look();
+          const order = c.querySelector<HTMLElement>('[data-order]');
+          if (order) {
+            const line = (JSON.parse(order.dataset.order!) as string[][])[0][1].split(' '), free = () => [...order.querySelectorAll<HTMLButtonElement>('.word-button')].filter((b) => !b.disabled);
+            for (const w of line) { tap(free().find((b) => b.textContent !== w)); look(); tap(free().find((b) => b.textContent === w)); look(); }
+          }
+        }
+        return out;
+      }, [`${p} at ${height}px`, Object.fromEntries(Object.entries(later).map(([k, v]) => [k, v.map((x) => words[x])]))] as const)));
+    }
   }
   expect(problems).toEqual([]);
 }));
