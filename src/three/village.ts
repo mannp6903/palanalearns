@@ -1,141 +1,251 @@
-// The 3D village behind the map buttons on Home. Everything is drawn by code: no model files, no pictures to download.
-// Only loaded when the phone can do it easily (src/client/village.ts). Limits: SPEC section 18.
+// The village on Home in 3D. The houses, the land and their light were made in Blender (scripts/models/) and stand ready in public/village/.
+// Here they are only shown and moved, so a cheap phone has almost nothing to work out: no lamps, no shadows to calculate.
+// Only loaded when the phone can do it (src/client/village.ts). Limits: SPEC section 18.
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, ExtrudeGeometry,
-  Group, HemisphereLight, IcosahedronGeometry, Matrix4, Mesh, MeshLambertMaterial, PerspectiveCamera, Scene, Shape, Vector3, WebGLRenderer,
+  BufferAttribute, BufferGeometry, CircleGeometry, ColorManagement, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
+  LinearSRGBColorSpace, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector3, WebGLRenderer, type Material,
 } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CAST, here, planted, pond } from './cast.ts';
+import { read, type Parts } from './glb.ts';
+import { REST, stepKite, stepTail, type Kite, type Room } from './kite.ts';
+import { KITE, project, RISE, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
 
-const INK = '#14274A', PINK = '#C4125F', MARIGOLD = '#FFB81C', FIELD = '#1E7B45', LEAF = '#4BAE62', LAKE = '#0B6E82', WATER = '#55B9DA', BROWN = '#8A5A34', CREAM = '#FFE9C2', WHITE = '#FFFFFF', GRASS = '#7CC878', ROAD = '#5E6B7A', RED = '#E4473B', GREY = '#8FA3B5', SHADE = '#5CB061';
-type At = { x?: number; y?: number; z?: number; turn?: number; tilt?: number; size?: [number, number, number] | number };
+ColorManagement.enabled = false; // our colours are colours of the screen already (glb.ts), so nothing is changed on the way
 
-/** Collects simple coloured shapes and makes one single mesh of them, so the phone draws them all at once. */
-class Pile {
-  private parts: BufferGeometry[] = [];
-  add(shape: BufferGeometry, colour: string, { x = 0, y = 0, z = 0, turn = 0, tilt = 0, size = 1 }: At = {}): this {
-    const g = shape.index ? shape.toNonIndexed() : shape;
-    const [sx, sy, sz] = typeof size === 'number' ? [size, size, size] : size;
-    g.applyMatrix4(new Matrix4().makeScale(sx, sy, sz));
-    g.applyMatrix4(new Matrix4().makeRotationZ(tilt)); g.applyMatrix4(new Matrix4().makeRotationY(turn)); g.applyMatrix4(new Matrix4().makeTranslation(x, y, z));
-    const c = new Color(colour), n = g.attributes.position.count, colours = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) colours.set([c.r, c.g, c.b], i * 3);
-    g.setAttribute('color', new BufferAttribute(colours, 3));
-    g.deleteAttribute('uv'); g.computeVertexNormals();
-    this.parts.push(g);
-    return this;
-  }
-  box(w: number, h: number, d: number, colour: string, at: At) { return this.add(new BoxGeometry(w, h, d), colour, { ...at, y: (at.y ?? 0) + h / 2 }); }
-  ball(r: number, colour: string, at: At) { return this.add(new IcosahedronGeometry(r, 1), colour, at); }
-  flat(r: number, colour: string, at: At) { const g = new CircleGeometry(r, 28); g.rotateX(-Math.PI / 2); return this.add(g, colour, at); }
-  roof(w: number, h: number, d: number, colour: string, at: At) {
-    const s = new Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath();
-    const g = new ExtrudeGeometry(s, { depth: d, bevelEnabled: false }); g.translate(0, 0, -d / 2);
-    return this.add(g, colour, at);
-  }
-  tree(x: number, z: number, s = 1) {
-    this.flat(1.5 * s, SHADE, { x: x + 0.3 * s, y: 0.03, z: z + 0.2 * s });
-    this.add(new CylinderGeometry(0.2 * s, 0.3 * s, 1.8 * s, 6), BROWN, { x, y: 0.9 * s, z });
-    this.ball(1.05 * s, FIELD, { x: x - 0.7 * s, y: 2.3 * s, z }).ball(1.05 * s, FIELD, { x: x + 0.7 * s, y: 2.4 * s, z: z - 0.2 * s });
-    return this.ball(1.15 * s, LEAF, { x, y: 3.1 * s, z: z + 0.2 * s });
-  }
-  mesh(): Mesh { return new Mesh(mergeGeometries(this.parts), new MeshLambertMaterial({ vertexColors: true, flatShading: true })); }
+export interface Village {
+  /** Triangles that are drawn now. */ triangles: number;
+  draw(now: number): void;
+  /** Size of the picture on the page (px), and how many dots of the screen to use for each. */ resize(w: number, h: number, dots: number): void;
+  /** The finger holds the kite and has moved it so far from its place (px). */ pull(x: number, y: number): void;
+  letGo(): void;
+  /** Where the kite is now, measured from its place (px), and how it leans (degrees, plus is to the right). */ kiteAt(): { x: number; y: number; turn: number };
+  /** The mouse is here (-1 to 1): the camera moves a hand's width, so the village looks deep. */ look(x: number, y: number): void;
+  flyTo(place: MapPlace): Promise<void>;
+  /** The camera is back at its place at once. */ home(): void;
+  /** Something nice happens when the child taps the picture at this spot (px). */ poke(x: number, y: number): void;
+  /** Places the child has not reached yet: a cloud lies over them. */ far(places: readonly MapPlace[]): void;
+  stop(): void;
+}
+export interface Wish { shape: Shape; /** A computer: fuller trees and grass. */ rich: boolean; /** Name of the child's animal, or null for a new child. */ animal: string | null; /** How far the child has come, 0 to 1: the kite flies a little higher. */ up?: number; /** Address of public/village/ */ from: string; /** Without kite and child: for the still picture (scripts/stills.ts). */ bare?: boolean }
+
+const HAZE = '.80, .91, .95';
+const FOG = `uniform float haze; varying float deep; vec3 far(vec3 c) { return mix(c, vec3(${HAZE}), clamp((deep - 46.) * .0125, 0., .55) * haze); }`;
+/** One program for everything solid. MAP: colours from a picture. Else: colours in the points. MANY: many copies, moved by the wind. */
+const SOLID_V = `
+varying float deep; uniform float time;
+#ifdef MAP
+varying vec2 at;
+#else
+attribute vec4 color; varying vec3 tint;
+#endif
+#ifdef MANY
+attribute vec4 spot; attribute vec2 way;
+#endif
+void main() {
+  vec3 p = position;
+#ifdef MAP
+  at = uv;
+#else
+  tint = color.rgb;
+#endif
+#ifdef BIRD
+  p.y += color.a * sin(time * 9. + way.y * 6.) * .5;
+#endif
+#ifdef MANY
+  float s = sin(way.x), c = cos(way.x);
+  p = vec3(c * p.x + s * p.z, p.y, c * p.z - s * p.x) * spot.w + spot.xyz;
+#ifndef BIRD
+  float f = spot.x * .34 + spot.z * .21, w = color.a * spot.w;
+  p.x += w * (sin(time * 1.15 - f) * .15 + .06 + sin(time * 3.1 - f * 2. + position.y * 2.) * .035);
+  p.z += w * cos(time * .9 - f) * .06;
+#endif
+#endif
+  vec4 v = modelViewMatrix * vec4(p, 1.); deep = -v.z; gl_Position = projectionMatrix * v;
+}`;
+const SOLID_F = `${FOG}
+#ifdef MAP
+uniform sampler2D map; varying vec2 at;
+#else
+varying vec3 tint;
+#endif
+void main() {
+#ifdef MAP
+  vec3 c = texture2D(map, at).rgb;
+#else
+  vec3 c = tint;
+#endif
+  gl_FragColor = vec4(far(c), 1.);
+}`;
+const WATER_V = 'varying vec3 at; varying float deep; void main() { at = position; vec4 v = modelViewMatrix * vec4(position, 1.); deep = -v.z; gl_Position = projectionMatrix * v; }';
+const WATER_F = `${FOG} varying vec3 at; uniform float time; uniform vec4 pond;
+void main() {
+  vec2 p = at.xz; float a = sin(p.x * 2.3 + time * .8 + sin(p.y * 3.1 - time * .5) * .8), b = sin(p.y * 7.5 - time * 1.3 + p.x * 1.2 + a * .7);
+  float edge = length((p - pond.xy) / pond.zw), wave = a * .5 + b * .5;
+  vec3 c = mix(vec3(.22, .62, .74), vec3(.52, .83, .92), .45 + .3 * wave + .25 * (pond.y - p.y) / pond.w);
+  c += smoothstep(.93, 1., sin(p.x * 11. + a * 2.) * sin(p.y * 17. - time * 2.) * .5 + .5 + wave * .06) * .5;
+  c = mix(c, vec3(1.), smoothstep(.90, .955, edge + wave * .012) * .45);
+  gl_FragColor = vec4(far(c), .84);
+}`;
+const SKY_V = 'varying vec2 at; void main() { at = position.xy; gl_Position = vec4(position.xy, .99999, 1.); }';
+/** The same colours as .hero in home.css, so nothing jumps when 3D comes. */
+const SKY_F = `varying vec2 at; uniform float low;
+void main() { float t = clamp((1. - at.y) / low, 0., 1.); vec3 c = mix(vec3(.553, .808, .945), vec3(.773, .914, .969), smoothstep(0., .6, t)); c = mix(c, vec3(.965, .965, .902), smoothstep(.55, 1., t)); gl_FragColor = vec4(c, 1.); }`;
+const SHADE_F = 'varying vec2 at; void main() { float d = length(at); gl_FragColor = vec4(.05, .17, .16, .34 * (1. - smoothstep(.25, 1., d))); }';
+const SHADE_V = 'varying vec2 at; void main() { at = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+
+const TURN = Math.PI / 180, smooth = (t: number) => t * t * (3 - 2 * t);
+
+async function get(address: string): Promise<Parts> {
+  const r = await fetch(address); if (!r.ok) throw new Error(`${r.status}`); return read(await r.arrayBuffer());
+}
+async function picture(address: string): Promise<Texture> {
+  const i = new Image(); i.src = address; await i.decode();
+  const t = new Texture(i); t.flipY = false; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true; return t;
 }
 
-// Each place is about 8 wide, stands on the ground and looks at the child.
-const school = () => {
-  const p = new Pile().flat(4.6, SHADE, { x: 0.3, y: 0.02, size: [1, 1, 0.5] }).box(7.4, 2.5, 2.8, CREAM, {});
-  p.box(8, 0.35, 3.4, LAKE, { y: 2.5 }).box(7, 0.35, 2.7, LAKE, { y: 2.85 }).box(2.4, 1.1, 0.5, CREAM, { y: 2.6, z: 1.3 }).roof(3.2, 1.3, 1, PINK, { y: 3.7, z: 1.3 });
-  p.add(new CylinderGeometry(0.42, 0.42, 0.12, 14).rotateX(Math.PI / 2), WHITE, { y: 3.25, z: 1.6 }).box(1.1, 1.8, 0.1, BROWN, { z: 1.45 });
-  for (const x of [-2.9, -1.6, 1.6, 2.9]) p.box(0.85, 0.9, 0.1, LAKE, { x, y: 1, z: 1.42 }).box(0.08, 0.9, 0.12, WHITE, { x, y: 1, z: 1.43 });
-  return p.tree(4.3, 0.6, 0.62).mesh();
-};
-const home = () => {
-  const p = new Pile().flat(3.4, SHADE, { x: 0.3, y: 0.02, size: [1, 1, 0.6] }).box(4.6, 2.3, 3, CREAM, {}).roof(6, 2.1, 3.8, PINK, { y: 2.3 });
-  p.box(1, 1.7, 0.1, BROWN, { z: 1.55 }).box(1.6, 0.18, 0.8, GREY, { z: 1.9 });
-  for (const x of [-1.5, 1.5]) p.box(0.85, 0.85, 0.1, LAKE, { x, y: 1, z: 1.52 }).box(0.08, 0.85, 0.12, WHITE, { x, y: 1, z: 1.53 });
-  p.ball(0.5, LEAF, { x: 2.8, y: 0.4, z: 1.5 }).ball(0.4, FIELD, { x: 3.4, y: 0.3, z: 1.2 });
-  // Water pots by the door
-  for (const [x, z] of [[-1.9, 2.1], [-2.5, 1.9]]) p.ball(0.3, '#C9763B', { x, y: 0.28, z }).add(new CylinderGeometry(0.16, 0.2, 0.2, 8), '#C9763B', { x, y: 0.6, z });
-  return p.tree(-3.4, -0.6, 0.95).mesh();
-};
-const lake = () => {
-  const p = new Pile().flat(3.5, '#DCC98F', { x: 0.6, y: 0.02, z: 0.5, size: [1, 1, 0.55] }).flat(3.2, WATER, { x: 0.6, y: 0.05, z: 0.5, size: [1, 1, 0.52] });
-  p.tree(-3.2, -0.6, 1.35);
-  p.box(2.2, 1.4, 1.5, WHITE, { x: 2.4, z: -2.3 }).roof(2.9, 0.9, 2, LAKE, { x: 2.4, y: 1.4, z: -2.3 }).box(0.6, 1, 0.1, GREY, { x: 2.4, z: -1.52 });
-  for (const x of [0.6, 1]) p.add(new CylinderGeometry(0.17, 0.2, 0.55, 8), '#CFDCE6', { x, y: 0.28, z: -1.7 });
-  p.flat(0.32, FIELD, { x: 2.2, y: 0.08, z: 0.9 }).add(new ConeGeometry(0.2, 0.36, 6), '#F08CB4', { x: 2.2, y: 0.24, z: 0.9 });
-  // A buffalo by the water
-  p.box(1, 0.6, 0.5, INK, { x: -1.6, y: 0.4, z: 2 }).box(0.42, 0.42, 0.36, INK, { x: -0.95, y: 0.72, z: 2 });
-  for (const [x, z] of [[-2, 1.85], [-2, 2.15], [-1.25, 1.85], [-1.25, 2.15]]) p.box(0.14, 0.42, 0.14, INK, { x, z });
-  for (const z of [1.8, 2.2]) p.box(0.1, 0.1, 0.34, '#CFDCE6', { x: -1, y: 1.1, z });
-  return p.mesh();
-};
-const stand = () => {
-  const p = new Pile().box(3.6, 0.16, 1.7, PINK, { x: -2.4, y: 2.2, z: -0.5 });
-  for (const x of [-4, -0.8]) p.box(0.14, 2.2, 0.14, INK, { x, z: -1.1 });
-  return p.box(2.6, 0.14, 0.6, BROWN, { x: -2.4, y: 0.62, z: -0.9 }).box(0.16, 0.62, 0.5, BROWN, { x: -3.4, z: -0.9 }).box(0.16, 0.62, 0.5, BROWN, { x: -1.4, z: -0.9 }).mesh();
-};
-const bus = () => {
-  const p = new Pile().box(4.4, 1.9, 1.7, RED, { y: 0.35 }).box(4.44, 0.22, 1.74, WHITE, { y: 1 }).box(4.2, 0.14, 1.5, '#F08C80', { y: 2.25 });
-  for (const x of [-1.5, -0.6, 0.3, 1.2]) p.box(0.7, 0.62, 0.06, '#D7F0FA', { x, y: 1.4, z: 0.86 });
-  p.box(0.06, 0.8, 1.3, '#D7F0FA', { x: 2.21, y: 1.25 }).box(0.08, 0.16, 0.3, MARIGOLD, { x: 2.22, y: 0.6, z: 0.5 });
-  for (const x of [-1.4, 1.4]) p.add(new CylinderGeometry(0.42, 0.42, 1.8, 12).rotateX(Math.PI / 2), INK, { x, y: 0.42 }).add(new CylinderGeometry(0.18, 0.18, 1.86, 8).rotateX(Math.PI / 2), '#CFDCE6', { x, y: 0.42 });
-  return p.mesh();
-};
-const duck = () => new Pile().ball(0.34, WHITE, { size: [1.25, 0.8, 0.9] }).ball(0.2, WHITE, { x: 0.36, y: 0.34 }).add(new ConeGeometry(0.08, 0.2, 5).rotateZ(-Math.PI / 2), MARIGOLD, { x: 0.62, y: 0.32 }).mesh();
-/** The land: grass, a round open field for the child and the kite, fields in rows, hills, and trees at the sides. */
-const land = () => {
-  const p = new Pile().add(new BoxGeometry(110, 0.1, 58), '#6DBB6B', { y: -0.05, z: 7 });
-  p.flat(4.2, GRASS, { y: 0.02, z: 1.6, size: [1.5, 1, 0.8] });
-  p.add(new IcosahedronGeometry(1, 2), '#A9D8A2', { x: -13, y: -1, z: -22, size: [14, 3.9, 3] }).add(new IcosahedronGeometry(1, 2), '#8FCB8B', { x: 12, y: -1, z: -22, size: [15, 3.4, 3] }).add(new IcosahedronGeometry(1, 2), '#9BD195', { x: 0, y: -1.2, z: -23, size: [10, 4, 3] });
-  for (let i = 0; i < 7; i++) p.box(13, 0.22, 0.5, i % 2 ? LEAF : '#A7C957', { x: 9.5, z: -18 + i * 1.15, turn: 0.05 });
-  for (const [x, z, s] of [[-15, -14, 0.8], [-9.5, -17, 0.7], [-4, -16, 0.8], [0.5, -18, 0.6], [16, -9, 0.8], [-13, -1, 0.7], [12.5, 0.5, 0.7]]) p.tree(x, z, s);
-  return p.mesh();
-};
+export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up = 0.5, from, bare = false }: Wish): Promise<Village> {
+  const [still, things, more, figure, land, walls] = await Promise.all([
+    get(`${from}${shape}.glb`), get(`${from}things.glb`), rich ? get(`${from}more.glb`) : null, animal ? get(`${from}animal-${animal}.glb`) : null,
+    picture(`${from}ground-${shape}.webp`), picture(`${from}town-${shape}.webp`),
+  ]);
+  let paper: WebGLRenderer; try { paper = new WebGLRenderer({ canvas, antialias: true, alpha: false }); } catch { throw Object.assign(new Error('This phone cannot draw in 3D'), { name: 'No3D' }); }
+  paper.outputColorSpace = LinearSRGBColorSpace; land.anisotropy = walls.anisotropy = Math.min(4, paper.capabilities.getMaxAnisotropy());
 
-export interface Place { id: 'home' | 'school' | 'lake' | 'bus'; box: DOMRect }
-export interface Village { triangles: number; draw(now: number): void; resize(places: Place[], frame: DOMRect): void; stop(): void }
-
-export function village(canvas: HTMLCanvasElement): Village {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  const scene = new Scene(), camera = new PerspectiveCamera(46, 1, 4, 90);
-  const eye = new Vector3(0, 13.5, 20), look = new Vector3(0, 0, 0.5);
-  const aim = (x: number) => { camera.position.set(x, eye.y, eye.z); camera.lookAt(look); };
-  scene.add(new HemisphereLight('#FFFFFF', '#A9D8A2', 2.1));
-  const sun = new DirectionalLight('#FFF3D6', 2); sun.position.set(-8, 16, 12); scene.add(sun);
-
-  const road = new Pile().box(60, 0.05, 2.4, ROAD, {}); for (let i = 0; i < 9; i++) road.box(1.3, 0.02, 0.18, WHITE, { x: -29 + i * 2.6, y: 0.05 });
-  const busMesh = bus(), duckMesh = duck(), roadMesh = road.mesh();
-  const groups = { school: new Group().add(school()), home: new Group().add(home()), lake: new Group().add(lake(), duckMesh), bus: new Group().add(stand(), busMesh, roadMesh) };
-  busMesh.position.set(1.9, 0.05, 1.3); roadMesh.position.set(25, 0, 1.4); roadMesh.scale.x = 1;
-  scene.add(land(), ...Object.values(groups));
-  // How wide each place is drawn, to make it as wide as its button.
-  const LIFT = { school: 0.2, home: 0.3, lake: 0.52, bus: 0.42 };
-  const wide = { school: 9, home: 8.2, lake: 8.4, bus: 9.2 };
-
-  const spot = new Vector3();
-  /** Where a point of the picture lies on the ground. */
-  const ground = (x: number, y: number) => { spot.set(x, y, 0.5).unproject(camera).sub(camera.position); return spot.multiplyScalar(-camera.position.y / spot.y).add(camera.position).clone(); };
-  const resize = (places: Place[], frame: DOMRect) => {
-    renderer.setSize(frame.width, frame.height, false);
-    camera.aspect = frame.width / frame.height; camera.updateProjectionMatrix(); aim(0); camera.updateMatrixWorld();
-    const nx = (x: number) => ((x - frame.left) / frame.width) * 2 - 1, ny = (y: number) => 1 - ((y - frame.top) / frame.height) * 2;
-    for (const { id, box } of places) {
-      const y = ny(box.bottom - box.height * LIFT[id]), at = ground(nx(box.left + box.width / 2), y);
-      const width = ground(nx(box.right), y).x - ground(nx(box.left), y).x;
-      groups[id].position.copy(at); groups[id].scale.setScalar(width / wide[id]);
-      // Turned a little towards the child, so the front can be seen.
-      groups[id].rotation.y = id === 'bus' ? 0 : -at.x * 0.02;
-    }
+  const view = VIEWS[shape], cast = CAST[shape], { spots, grow } = view, water = pond(shape), scene = new Scene(), eye = new PerspectiveCamera(view.fov, 1, 1, 200), stuff: { dispose(): void }[] = [land, walls];
+  const time = { value: 0 }, haze = { value: 1 };
+  const solid = (defines: Record<string, number>, map?: Texture) => new ShaderMaterial({ defines, uniforms: { time, haze, ...(map && { map: { value: map } }) }, vertexShader: SOLID_V, fragmentShader: SOLID_F });
+  const one = solid({}), many = solid({ MANY: 1 }), wings = solid({ MANY: 1, BIRD: 1 }); wings.side = 2;
+  const add = (shapeOf: BufferGeometry, m: Material, into: Group | Scene = scene) => { const o = new Mesh(shapeOf, m); o.frustumCulled = false; into.add(o); stuff.push(shapeOf, m); return o; };
+  const thing = (name: string, into?: Group) => add(things.meshes[name]!, one, into);
+  /** Many copies of one thing: x, y, z, size, turn (radians) and a number of its own for each. */
+  const crowd = (g: BufferGeometry, n: number, m = many) => {
+    const q = new InstancedBufferGeometry(); q.index = g.index; for (const k of ['position', 'color']) q.setAttribute(k, g.getAttribute(k));
+    const spot = new InstancedBufferAttribute(new Float32Array(n * 4), 4), way = new InstancedBufferAttribute(new Float32Array(n * 2), 2); q.setAttribute('spot', spot); q.setAttribute('way', way); q.instanceCount = n;
+    const mesh = add(q, m), put = (i: number, x: number, y: number, z: number, size: number, turn = 0, own = i) => { spot.setXYZW(i, x, y, z, size); way.setXY(i, turn, own); spot.needsUpdate = way.needsUpdate = true; };
+    return { mesh, put };
   };
-  const draw = (now: number) => {
-    const t = now / 1000;
-    aim(Math.sin(t * 0.45) * 0.7);
-    duckMesh.position.set(0.6 + Math.cos(t * 0.5) * 1.7, 0.2, 0.5 + Math.sin(t * 0.5) * 0.7); duckMesh.rotation.y = -t * 0.5 - Math.PI / 2;
-    busMesh.position.y = 0.05 + Math.abs(Math.sin(t * 5)) * 0.03;
-    renderer.render(scene, camera);
+
+  // ---- What never moves
+  const sky = new ShaderMaterial({ uniforms: { low: { value: shape === 'tall' ? 0.62 : 0.74 } }, vertexShader: SKY_V, fragmentShader: SKY_F, depthWrite: false, depthTest: false }); add(new PlaneGeometry(2, 2), sky).renderOrder = -9;
+  add(still.meshes.ground!, solid({ MAP: 1 }, land)); add(still.meshes.town!, solid({ MAP: 1 }, walls));
+  add(still.meshes.water!, new ShaderMaterial({ uniforms: { time, haze, pond: { value: [water.x, water.z, water.rx, water.rz] } }, vertexShader: WATER_V, fragmentShader: WATER_F, transparent: true, depthWrite: false })).renderOrder = 1;
+  for (const [name, a] of Object.entries(still.places)) {
+    const drawn = planted(shape, name, a, rich), c = crowd((more?.meshes[name] ?? things.meshes[name])!, drawn.length);
+    drawn.forEach((i, k) => c.put(k, a[i * 5]!, a[i * 5 + 1]!, a[i * 5 + 2]!, a[i * 5 + 4]!, a[i * 5 + 3]! * 2 * Math.PI));
+  }
+
+  // ---- Soft shadows under what moves
+  const shade = new ShaderMaterial({ vertexShader: SHADE_V, fragmentShader: SHADE_F, transparent: true, depthWrite: false }), disc = new CircleGeometry(1, 18).rotateX(-Math.PI / 2);
+  const under = (wide: number, deep: number, into: Group | Scene, x = 0, z = 0) => { const s = add(disc, shade, into); s.scale.set(wide, 1, deep); s.position.set(x + wide * 0.22, 0.03, z - deep * 0.2); s.renderOrder = 2; return s; };
+  const stand = (at: Point, turn = 0, size = 1) => { const g = new Group(); g.position.set(...at); g.rotation.y = turn * TURN; g.scale.setScalar(size); scene.add(g); return g; };
+
+  // ---- The bus: it waits at its stand, drives off to the right, and comes back from the left
+  const bus = stand(cast.bus.at, 0, cast.bus.size), body = thing('busbody', bus), wheels = [[-1.42, 1], [1.32, 1], [-1.42, -1], [1.32, -1]].map(([x, s]) => { const w = thing('wheel', bus); w.position.set(x!, 0.42, s! * 0.8); if (s! < 0) w.rotation.y = Math.PI; return w; });
+  under(2.9, 1.5, bus);
+  let away = -14, gone = 0; const far = shape === 'tall' ? 13 : 36, trip = shape === 'tall' ? 7 : 11; // seconds until the first trip, how far, how long
+  const drive = (t: number, dt: number) => {
+    away += dt; if (away > trip + 32) away = 0; const q = Math.min(Math.max(away / trip, 0), 1), half = q < 0.5 ? smooth(q * 2) ** 1.5 : 0;
+    const x = q < 0.5 ? half * far : -far * (1 - q * 2 + 1) ** 2.2, moved = x - gone; gone = x; bus.position.x = cast.bus.at[0] + x;
+    if (Math.abs(moved) < 3) wheels.forEach((w, i) => { w.rotation.z -= (i < 2 ? 1 : -1) * moved / (0.4 * cast.bus.size); });
+    const hum = q > 0 && q < 1; body.position.y = hum ? Math.sin(t * 21) * 0.012 : 0; body.rotation.z = hum ? Math.min(Math.max(moved * 0.25, 0), 0.02) : 0;
   };
-  const stop = () => { scene.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshLambertMaterial).dispose(); } }); renderer.dispose(); };
-  return { get triangles() { return renderer.info.render.triangles; }, draw, resize, stop };
+
+  // ---- Animals and people of the village
+  const cow = stand(cast.buffalo.at, cast.buffalo.turn, cast.buffalo.size); thing('buffalo', cow); const nod = thing('buffalohead', cow); let looks = 0;
+  const ducks = here(cast.ducks, rich).map(({ at: [start], size }) => { const g = stand([0, 0, 0], 0, size); thing('duck', g); return { g, start, dive: 0 }; });
+  const hens = here(cast.hens, rich).map(({ at, turn, size }, i) => { const g = stand(at, turn, size); under(0.3, 0.22, g); return { h: thing('hen', g), i }; });
+  const people = here(cast.people, rich).map(({ who, at, turn, size }, i) => { const g = stand(at, turn, size); under(0.34, 0.28, g); return { p: thing(who, g), i }; });
+  const flock = crowd(things.meshes.bird!, cast.birds, wings); let flight = 40;
+
+  // ---- Clouds: white ones that drift, and one over each place that is still to come
+  const white = here(cast.clouds, rich), clouds = crowd(things.meshes.cloud!, white.length + 4), over: MapPlace[] = ['school', 'lake', 'home', 'bus']; let covered: readonly MapPlace[] = [];
+  const cover = over.map(() => 0);
+
+  // ---- The child's animal with the spool, the string and the kite
+  const { wide, drop } = KITE[animal ? 'known' : 'fresh'], place = new Vector3(spots.kite[0], spots.kite[1] - drop + (up - 0.5) * RISE, spots.kite[2]), metre = project(shape, place.toArray() as unknown as Point).size, span = wide / metre;
+  const child = stand(spots.child, 0, animal ? (shape === 'tall' ? 1.42 : 1.3) : 1); under(animal ? 0.75 : 0.4, animal ? 0.5 : 0.25, child); if (figure) for (const g of Object.values(figure.meshes)) add(g, one, child);
+  const reel = thing('spool', child); reel.position.set(0, animal ? 0.72 : 0.22, animal ? 0.62 : 0); reel.scale.setScalar(animal ? 0.85 : 1.5); let hop = 0;
+  const paperKite = new Group(); scene.add(paperKite); paperKite.scale.setScalar(span); const sail = thing('kite', paperKite); sail.material = Object.assign(one.clone(), { side: 2 }); (sail.material as ShaderMaterial).uniforms = { time, haze: { value: 0 } }; stuff.push(sail.material);
+  const line = (points: number, colour: string) => {
+    const g = new BufferGeometry(), p = new BufferAttribute(new Float32Array(points * 6), 3), index: number[] = [];
+    for (let i = 0; i < points - 1; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+    g.setAttribute('position', p); g.setIndex(index);
+    const mesh = add(g, new ShaderMaterial({ vertexShader: 'void main() { gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `void main() { gl_FragColor = vec4(${colour}, 1.); }`, side: 2 }));
+    const lay = (at: { x: number; y: number; z: number }[], thick: number) => {
+      at.forEach((q, i) => { const a = at[Math.max(0, i - 1)]!, b = at[Math.min(points - 1, i + 1)]!, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, nx = (-dy / d) * thick, ny = (dx / d) * thick; p.setXYZ(i * 2, q.x + nx, q.y + ny, q.z); p.setXYZ(i * 2 + 1, q.x - nx, q.y - ny, q.z); });
+      p.needsUpdate = true;
+    };
+    return { mesh, lay };
+  };
+  const string = line(26, '.078, .153, .29'), cord = line(9, '.078, .153, .29'), bows = [2, 3, 5, 6, 8, 4].map((_, i) => add(things.meshes[i % 2 ? 'bow2' : 'bow1']!, sail.material)), piece = span * 0.082;
+  let kite: Kite = { ...REST }, hand: { x: number; y: number } | null = null, tail = Array.from({ length: 8 }, () => ({ x: place.x, y: place.y - span })), room: Room = { side: 4, up: 1, down: 5 };
+
+  if (bare) for (const o of [child, paperKite, ...bows, string.mesh, cord.mesh]) o.visible = false;
+
+  // ---- The camera
+  const eyeAt = new Vector3(...view.eye), lookAt = new Vector3(...view.look), nowEye = eyeAt.clone(), nowLook = lookAt.clone(), goEye = new Vector3(), goLook = new Vector3();
+  let mouse = { x: 0, y: 0 }, lean = { x: 0, y: 0 }, fly = 0, flying = false, there: (() => void) | undefined, w = 1, h = 1, last = 0, seconds = 0;
+  const FLIGHT = 0.7;
+
+  const village: Village = {
+    triangles: 0,
+    draw(now) {
+      const dt = last ? Math.min((now - last) / 1000, 0.12) : 0; last = now; seconds += dt; const t = (time.value = seconds);
+      drive(t, dt);
+      looks = Math.max(0, looks - dt); nod.position.set(0.86, 1.2, 0); nod.rotation.set(0, Math.sin(t * 0.4) * 0.25, looks ? 0.35 * Math.sin(Math.min(1, looks) * Math.PI * 0.5) : -0.18 + Math.sin(t * 0.8) * 0.12);
+      for (const { g, start, dive } of ducks) {
+        const a = start + t * 0.16, x = Math.cos(a) * water.rx * 0.6, z = Math.sin(a) * water.rz * 0.52;
+        g.position.set(water.x + x, -0.16 + Math.sin(t * 2.2 + start) * 0.02, water.z + z); g.rotation.set(0, Math.atan2(-Math.cos(a) * water.rz * 0.52, -Math.sin(a) * water.rx * 0.6), dive ? -Math.sin(Math.min(1, dive / 1.6) * Math.PI) * 1.25 : 0);
+      }
+      for (const d of ducks) d.dive = Math.max(0, d.dive - dt);
+      for (const { h: hen, i } of hens) { const q = (t * 0.7 + i * 1.7) % 4; hen.rotation.z = q < 1.4 ? -Math.abs(Math.sin(q * 6.7)) * 0.7 : 0; hen.rotation.y = Math.sin(t * 0.3 + i) * 0.5; }
+      for (const { p, i } of people) { p.rotation.z = Math.sin(t * 2.4 + i * 1.9) * 0.05; p.rotation.y = Math.sin(t * 0.7 + i) * 0.12; }
+      // Birds: a loose row that crosses the sky every now and then
+      flight += dt; const f = (flight % 46) / 15, side = shape === 'tall' ? 16 : 34;
+      for (let i = 0; i < cast.birds; i++) { const lag = Math.abs(i - 2) * 1.1; flock.put(i, -side + f * side * 2 - lag * 1.2, (shape === 'tall' ? 12.4 : 11) + f * 3 + Math.sin(t * 0.9 + i) * 0.35 + (i % 2) * 0.6, -16 + (i - 2) * 0.9, 1.25, 0.25, i); }
+      flock.mesh.visible = f < 1.15;
+      white.forEach(({ at: [x, y, z], size }, i) => { const reach = Math.abs(z) * 0.5 + (shape === 'tall' ? 12 : 44); clouds.put(i, ((x + reach + t * 0.16 * (1 + i * 0.2)) % (reach * 2)) - reach, y, z, size); });
+      over.forEach((p, i) => { cover[i] += ((covered.includes(p) ? 1 : 0) - cover[i]!) * Math.min(1, dt * 3 || 1); const [x, , z] = spots[p], g = grow[p]; clouds.put(white.length + i, x + Math.sin(t * 0.35 + i * 2) * 0.25, 2.7 * g + Math.sin(t * 0.5 + i) * 0.12, z - 1.2 * g, cover[i]! * 1.36 * g + 0.0001); });
+
+      kite = stepKite(kite, dt, t, hand, room); const kx = place.x + kite.x, ky = place.y + kite.y;
+      paperKite.position.set(kx, ky, place.z); paperKite.rotation.set(-0.12 + kite.vy * 0.02, kite.vx * 0.035 + Math.sin(t * 0.9) * 0.1, kite.roll);
+      const sin = Math.sin(kite.roll), cos = Math.cos(kite.roll), low = { x: kx + sin * span * 0.62, y: ky - cos * span * 0.62 };
+      tail = stepTail(tail, low, piece, dt || 0.12, t); cord.lay([low, ...tail].map((p) => ({ ...p, z: place.z })), 1.1 / (metre * h));
+      bows.forEach((b, i) => { const p = tail[i + 1]!, q = tail[i + 2] ?? p, o = tail[i]!; b.position.set(p.x, p.y, place.z + 0.05); b.rotation.set(0, Math.sin(t * 2 + i) * 0.5, Math.atan2(q.x - o.x, -(q.y - o.y))); b.scale.setScalar(span * 0.13 * (i % 2 ? 0.85 : 1)); });
+      hop = Math.max(0, hop - dt); const held = hand ? 1 : 0, jump = hop ? Math.abs(Math.sin(hop * 9)) * 0.45 * hop : 0;
+      child.position.y = jump; child.rotation.set(0, Math.sin(t * 0.8) * 0.06 + kite.x * 0.05, Math.sin(t * 1.6) * 0.02 - kite.x * 0.012 * (1 + held)); reel.rotation.x -= dt * (kite.vy * 1.4 + (hand ? 2 : 0));
+      const tx = kx + sin * span * 0.4, ty = ky - cos * span * 0.4, from3 = { x: child.position.x + 0.42 * child.scale.x, y: jump + reel.position.y * child.scale.y, z: spots.child[2] + reel.position.z * child.scale.z }, bend = 1.6 + Math.sin(t * 0.7) * 0.4 - kite.x * 0.15;
+      string.lay(Array.from({ length: 26 }, (_, i) => { const q = i / 25, r = 1 - q; return { x: from3.x * r * r + 2 * q * r * ((from3.x + tx) / 2 + bend) + tx * q * q, y: from3.y * r * r + 2 * q * r * ((from3.y + ty) / 2 - 0.8) + ty * q * q, z: from3.z * r + (place.z - 0.25) * q }; }), 1.0 / (metre * h));
+
+      lean.x += (mouse.x - lean.x) * Math.min(1, dt * 3); lean.y += (mouse.y - lean.y) * Math.min(1, dt * 3);
+      nowEye.copy(eyeAt); nowEye.x += lean.x * 0.55; nowEye.y -= lean.y * 0.3; nowLook.copy(lookAt);
+      if (flying) { fly = Math.min(1, fly + dt / FLIGHT); const q = smooth(fly); nowEye.lerp(goEye, q); nowLook.lerp(goLook, q); }
+      eye.position.copy(nowEye); eye.lookAt(nowLook); paper.render(scene, eye); village.triangles = paper.info.render.triangles;
+      if (flying && fly >= 1) { there?.(); there = undefined; }
+    },
+    resize(width, height, dots) {
+      w = width; h = height; paper.setPixelRatio(dots); paper.setSize(w, h, false); eye.aspect = w / h; eye.updateProjectionMatrix();
+      const m = 1 / metre, half = (w / h / 2) * m; room = { side: Math.max(1, half - span * 0.36), up: Math.max(0.5, (0.33 - 0.12) * m - span * 0.52), down: Math.min(place.y - 2.5 - span * 0.62, (shape === 'tall' ? 0.27 : 0.3) * m) };
+    },
+    pull(x, y) { hand = { x: x / (metre * h), y: -y / (metre * h) }; },
+    letGo() { hand = null; },
+    kiteAt: () => ({ x: kite.x * metre * h, y: -kite.y * metre * h, turn: -kite.roll / TURN }),
+    look(x, y) { mouse = { x, y }; },
+    flyTo(p) {
+      const [x, , z] = spots[p], g = grow[p]; goEye.set(x * 0.96, 4.6 * g, z + 10.5 * g); goLook.set(x, 1.5 * g, z - 2 * g);
+      fly = 0; flying = true; return new Promise((done) => { there = done; });
+    },
+    home() { flying = false; fly = 0; there = undefined; },
+    poke(px, py) {
+      const x = px / h - w / h / 2, y = py / h, near = (at: Point, r: number) => { const p = project(shape, at); return Math.hypot(p.x - x, p.y - y) < r; };
+      if (near([bus.position.x, 0.9, cast.bus.at[2]], 0.1) && (away < 0 || away > trip)) away = 0;
+      if (near([cast.buffalo.at[0], 0.6, cast.buffalo.at[2]], 0.06)) looks = 1.6;
+      for (const d of ducks) if (near(d.g.position.toArray() as unknown as Point, 0.05) && !d.dive) d.dive = 1.6;
+      if (near([spots.child[0], 1.4, spots.child[2]], 0.09)) hop = 1;
+      if (y < 0.55 && flight % 46 > 17) flight = 0;
+    },
+    far(places) { covered = places; },
+    stop() { for (const s of stuff) s.dispose(); paper.dispose(); paper.forceContextLoss(); },
+  };
+  return village;
 }
