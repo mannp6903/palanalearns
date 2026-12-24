@@ -94,8 +94,9 @@ jobs:
       - if: steps.which.outputs.address
         uses: actions/upload-pages-artifact@v5
         with: { path: dist }
-      - if: false # only for one run: GitHub loads it here, which proves that this version exists
-        uses: actions/deploy-pages@v5
+      - name: For one run only. Which headers does GitHub Pages send? (GitHub's own demo sites)
+        run: |
+          for u in https://pages.github.com/ https://octocat.github.io/ https://octocat.github.io/not/there/ http://octocat.github.io/ http://pages.github.com/; do echo "== $u"; curl -sS --max-time 20 -D - -o /dev/null "$u" || true; done
     outputs:
       address: ${{ steps.which.outputs.address }}
       mode: ${{ steps.which.outputs.mode }}
