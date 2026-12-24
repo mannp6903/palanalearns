@@ -4,7 +4,7 @@ import '../../../styles/make.css';
 import Page from '../../../layouts/Page.astro';
 import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
-import { bothLanguages, href, langOf, t } from '../../../lib/site.ts';
+import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
 export const getStaticPaths = bothLanguages;
 const lang = langOf(Astro.params.lang);
 ---
@@ -14,8 +14,8 @@ const lang = langOf(Astro.params.lang);
     <div class="ask"><h2>{t(lang, 'bat.play')}</h2><Say lang={lang} keys={['bat.play']} /></div>
     <div class="board-box"><p><span>{t(lang, 'bat.total')}</span><b data-total>0</b></p><p><span>{t(lang, 'bat.over')}</span><b data-over>0.0</b></p><p><span>{t(lang, 'bat.out')}</span><b data-outs>0</b></p></div>
     <ul class="balls" data-balls aria-hidden="true"></ul>
-    <div class="runs">{[0, 1, 2, 3, 4, 6].map((n) => <button type="button" data-run-ball={n}>{n}</button>)}</div>
-    <div class="pair out-row"><button type="button" class="btn" data-run-ball="-1"><Pic name="cricket" /><span>{t(lang, 'bat.out')}</span></button><Say lang={lang} keys={['bat.out']} /></div>
+    <div class="runs">{[0, 1, 2, 3, 4, 6].map((n) => <button type="button" data-run-ball={n} data-hear={sounds(lang, `num.${n}`)}>{n}</button>)}</div>
+    <div class="pair out-row"><button type="button" class="btn" data-run-ball="-1" data-hear={sounds(lang, 'bat.out')}><Pic name="cricket" /><span>{t(lang, 'bat.out')}</span></button><Say lang={lang} keys={['bat.out']} /></div>
     <p class="note" data-note role="status"></p>
     <div class="row"><span class="pair"><button type="button" class="btn small" data-undo-ball><Pic name="i-back" /><span>{t(lang, 'bat.undo')}</span></button><Say lang={lang} keys={['bat.undo']} /></span>
       <span class="pair"><button type="button" class="btn main small" data-end><Pic name="i-next" /><span>{t(lang, 'bat.end')}</span></button><Say lang={lang} keys={['bat.end']} /></span></div>
@@ -24,6 +24,7 @@ const lang = langOf(Astro.params.lang);
     <div class="ask"><h2>{t(lang, 'bat.ask')}</h2><Say lang={lang} keys={['bat.ask']} /></div>
     <div class="bars" data-bars role="img" aria-label={t(lang, 'bat.total')}></div>
     <div class="ask"><p>{t(lang, 'bat.sum')}</p><Say lang={lang} keys={['bat.sum']} /></div>
+    <div class="ask" data-short hidden><p>{t(lang, 'bat.short')}</p><Say lang={lang} keys={['bat.short']} /></div>
     <p class="figures" data-figures></p>
     <div class="runs answers" data-answers></div>
     <p class="note" data-sum-note role="status"></p>

@@ -56,7 +56,7 @@ const title = `stage${n}.title`;
       <div data-made-full hidden class="made-full"><canvas data-poster width="900" height="1120" role="img" aria-label={t(lang, 'made.title')} data-title={t(lang, 'made.title')} data-letters={JSON.stringify(ALL_LETTERS.map((l) => [l, t(lang, `letter.${l}`)]))}></canvas>
         <p>{t(lang, 'made.show')}</p>
         <div class="ask"><button type="button" class="btn main" data-keep><Pic name="i-save" /><span>{t(lang, 'made.save')}</span></button><Say lang={lang} keys={['made.save']} /></div></div></Fragment>}
-    {n === '4' && <Fragment><h3 class="made-name">{t(lang, 'made.exp')}</h3><HowTo lang={lang} done="experiment" steps={[1, 2, 3, 4].map((k) => [`exp${k}`, `made.exp.${k}`])} extra="made.exp.own" /></Fragment>}
+    {n === '4' && <Fragment><h3 class="made-name">{t(lang, 'made.exp')}</h3><HowTo lang={lang} done="experiment" steps={[1, 2, 3, 4].map((k) => [`exp${k}`, `made.exp.${k}`])} extra="made.exp.own" care="made.exp.safe" /></Fragment>}
     {maker && <Tile lang={lang} pic={maker[0]} word={maker[1]} href={href(lang, maker[2])} />}
   </section>
 

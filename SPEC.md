@@ -78,6 +78,12 @@ Six speakers side by side do not fit on a 360px phone, so:
 - **Playlist numbers** are only a number, with one speaker for the question above them.
 - **The kite on Home** is itself the one big button, with its speaker beside it.
 
+**New in Phase 3. The owner still has to agree to these** (`docs/review-list.md`, section 1):
+- **Choices with a picture and a word** (What do you love?, who and what in My own game, the two things in Teach the phone) say their word aloud when tapped, so they have no extra speaker. The question has one. A tap only chooses, and can be undone.
+- **Arrows in the puzzles** and the **runs of a ball** (0 to 6) in Cricket score are a sign or a number alone. Each one says its word or number when tapped.
+- **The squares of the field** in My own game are places for a tree. The line above them has a speaker, and a new tree says its word.
+- **The three numbers to choose from** in Cricket score stand alone, like answer pictures. The question has a speaker.
+
 ## 6. Look
 
 **Idea:** the sky over Palana on a kite day. Big open sky, one bright kite, a thin string that is also the path. The kite is the only thing that shouts. Everything else stays calm so a small child knows where to tap.
@@ -189,7 +195,7 @@ StoryWeaver has one Gujarati address for all levels, so its `/go/` page tells th
   - An item goes behind the door if its lowest age is above **4** in Stage 0, above **6** in Stages 1 to 3, Make and Explore (so Read Along, 5+, and the Std 1 textbook stay open), and above **10** in Stages 4 to 8.
   - Everything for 12 and over is behind it.
   - Everything marked "with an adult" is behind it, whatever the age.
-  - From Phase 3 there are **two doors**. The first has a lock and is for bigger children. The second has an adult on it and says "Call an adult first". Behind the second one is everything marked "with an adult", and everything that needs an account and can be used by children under 12.
+  - From Phase 3 there are **two doors**. The first has a cloud, like a place not reached yet on the map, and is for bigger children. The second has an adult on it and says "Call an adult first". Behind the second one is everything marked "with an adult", and everything that needs an account and can be used by children under 12.
   - **In Help with school there is no door.** The chosen Std decides: an item shows only if that Std is in its range. Items that need an account keep the adult sign.
   - The door says the age aloud, because a small child cannot read the sign. It says the lowest age behind it. From Phase 3 each link behind a door also shows and says its own age, because one door can hold links for different ages. The youngest come first.
 - Items marked "with an adult" or "with parent permission" (Teachable Machine, Machine Learning for Kids, OpenAI Academy) show the adult sign, and the door says "Call an adult first".
@@ -222,8 +228,8 @@ Eight pictures: games, videos, drawing, music, cricket, animals, stories, machin
 | Love | Our own project | Skill | Going further (links) |
 |---|---|---|---|
 | Games | Kite game, and "My own game": build a field, test it, let a friend play, make it better | Rules, logic, testing | Scratch |
-| Videos | "A one-minute film": choose a topic and three lines, film it with an adult's phone, show it at home | Speaking, planning | |
-| Drawing | "Moving pictures" with two pieces of paper | Order of steps | ScratchJr |
+| Videos | "A one-minute film": choose a topic and three lines, film it with an adult's phone, show it at home, one sentence in English too | Speaking, planning, English | |
+| Drawing | "A drawing that moves": a small pile of paper, one picture on each page | Order of steps | ScratchJr |
 | Music | "A tune with bowls": bowls with water, low and high sounds | Patterns, listening | Chrome Music Lab |
 | Cricket | "Cricket score": count a real game, then find the average | Maths, data | |
 | Animals | "Teach the phone": it learns to tell two drawn things apart | AI, observing | Teachable Machine (10+ with an adult) |
@@ -316,7 +322,7 @@ It teaches rules, testing and improving. No scores against others, no lives, no 
 
 | Stage | Lessons |
 |---|---|
-| 4 Science by doing | What floats, shadows, how water dries, turmeric that changes colour, a strong paper bridge, how a scientist works. **Only safe things from home:** no fire, no electricity, no medicine, an adult helps with turmeric, and the lesson says not to look at the sun |
+| 4 Science by doing | What floats, shadows, how water dries, turmeric that changes colour, a strong paper bridge, how a scientist works. **Only safe things from home:** no fire, no electricity, no medicine, an adult helps with turmeric, balloons and scissors, balloons stay away from small children, and the lesson says not to look at the sun and to go back into the shade |
 | 5 Phone and computer | Typing in Gujarati, typing in English, searching with an adult and checking in two or three places, first steps on a computer, **spotting a fake message** (safety lesson, with 1930 and 1098) |
 | 6 Make games and apps | Steps in order, repeating, if and then, finding mistakes, planning a game, three English words for Scratch |
 | 7 AI basics | What AI is, how it learns, when it is wrong, real or made by AI, what people do better |
@@ -327,7 +333,7 @@ It teaches rules, testing and improving. No scores against others, no lives, no 
 **No lesson tells a child to use an AI chatbot, and no lesson tells a child to leave school.** The ways after Std 10 all say: ask your teacher.
 
 **I made this:**
-- Stage 4: a balloon rocket on a string, in four steps, explained to someone at home. Or an experiment of the child's own.
+- Stage 4: a balloon rocket on a string, in four steps, with an adult, explained to someone at home. Or an experiment of the child's own.
 - Stage 5: **a letter** to someone in the family. The child chooses who, taps the beginnings of lines and types the rest. It stays on the phone and is read aloud at home. The page asks for no name.
 - Stage 6: **my own game.** Choose who and what, put trees on a field, test it, let a friend play, then change one thing. If trees block every way, the page says so kindly.
 - Stage 7: **teach the phone.** The child draws two things several times and the phone learns them. Then it guesses new drawings and the child says if it was right. Every answer becomes one more example. It runs only on this phone, without a camera and without internet. Its limits are part of the lesson.

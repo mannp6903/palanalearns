@@ -25,7 +25,7 @@ export const STAGE0_LESSONS: Lesson[] = [
     tell('telling', 'safe.body.6'), end('safe.body.7'), star,
   ] },
   { id: 'safe-phone', pic: 'phone', safety: true, cards: [
-    tell('phoneMask', 'safe.phone.1'), tell('phoneAsk', 'safe.phone.2'), tell('phoneCode', 'safe.phone.3'),
+    tell('phoneMask', 'safe.phone.1'), tell('phoneAsk', 'safe.phone.2'), { type: 'speak', line: 'safe.phone.3', how: 'loud', scene: 'phoneCode' },
     { type: 'pick', ask: 'safe.phone.4', scene: 'phoneAsk', options: [{ pic: 'telling', key: 'safe.phone.4a', right: true }, { pic: 'sendphoto', key: 'safe.phone.4b' }] },
     tell('meeting', 'safe.phone.5'), tell('telling', 'safe.phone.6'), end(null), star,
   ] },

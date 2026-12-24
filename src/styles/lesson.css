@@ -128,14 +128,17 @@ html:has(.lesson) { height: 100%; }
 .safe li { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 18px; padding: 6px 12px; line-height: 1.35; font-weight: 700; } .safe li .pic { width: 38px; flex: none; }
 .draft { text-align: center; }
 
+/* A card to say or do has a picture, a line and a button, so it needs the smaller picture sooner than the others. */
+@media (max-height: 780px) {
+  .say-card { gap: 2px; } .say-card > .scene { width: min(220px, 62vw); } .how .big-word { font-size: 30px; line-height: 1.3; }
+}
 /* Short screens (a small phone, or a phone with a tall browser bar): smaller pictures, so the button under them can be seen without scrolling. */
 @media (max-height: 700px) {
   .lesson .top { padding-block: 2px 0; } .lesson .top-item { min-height: 62px; }
   .card { gap: 6px; } .card .ask { min-height: 56px; }
-  .card > .scene { width: min(280px, 78vw); } .card-pick > .scene, .say-card > .scene { width: min(220px, 62vw); }
+  .card > .scene { width: min(280px, 78vw); } .card-pick > .scene { width: min(220px, 62vw); }
   .card-pick:has(.answers > :nth-child(3)) > .scene { display: none; }
   .order { gap: 4px; }
-  .say-card { gap: 2px; } .how .big-word { font-size: 30px; line-height: 1.3; }
   .paper canvas { width: 226px; } .how .pic { width: 60px; } .act-line { font-size: 23px; line-height: 1.35; margin: 2px 0; }
   .order-pic { width: 76px; } .mid-say { width: 52px; height: 52px; padding: 11px; } .line { min-height: 46px; font-size: 26px; } .word-button { min-height: 52px; }
   .safe { gap: 6px; } .safe ul { gap: 5px; } .safe li { padding-block: 4px; }

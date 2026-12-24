@@ -970,9 +970,7 @@
    "school"
   ],
   "nameKey": "link.gseb.name",
-  "warningKeys": [
-   "warn.dates"
-  ]
+  "warningKeys": []
  },
  {
   "id": "gcert",

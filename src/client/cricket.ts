@@ -2,7 +2,7 @@
 import { answers, average, BALLS, board, outs, overs, total } from '../lib/score.ts';
 import { $, all } from './choose.ts';
 import { finish, lastAnimal, load, save } from './store.ts';
-import { sayKeys, text } from './sound.ts';
+import { read, say, sayKeys, text } from './sound.ts';
 import { maybeRest } from './day.ts';
 
 const animal = lastAnimal();
@@ -17,7 +17,7 @@ function paint() {
   $('[data-balls]').replaceChildren(...now.map((b) => { const li = document.createElement('li'); li.textContent = b < 0 ? outWord : String(b); li.className = b < 0 ? 'out' : b >= 4 ? 'four' : ''; return li; }));
   $<HTMLButtonElement>('[data-undo-ball]').disabled = !balls.length;
 }
-all('[data-run-ball]').forEach((b) => { b.onclick = () => { balls.push(+b.dataset.runBall!); $('[data-note]').textContent = ''; keep(); paint(); }; });
+all('[data-run-ball]').forEach((b) => { b.onclick = () => { balls.push(+b.dataset.runBall!); $('[data-note]').textContent = ''; keep(); paint(); say(read(b, 'hear')); }; });
 $('[data-undo-ball]').onclick = () => { balls.pop(); keep(); paint(); };
 const screen = (name: string) => { all('[data-step]').forEach((s) => { s.hidden = s.dataset.step !== name; }); scrollTo(0, 0); };
 
@@ -41,6 +41,8 @@ $('[data-end]').onclick = () => {
     };
     return b;
   }));
+  // The board says 2.3 overs, the sum says 3. Tell the child why.
+  $('[data-short]').hidden = balls.length % BALLS === 0;
   screen('sum'); sayKeys('bat.ask');
 };
 $('[data-told]').onclick = () => { finish(animal, 'cricket'); $('[data-last-note]').textContent = text('yes.1'); sayKeys('yes.1'); maybeRest(15); };

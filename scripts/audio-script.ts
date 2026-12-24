@@ -13,16 +13,19 @@ const USE: Record<string, string> = {
   made: 'I made this', day: 'End of the day', go: 'Before an outside website', sign: 'Signs on links', video: 'Videos', link: 'Names of links', make: 'Make something', kite: 'Kite game', help: 'Help page', parents: 'Parents page', fact: 'Parents page. Record only after a school confirms it',
 };
 export const SILENT = /^(desk|test|pic|digit)\.|^site\.about$/;
-export function audioScript(gu: WordFile, en: WordFile): string {
-  const row = (n: number, key: string, lang: 'gu' | 'en', text: string) => `| ${n} | \`${lang}/${key}.m4a\` | ${text} | ${USE[key.split('.')[0]] ?? ''} | ${existsSync(`public/audio/${lang}/${key}.m4a`) ? 'yes' : 'no'} |`;
+/** The lines to record, in four lists. What a child who cannot read needs comes first. */
+function toRecord(gu: WordFile, en: WordFile) {
   const g = gujaratiLines(gu, en).filter(([k]) => !SILENT.test(k));
-  const e = Object.entries(gu).filter(([k, v]) => !SILENT.test(k) && spokenLang(v) === 'en');
-  const seconds = Math.round(g.reduce((s, [, v]) => s + 1 + v.length / 11, 0) / 60);
-  // What a child who cannot read needs comes first.
+  const minutes = Math.round(g.reduce((s, [, v]) => s + 1 + v.length / 11, 0) / 60);
   const early = (k: string) => /^(letter|word|num|line|do|yes|try|start|lesson|home|animals|animal|ui)\./.test(k);
   const next = (k: string) => /^(map|plan|stage[0-3]?|me|safe|story|eng|mean|made|tale|talk|day|skill|school|std)\./.test(k);
   const older = (k: string) => /^(stage[4-8]|sci|tool|type|code|ai|next|road|love|post|game|teach|bat|film|paper|future)\./.test(k);
-  const first = g.filter(([k]) => early(k)), second = g.filter(([k]) => next(k)), third = g.filter(([k]) => older(k)), later = g.filter(([k]) => !early(k) && !next(k) && !older(k));
+  return { all: g, minutes, first: g.filter(([k]) => early(k)), second: g.filter(([k]) => next(k)), third: g.filter(([k]) => older(k)), later: g.filter(([k]) => !early(k) && !next(k) && !older(k)) };
+}
+export function audioScript(gu: WordFile, en: WordFile): string {
+  const row = (n: number, key: string, lang: 'gu' | 'en', text: string) => `| ${n} | \`${lang}/${key}.m4a\` | ${text} | ${USE[key.split('.')[0]] ?? ''} | ${existsSync(`public/audio/${lang}/${key}.m4a`) ? 'yes' : 'no'} |`;
+  const { all: g, minutes, first, second, third, later } = toRecord(gu, en);
+  const e = Object.entries(gu).filter(([k, v]) => !SILENT.test(k) && spokenLang(v) === 'en');
   let n = 0;
   const head = '| No. | File name | Line | Where it is used | Recorded |\n|---|---|---|---|---|';
   return `# Audio to record
@@ -33,7 +36,7 @@ Made automatically by \`npm run audio-script\`. Do not edit by hand.
 
 How: a quiet room, one person, a warm and slow voice, phone about 20 cm from the mouth. One file for each line, saved with the exact file name below, in \`public/audio/\`.
 
-There are ${g.length} Gujarati lines, about ${seconds} minutes of speaking in all. **Record them in this order.** The first list (${first.length} lines) is for Home and all letters, words and numbers: a child who cannot read needs it most. The second (${second.length}) is for the map, today, Stages 0, 2 and 3 and Help with school. The third (${third.length}) is for Stages 4 to 8 and their projects, for children who can already read. The fourth (${later.length}) is for parents, help, Explore, links and the kite game. Record safety lessons (names that start with "safe.") only after a teacher or health worker has approved them.
+There are ${g.length} Gujarati lines, about ${minutes} minutes of speaking in all. **Record them in this order.** The first list (${first.length} lines) is for Home and all letters, words and numbers: a child who cannot read needs it most. The second (${second.length}) is for the map, today, Stages 0, 2 and 3 and Help with school. The third (${third.length}) is for Stages 4 to 8 and their projects, for children who can already read. The fourth (${later.length}) is for parents, help, Explore, links and the kite game. Record safety lessons (names that start with "safe.") only after a teacher or health worker has approved them.
 
 ## Gujarati, first: Home, letters, words, numbers
 
@@ -65,13 +68,21 @@ ${e.map(([k, v]) => row(++n, k, 'en', v)).join('\n')}
 The English pages use the same Gujarati recordings for the letters and words, and the phone's English voice for the rest.
 `;
 }
-/** The list of Gujarati lines inside docs/review-list.md, between the two marks. */
+/** The Gujarati lines and the size of the audio lists inside docs/review-list.md, each between its two marks. */
+const [AUDIO, AUDIO_END] = ['<!-- audio: made by npm run audio-script -->', '<!-- end of audio -->'];
 const [FROM, TO] = ['<!-- lines: made by npm run audio-script -->', '<!-- end of lines -->'];
 export function withLines(review: string, gu: WordFile, en: WordFile): string {
   const lines = gujaratiLines(gu, en).filter(([k]) => !/^(desk|test)\./.test(k));
   const groups = [...new Set(lines.map(([k]) => k.split('.')[0]))];
   const list = groups.map((g) => `**${{ ...USE, pic: 'Names of pictures, for children who use a screen reader' }[g] ?? g}**\n\n| Gujarati | Meaning |\n|---|---|\n${lines.filter(([k]) => k.split('.')[0] === g).map(([k, v]) => `| ${v} | ${k === 'ui.switch' ? 'Gujarati (the language button on English pages)' : en[k]} |`).join('\n')}`).join('\n\n');
-  return `${review.slice(0, review.indexOf(FROM))}${FROM}\n${lines.length} lines.\n\n${list}\n${review.slice(review.indexOf(TO))}`;
+  const { all, minutes, first, second, third, later } = toRecord(gu, en);
+  const audio = `- **First list: ${first.length} lines.** Home, all letters, words and numbers. A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
+- **Second list: ${second.length} lines.** The map, today, Stages 0, 2 and 3, and Help with school.
+- **Third list: ${third.length} lines.** Stages 4 to 8 and their projects. These are for children who can already read, so they can wait.
+- **Fourth list: ${later.length} lines.** Parents, Help, Explore, links and signs, and the kite game.
+- In all ${all.length} lines, about ${minutes} minutes of speaking. One afternoon is enough for five or six of these minutes, so plan about ${Math.ceil(minutes / 5.5)} afternoons.`;
+  const put = (text: string, from: string, to: string, middle: string) => `${text.slice(0, text.indexOf(from))}${from}\n${middle}\n${text.slice(text.indexOf(to))}`;
+  return put(put(review, FROM, TO, `${lines.length} lines.\n\n${list}`), AUDIO, AUDIO_END, audio);
 }
 if (import.meta.main) {
   const read = (f: string) => JSON.parse(readFileSync(f, 'utf8'));

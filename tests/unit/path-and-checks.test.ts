@@ -98,6 +98,17 @@ test('Teach the phone: it learns from three drawings of each, and knows nothing 
     for (let n = 6; n < 26; n++) { all++; if (guess(seen, look(draw[n % 2 ? b : a](n))) === n % 2) right++; }
   }
   assert.ok(right / all > 0.9, `${right} of ${all}`);
+  // After five right guesses the page says: "Draw it on its side, or only half of it." The phone must really go wrong with those, or the tip is not true.
+  let side = 0, half = 0;
+  for (const a of names) for (const b of names) if (a < b) {
+    const seen = [0, 1, 2, 3, 4, 5].map((n): [0 | 1, string] => [(n % 2) as 0 | 1, look(draw[n % 2 ? b : a](n))]);
+    for (let n = 6; n < 26; n++) {
+      const strokes = draw[n % 2 ? b : a](n), turned = strokes.map((s) => s.flatMap((_, i) => (i % 2 ? [] : [100 - s[i + 1], s[i]])));
+      let left = strokes.reduce((k, s) => k + s.length / 2, 0) / 2; const part = strokes.flatMap((s) => { const n2 = Math.max(0, Math.min(s.length / 2, Math.ceil(left))); left -= n2; return n2 ? [s.slice(0, n2 * 2)] : []; });
+      if (guess(seen, look(turned)) !== n % 2) side++; if (guess(seen, look(part)) !== n % 2) half++;
+    }
+  }
+  assert.ok(side / all > 0.15 && half / all > 0.15, `on its side ${side}, half ${half} of ${all}`);
   // Place and size do not matter, only the shape. A dot is not a drawing.
   const small = draw.hill(1).map((s) => s.map((v) => v / 2 + 20)); assert.ok(alike(look(small), look(draw.hill(1))) > 0.95);
   assert.ok(extent([[50, 50]]) < 25 && extent(draw.ball(1)) > 25); assert.equal(look([]).length, 256); assert.equal(guess([], look(draw.ball(1))), 0);
@@ -127,6 +138,10 @@ test('every lesson has 6 to 8 cards, ends with a surprise, and all its words and
     }
   }
   for (const s of Object.values(SCENES)) for (const p of [s.bg, ...s.on.map(([x]) => x)]) assert.ok(existsSync(`src/art/${p}.svg`), p);
+});
+test('every lesson of Stages 0 and 4 to 8 has something to say aloud or to do away from the phone', () => {
+  // SPEC 11b and 11c promise it. A card to type on the phone is not enough.
+  for (const l of LESSON_LIST.filter((x) => /^[04-8]$/.test(stageOf(x.id)))) assert.ok(l.cards.some((c) => ['say', 'speak', 'act'].includes(c.type)), l.id);
 });
 test('every question has a right answer, and never the same answer twice', () => {
   for (const l of LESSON_LIST) for (const c of l.cards) {

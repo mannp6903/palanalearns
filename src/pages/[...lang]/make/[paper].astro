@@ -10,6 +10,6 @@ const id = Astro.params.paper as string;
 ---
 <Page lang={lang} title={`paper.${id}`} path={`make/${id}/`} bank={['yes.1']}>
   <div class="ask"><h1>{t(lang, `paper.${id}`)}</h1><Say lang={lang} keys={[`paper.${id}`]} /></div>
-  <HowTo lang={lang} done={id} steps={[1, 2, 3, 4].map((n) => [`${id}${n}`, `paper.${id}.${n}`])} />
+  <HowTo lang={lang} done={id} steps={[1, 2, 3, 4].map((n) => [`${id}${n}`, `paper.${id}.${n}`])} care={id === 'toy' ? 'paper.toy.safe' : undefined} />
   <script>import '../../../client/how-to.ts';</script>
 </Page>

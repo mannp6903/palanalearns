@@ -105,6 +105,13 @@ test('my own game: choose, build, test, let a friend play, make it better. A fie
   await page.locator('[data-was=fun]').click(); await expect(page.locator('section[data-step=walls]')).toBeVisible(); await page.locator('[data-square="6"]').click(); await page.locator('[data-on]').click(); await solve(page.locator('section[data-step=test]')); await page.locator('[data-on]').click(); await page.locator('[data-was=fun]').click();
   await expect(page.locator('section[data-step=done]')).toBeVisible(); const s = await saved(page, 'mor'); expect(s.done).toEqual(['game']); expect(s.game).toEqual({ who: 3, goal: 4, blocks: [[0, 2], [2, 1]] });
   await page.reload(); await expect(page.locator('[data-step=who] [data-piece="3"]')).toHaveAttribute('aria-pressed', 'true');
+  // "Too hard" on a field without trees must not say "take away one tree".
+  const words = JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'));
+  for (const [blocks, key] of [[[], 'game.change'], [[[1, 1]], 'game.takeTree']] as const) {
+    await page.evaluate((b) => { const k = 'palana:a:mor', s = JSON.parse(localStorage.getItem(k)!); s.game.blocks = b; localStorage.setItem(k, JSON.stringify(s)); }, blocks as unknown as number[][]);
+    await page.reload(); for (let i = 0; i < 3; i++) await page.locator('[data-on]').click(); await solve(page.locator('section[data-step=test]')); await page.locator('[data-on]').click();
+    await page.locator('[data-was=hard]').click(); await expect(page.locator('[data-field-note]')).toHaveText(words[key]);
+  }
 });
 test('teach the phone: it learns from the drawings on this phone only, and a miss becomes one more example. No camera', async ({ page }) => {
   await page.addInitScript(() => { Object.defineProperty(navigator, 'mediaDevices', { get() { throw new Error('camera'); } }); }); const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
@@ -128,7 +135,12 @@ test('cricket: the score is kept while the phone is in a pocket, and the average
   await expect(page.locator('[data-total]')).toHaveText('14'); await expect(page.locator('[data-over]')).toHaveText('1.1'); await expect(page.locator('[data-outs]')).toHaveText('1');
   await page.locator('[data-end]').click(); await expect(page.locator('[data-known]')).toBeHidden(); await page.locator('[data-answers] button').filter({ hasNotText: /^7$/ }).first().click(); await expect(page.locator('[data-answers] .look')).toHaveText('7');
   await page.locator('[data-answers] button').filter({ hasText: /^7$/ }).click(); await expect(page.locator('[data-figures]')).toHaveText('14 ÷ 2 = 7'); await page.locator('[data-told]').click(); expect((await saved(page, 'mor')).done).toEqual(['cricket']);
+  // Eight balls: the last over is a short one, so the page says how it is counted. After twelve balls it says nothing.
+  await expect(page.locator('[data-short]')).toBeVisible();
   await page.locator('[data-new-match]').click(); await expect(page.locator('[data-total]')).toHaveText('0');
+  const spoken = async (n: number, word: string) => { await ball(n); await expect.poll(async () => (await said(page)).at(-1)?.text).toBe(word); };
+  for (const [n, word] of [[4, 'ચાર'], [0, 'શૂન્ય'], [-1, 'આઉટ']] as const) await spoken(n, word);
+  await ball(1, 1, 1); await page.locator('[data-end]').click(); await expect(page.locator('section[data-step=sum]')).toBeVisible(); await expect(page.locator('[data-short]')).toBeHidden();
 });
 test('film and plan: choose, keep, and done at home. The film page never asks to send it', async ({ page }) => {
   await pretendVoices(page); await at(page); await remember(page, 'mor', big());
@@ -141,6 +153,8 @@ test('projects without a phone: four steps, and "I made it"', async ({ page }) =
   await pretendVoices(page); await remember(page, 'mor', big());
   for (const p of ['flip', 'tune', 'toy']) { await page.goto(`make/${p}/`); await expect(page.locator('main ol > li')).toHaveCount(4); await page.locator(`[data-made-it=${p}]`).click(); await expect(page.locator('[data-made-note]')).not.toBeEmpty(); }
   expect((await saved(page, 'mor')).done).toEqual(['flip', 'tune', 'toy']);
+  // Scissors and balloons: the first thing on the page is the line about an adult.
+  for (const p of ['make/toy/', 'stage/4/', 'en/make/toy/', 'en/stage/4/']) { await page.goto(p); await expect(page.locator('.how-care')).toBeVisible(); await expect(page.locator('.how-care')).toContainText(p.startsWith('en') ? 'adult' : 'મોટાની'); await expect(page.locator('.how-care + .how-to')).toBeVisible(); }
 });
 test('when everything is done, Home still has something to make', async ({ page }) => {
   const all = [...ALL_LESSONS, 'hand', 'school', 'made', 'kite', 'story', 'talk', 'experiment', 'letter', 'game', 'teach', 'plan'];

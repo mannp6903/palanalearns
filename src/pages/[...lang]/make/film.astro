@@ -12,7 +12,7 @@ const lang = langOf(Astro.params.lang);
 type Item = [id: string, word: string, pic: string];
 const topics: Item[] = [['seed', 'sapling'], ['draw', 'i-pencil'], ['toy', 'heli'], ['game', 'lakhoti'], ['hands', 's-soap']].map(([id, pic]) => [id, `film.t.${id}`, pic]);
 const lines: Item[] = [['hello', 'hello'], ['need', 'i-check'], ['first', 'n3'], ['then', 'i-next'], ['end', 'i-star']].map(([id, pic]) => [id, `film.s.${id}`, pic]);
-const rules: [string, string][] = [['light', 'suraj'], ['steady', 'phone'], ['ask', 'ask'], ['minute', 'i-clock'], ['home', 'i-home']];
+const rules: [string, string][] = [['light', 'suraj'], ['steady', 'phone'], ['ask', 'ask'], ['minute', 'i-clock'], ['english', 'i-english'], ['home', 'i-home']];
 ---
 <Page lang={lang} title="film.title" path="make/film/" class="film-maker" bank={['film.topic', 'film.say', 'film.ready', 'yes.1']}>
   <h1 class="sr">{t(lang, 'film.title')}</h1>

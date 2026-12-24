@@ -65,7 +65,7 @@ function show(n: number, ...words: string[]) {
 for (const part of ['who', 'goal'] as const) all(`[data-step="${part}"] [data-piece]`).forEach((b) => { b.onclick = () => { game[part] = +b.dataset.piece!; keep(); paint(); say(read(b, 'hear')); }; });
 all('[data-square]').forEach((b, n) => { b.onclick = () => {
   const s = spot(n), i = tree(s);
-  if (i >= 0) game.blocks.splice(i, 1); else game.blocks.push(s);
+  if (i >= 0) game.blocks.splice(i, 1); else { game.blocks.push(s); say(read(b, 'hear')); }
   keep(); paint();
   if (!shortest(board())) { $('[data-field-note]').textContent = text('game.noway'); sayKeys('game.noway'); }
 }; });
@@ -73,7 +73,7 @@ all('[data-square]').forEach((b, n) => { b.onclick = () => {
 all('[data-was]').forEach((b) => { b.onclick = () => {
   const was = b.dataset.was!;
   if (better && was === 'fun') { show(5); maybeRest(15); return; }
-  better = true; const change = was === 'hard' ? 'game.takeTree' : 'game.addTree';
+  better = true; const change = was !== 'hard' ? 'game.addTree' : game.blocks.length ? 'game.takeTree' : 'game.change';
   show(2, change); $('[data-field-note]').textContent = text(change);
 }; });
 $('[data-on]').onclick = () => show(at + 1);

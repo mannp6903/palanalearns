@@ -17,7 +17,7 @@ const heard = (id: string) => sounds(lang, `${lang === 'gu' ? 'word' : 'pic'}.${
 const urls = JSON.stringify({ who: who.map(pictureUrl), goal: goal.map(pictureUrl), tree: pictureUrl('zaad') });
 const says = { who: 'game.who', goal: 'game.goal', walls: 'game.walls', test: 'game.test', friend: 'game.friend', done: 'game.done' };
 ---
-<Page lang={lang} title="game.title" path="make/game/" class="game-maker" bank={[...Object.values(says), 'game.noway', 'game.works', 'game.addTree', 'game.takeTree', 'try.wall', 'try.more', 'yes.1']}>
+<Page lang={lang} title="game.title" path="make/game/" class="game-maker" bank={[...Object.values(says), 'game.noway', 'game.works', 'game.addTree', 'game.takeTree', 'game.change', 'try.wall', 'try.more', 'yes.1']}>
   <h1 class="sr">{t(lang, 'game.title')}</h1>
   <div data-game={urls}>
     {([['who', who], ['goal', goal]] as const).map(([part, list], i) => <section data-step={part} hidden={i > 0}>
@@ -26,7 +26,7 @@ const says = { who: 'game.who', goal: 'game.goal', walls: 'game.walls', test: 'g
     </section>)}
     <section data-step="walls" hidden>
       <div class="ask"><h2>{t(lang, says.walls)}</h2><Say lang={lang} keys={[says.walls]} /></div>
-      <div class="field" data-field>{Array.from({ length: 16 }, (_, n) => <button type="button" data-square={n} aria-pressed="false" aria-label={`${t(lang, 'pic.zaad')} ${n + 1}`}></button>)}</div>
+      <div class="field" data-field>{Array.from({ length: 16 }, (_, n) => <button type="button" data-square={n} data-hear={heard('zaad')} aria-pressed="false" aria-label={`${t(lang, 'pic.zaad')} ${n + 1}`}></button>)}</div>
       <p class="note" data-field-note role="status"></p>
     </section>
     <section data-step="test" hidden>

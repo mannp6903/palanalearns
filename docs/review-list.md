@@ -1,6 +1,6 @@
 # Review list for the owner
 
-Updated at the end of every phase. Last update: Phase 3, 23 December 2026.
+Updated at the end of every phase. Last update: Phase 3, 24 December 2026.
 Use initials only, because this project is public.
 
 **The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
@@ -23,6 +23,8 @@ Use initials only, because this project is public.
 - [ ] **Question for you: StoryWeaver in English.** Your learning path uses StoryWeaver for English (Stage 3), but the resource file has only its Gujarati and Hindi pages. Please open the English story page yourself and add it to `docs/palana-resources.md`, or tell Claude to leave it out. Until then it is left out of Stage 3.
 
 - [ ] **Look at the picks for Explore (new, section 5b)** and say which ones you want to change, before they are final.
+- [ ] **Please agree: small changes to your button rule (new).** Your rule is a picture, a word and a speaker on every button. On a few new screens there is no room, so some buttons speak when they are tapped instead: the choices in "What do you love?", "My own game" and "Teach the phone", the puzzle arrows, and the runs in the cricket score. The squares of the field and the three answers in the cricket sum rely on the speaker of the line above them. The list is in `SPEC.md`, section 5. Yes, or change them?
+- [ ] **Please agree: our own projects come first (new).** Your plan had a Scratch game, a ScratchJr cartoon and a Chrome Music Lab tune as the projects for games, drawing and music. Now the site has its own project for each of these, which needs no other website, and Scratch, ScratchJr and Chrome Music Lab are the next step after it. The table is in `SPEC.md`, section 9. Yes, or change it?
 - [ ] **Question for you: joined letters.** No lesson teaches joined letters yet (such as સ્ત or ક્ય). The four stories are written without them. Do you want a few short lessons on joined letters? Say yes, and Claude plans them.
 
 ## 2. Try these on a real phone in Palana
@@ -84,7 +86,7 @@ A link needs two things: it opened (checked automatically, or by the helper in P
 | **New:** GeoGebra | Explore | Class 6+ | Yes, 23 Dec 2026, automatic |  | |
 | **New:** Polypad | Explore | 6+ | Yes, 23 Dec 2026, automatic |  | |
 | **New:** G-Shala (app) | Stage 4, Help with school | Std 1-12, needs an account | Yes, 23 Dec 2026, automatic | It needs a mobile number and the school ID | |
-| **New:** GSEB | Help with school | Std 10, 12 | Yes, 23 Dec 2026, automatic | Look for exam dates only here | |
+| **New:** GSEB | Help with school | Std 10, 12 | Yes, 23 Dec 2026, automatic |  | |
 | **New:** DIKSHA (website) | Stage 4 | Class 1-12 | Yes, 23 Dec 2026, automatic |  | |
 | **New:** Arvind Gupta, Toys from Trash | What do you love?, Explore | 6+ | Could not check. Helper in Palana |  | |
 | **New:** OLabs | Explore | Class 6-12 | Could not check. Helper in Palana |  | |
@@ -265,6 +267,11 @@ Five lessons: **my body, my phone, teasing, when I am sad, and (new) spot a fake
 
 If one word or picture changes later, they must approve that lesson again.
 
+**Please also ask them about these (new).** They are not safety lessons, but they are about safety:
+- [ ] **Balloon rocket** (Stage 4): "Do this with an adult. Keep balloons and broken pieces away from small children." Is that enough?
+- [ ] **Paper helicopter** (Make): "Ask an adult to help with the scissors." Is that enough?
+- [ ] **Shadows** (Stage 4): the child measures a shadow in the morning, at noon and in the evening, and then comes into the shade. Is this safe in the hot months, or should noon be left out?
+
 ### Words in Phase 3 that need a careful look (new)
 - [ ] **For a science teacher:** are the short facts in the six science lessons right for a child, and well said in Gujarati? For example: turmeric turns red with soap and stays yellow with lemon; a base and an acid (બેઇઝ, ઍસિડ).
 - [ ] **For a teacher of Std 9 to 12:** are the three ways after Std 10 (Std 11 and 12, ITI, diploma) and the word for each one right for Gujarat today?
@@ -275,7 +282,7 @@ If one word or picture changes later, they must approve that lesson again.
 Tick them on the page `check/`. If a line is wrong, send Claude the better line. These lists are made automatically, so do not write in them.
 
 <!-- lines: made by npm run audio-script -->
-1295 lines.
+1301 lines.
 
 **Name of the site**
 
@@ -626,6 +633,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | પાંચ પથ્થર લો. બે દૂર મૂકો. કેટલા રહ્યા? | Take five stones. Put two away. How many are left? |
 | વીસ દાણા ગણો. દસ દસની બે ઢગલી કરો. | Count twenty beans. Make two piles of ten. |
 | તમે કેવી રીતે ગણ્યું? ઘરે કોઈને સમજાવો. | How did you count? Explain it to someone at home. |
+| શૂન્ય | zero |
 
 **Figures. They are spoken as the number words**
 
@@ -985,7 +993,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | તમે ના ન કહી શક્યા હો, તો પણ તમારો વાંક નથી. | Even if you could not say no, it is not your fault. |
 | ફોનમાં બધા સાચું બોલતા નથી. | Not everyone on the phone tells the truth. |
 | અજાણ્યાને તમારો ફોટો, સરનામું કે શાળાનું નામ ન આપો. | Do not give a stranger your photo, address or school name. |
-| પાસવર્ડ કે ફોનમાં આવેલો કોડ કોઈને ન કહો. | Do not tell anyone a password or a code that comes on the phone. |
+| હું પાસવર્ડ કે કોડ કોઈને નહીં કહું! | I will never tell a password or a code! |
 | અજાણ્યા માણસ તમારો ફોટો માંગે. તમે શું કરશો? | A stranger asks for your photo. What will you do? |
 | મોટાને બતાવીશ | I will show an adult |
 | ફોટો મોકલીશ | I will send the photo |
@@ -1014,7 +1022,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | તમને મોટું ઇનામ મળ્યું છે! હમણાં જ આ લિંક અડો! | You have won a big prize! Tap this link right now! |
 | ખોટો | Fake |
 | સાચો | Real |
-| ખોટા મેસેજની નિશાની: ઇનામ, ઉતાવળ, બીક, કે કોડ માંગે. | Signs of a fake message: a prize, a hurry, fear, or it asks for a code. |
+| ઇનામ, ઉતાવળ, બીક કે કોડ? મેસેજ ખોટો હોઈ શકે! | A prize, a hurry, fear or a code? It may be fake! |
 | આવો મેસેજ આવે તો શું કરશો? | What will you do when this message comes? |
 | તમારું બૅન્ક ખાતું બંધ થશે. ફોનમાં આવેલો કોડ મોકલો. | Your bank account will close. Send the code that came on your phone. |
 | મોટાને બતાવીશ | I will show an adult |
@@ -1087,7 +1095,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | ધારો: બપોરે પડછાયો કેવો હશે? | Guess: what will the shadow be like at noon? |
 | ટૂંકો | Short |
 | લાંબો | Long |
-| એક લાકડી ઊભી કરો. સવારે, બપોરે અને સાંજે તેનો પડછાયો માપો. | Stand a stick in the sun. Measure its shadow in the morning, at noon and in the evening. |
+| એક લાકડી ઊભી કરો. સવારે, બપોરે અને સાંજે તેનો પડછાયો માપો. પછી છાંયડામાં આવી જાઓ. | Stand a stick in the sun. Measure its shadow morning, noon and evening. Then go into the shade. |
 | પડછાયો ક્યારે સૌથી ટૂંકો હતો? | When was the shadow shortest? |
 | સવારે | In the morning |
 | બપોરે | At noon |
@@ -1132,7 +1140,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | ફરી કરીને જોઈશ | I will do it again and look |
 | ખોટું લખીશ | I will write something untrue |
 | સરસ! જુદું થાય ત્યારે નવું શીખવા મળે છે. | Good! When it comes out different, we learn something new. |
-| મેં ધાર્યું હતું કે પાન તરશે. મેં જોયું કે પાન તર્યું. | I guessed: it will float. And it floated! |
+| મેં ધાર્યું હતું કે પાન તરશે. મેં જોયું કે પાન તર્યું. | I guessed the leaf would float. I saw it float. |
 | શાળાની ચોપડીમાંથી એક પ્રયોગ પસંદ કરો. શિક્ષકને પૂછો કે તે ઘરે થઈ શકે? | Choose an experiment from your school book. Ask your teacher if you can do it at home. |
 | આગ, વીજળી કે દવા સાથે ક્યારેય એકલા પ્રયોગ ન કરો. | Never experiment alone with fire, electricity or medicine. |
 
@@ -1268,7 +1276,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | શિક્ષકને પૂછીશ | I will ask my teacher |
 | તપાસ્યા વગર માની લઈશ | I will believe it without checking |
 | મશીન ભૂલ કરી શકે. હું તપાસીશ! | A machine can be wrong. I will check! |
-| એઆઈ સાચાં લાગે એવાં ખોટાં ફોટા, અવાજ અને વીડિયો બનાવી શકે છે. | AI can make false photos, voices and videos that look and sound real. |
+| એઆઈ સાચા લાગે એવા ખોટા ફોટા, અવાજ અને વીડિયો બનાવી શકે છે. | AI can make false photos, voices and videos that look and sound real. |
 | વીડિયોમાં હાથી ઊડે છે! તમે શું કરશો? | An elephant flies in a video! What will you do? |
 | વિચારીશ: આવું થઈ શકે? | I will think: can this happen? |
 | બધાંને મોકલી દઈશ | I will send it to everyone |
@@ -1306,7 +1314,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | સરસ! આ તમારી ખાસ આવડત બની શકે. | Good! This can become your special skill. |
 | તમને ગમે, તમને આવડે, અને લોકોને કામ લાગે. એવું કામ શોધો. | You like it, you can do it, and it helps people. Look for work like that. |
 | હું શીખી શકું છું. હું આગળ વધી શકું છું! | I can learn. I can move ahead! |
-| ત્રણ મોટાને પૂછો: તમે તમારું કામ કેવી રીતે શીખ્યા? | Ask three adults: How did you learn your work? |
+| તમે ઓળખતા હો એવા ત્રણ મોટાને પૂછો: તમે તમારું કામ કેવી રીતે શીખ્યા? | Ask three adults you know: How did you learn your work? |
 | આજે ન આવડે તે પણ શીખી શકાય. રોજ થોડું કરો. | You can also learn what you cannot do today. Do a little every day. |
 | ધોરણ 10 પછી ભણવાના ત્રણ મોટા રસ્તા છે. | After Std 10 there are three main ways to keep studying. |
 | ધોરણ 11 અને 12: વિજ્ઞાન, વાણિજ્ય કે વિનયન. | Std 11 and 12: science, commerce or arts. |
@@ -1366,6 +1374,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | હવે છોડો! રૉકેટ દોડશે. | Now let go! The rocket runs. |
 | ઘરે સમજાવો: હવા પાછળ જાય છે, તેથી ફુગ્ગો આગળ જાય છે. | Explain it at home: the air goes back, so the balloon goes forward. |
 | તમારો પોતાનો પ્રયોગ પણ બતાવી શકો. | You can also show your own experiment. |
+| મોટાની સાથે જ કરો. ફુગ્ગા અને તેના ટુકડા નાનાં બાળકોથી દૂર રાખો. | Do this with an adult. Keep balloons and broken pieces away from small children. |
 
 **Letter maker**
 
@@ -1407,6 +1416,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | એક ઝાડ ઉમેરો અને ફરી ચકાસો. | Add one tree and test again. |
 | એક ઝાડ હટાવો અને ફરી ચકાસો. | Take away one tree and test again. |
 | વાહ! તમે રમત બનાવી, ચકાસી અને સુધારી. રમત બનાવનારા આમ જ કરે છે. | Great! You made a game, tested it and improved it. Game makers work just like this. |
+| એક વસ્તુ બદલો અને ફરી ચકાસો. | Change one thing and test again. |
 
 **Teach the phone**
 
@@ -1425,11 +1435,11 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | ફોન કહે છે: | The phone says: |
 | સાચું | Right |
 | ખોટું | Wrong |
-| ફોને ભૂલમાંથી શીખ્યું. ફરી દોરો. | The phone learned from its mistake. Draw again. |
+| ફોન ભૂલમાંથી શીખ્યો. ફરી દોરો. | The phone learned from its mistake. Draw again. |
 | સરસ! ફરી એક દોરો. | Good! Draw one more. |
 | ફોને આટલું સાચું ઓળખ્યું | This many the phone got right |
 | ફોન અહીં ભૂલ્યો. વિચારો: કેમ? | The phone was wrong here. Think: why? |
-| ફોન એક પણ વાર ન ભૂલ્યો! ઊંધું કે બહુ નાનું દોરો. તો શું થાય? | The phone made no mistake! Draw upside down or very small. What happens then? |
+| ફોન એક પણ વાર ન ભૂલ્યો! આડું દોરો કે અડધું જ દોરો. તો શું થાય? | The phone made no mistake! Draw it on its side, or only half of it. What happens then? |
 | વધારે જુદાં જુદાં ઉદાહરણ આપો તો ફોન વધારે સારું શીખે. | With more and different examples, the phone learns better. |
 | હવે ઘરે કોઈને બતાવો. તેમને પણ દોરવા દો. | Now show someone at home. Let them draw too. |
 | મેં ઘરે બતાવ્યું | I showed it at home |
@@ -1456,6 +1466,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | મેં સરેરાશ સમજાવી | I explained the average |
 | નવી મૅચ | New match |
 | પહેલાં એક ઓવર રમો. | First play one over. |
+| છેલ્લી ઓવર અધૂરી હતી. તેને પણ એક ઓવર ગણીએ. | The last over was short. We count it as one over too. |
 
 **A one-minute film**
 
@@ -1463,7 +1474,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 |---|---|
 | એક મિનિટની ફિલ્મ | A one-minute film |
 | તમે શું શીખવશો? | What will you teach? |
-| છોડ કેવી રીતે વાવવો | How to plant a seed |
+| બી કેવી રીતે વાવવું | How to plant a seed |
 | ચિત્ર કેવી રીતે દોરવું | How to draw a picture |
 | કાગળનું રમકડું કેવી રીતે બનાવવું | How to make a paper toy |
 | રમત કેવી રીતે રમવી | How to play a game |
@@ -1481,6 +1492,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | એક મિનિટ પૂરતી છે. | One minute is enough. |
 | ફિલ્મ ફોનમાં જ રાખો. તેને ઘરે બતાવો, ઇન્ટરનેટ પર ન મૂકો. | Keep the film on the phone. Show it at home. Do not put it on the internet. |
 | મેં ઘરે ફિલ્મ બતાવી | I showed my film at home |
+| એક વાક્ય અંગ્રેજીમાં પણ બોલો. | Say one sentence in English too. |
 
 **Projects with paper and water**
 
@@ -1501,6 +1513,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | એક પાંખ આગળ અને એક પાછળ વાળો. | Fold one wing to the front and one to the back. |
 | નીચેનો ભાગ વાળીને એક ક્લિપ ભરાવો. | Fold the bottom part and put a paper clip on it. |
 | જમીન પર ઊભા રહો. હાથ ઊંચો કરીને છોડો. તે ગોળ ગોળ ફરે છે! પાંખ ટૂંકી કરો તો શું થાય? | Stand on the ground. Hold it up and let go. It spins! What happens if the wings are shorter? |
+| કાતર વાપરવા મોટાની મદદ લો. | Ask an adult to help with the scissors. |
 
 **My plan**
 
@@ -1796,7 +1809,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | ગણિતના ટુકડા | Maths blocks |
 | ચાલતા આલેખ | Graphs that move |
 | અંગ્રેજી વ્યાકરણ | English grammar |
-| મોટાં માટે અંગ્રેજી | English for teens |
+| મોટાં બાળકો માટે અંગ્રેજી | English for teens |
 | બીબીસી: અંગ્રેજી | BBC Learning English |
 | સંગીત બનાવો | Make music |
 | દુનિયાનાં સંગ્રહાલય | Museums of the world |
@@ -1812,7 +1825,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | Gujarati | Meaning |
 |---|---|
 | તમને શું ગમે છે? | What do you love? |
-| ગમે તે ચિત્રો અડો. એક કે વધારે. | Tap the pictures you like. One or more. |
+| તમને ગમતાં ચિત્રો અડો. એક કે વધારે. | Tap the pictures you like. One or more. |
 | તમારા માટે આ પ્રોજેક્ટ | Projects for you |
 | રમતો | Games |
 | વીડિયો | Videos |
@@ -1916,10 +1929,13 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 ## 7. Audio to record
 The full list, with the exact file name for each line, is in `docs/audio-script.md`. **Approve the lines before recording them**, so nobody records twice.
 
-- **First list: 271 lines.** Home, all letters, words and numbers. A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
-- **Second list: 216 lines.** The map, today, Stages 0, 2 and 3, and Help with school.
-- **Third list: 135 lines.** Parents, Help, the kite game, links and signs.
-- In all about 24 minutes of speaking. Plan four or five afternoons.
+<!-- audio: made by npm run audio-script -->
+- **First list: 285 lines.** Home, all letters, words and numbers. A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
+- **Second list: 249 lines.** The map, today, Stages 0, 2 and 3, and Help with school.
+- **Third list: 412 lines.** Stages 4 to 8 and their projects. These are for children who can already read, so they can wait.
+- **Fourth list: 227 lines.** Parents, Help, Explore, links and signs, and the kite game.
+- In all 1173 lines, about 56 minutes of speaking. One afternoon is enough for five or six of these minutes, so plan about 11 afternoons.
+<!-- end of audio -->
 - **Safety lessons:** record them only after the teacher or health worker has approved them.
 - The two scholarship lines wait until a school confirms the amounts.
 - Nothing is recorded yet.

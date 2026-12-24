@@ -34,7 +34,7 @@ const PLACES: Record<string, string[]> = {
 const WARNINGS: Record<string, string[]> = {
   'gujarati-lexicon': ['ads'], 'learnenglish-teens-british-council': ['paid'], 'spoken-tutorial-in-gujarati-iit-bombay': ['computer'], scratchjr: ['big'],
   scratch: ['share'], 'code-org-now-codeai': ['codeGu'], 'skill-india-digital-hub-soar-ai-courses': ['soar'], 'cs50x-harvard': ['free'],
-  gseb: ['dates'], 'state-examination-board-gujarat': ['dates'], 'g-shala-app': ['id'], 'global-digital-library': ['gujarati'],
+  'state-examination-board-gujarat': ['dates'], 'g-shala-app': ['id'], 'global-digital-library': ['gujarati'],
   'teachable-machine': ['camera'], 'machine-learning-for-kids': ['share'],
 };
 

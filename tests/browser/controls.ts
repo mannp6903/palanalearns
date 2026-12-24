@@ -21,6 +21,7 @@ export const problemsOn = (page: Page, where: string): Promise<string[]> => page
     // Answers and choices are pictures or letters by themselves: a word or a speaker on them would give the answer away.
     // Also things to count, the four small pictures of the child's story, and the class number a child knows from school.
     // The arrows, the squares of the child's own field and the runs of a ball are signs by themselves. They have a name for screen readers.
+    if (e.matches('[data-arrow], [data-square], [data-run-ball], [data-love], [data-piece], [data-thing]') && !texts(e, 'data-hear').some(Boolean)) out.push(`${path}: says nothing when it is tapped "${name(e)}"`);
     if (e.matches('[data-arrow], [data-dir], [data-square], textarea, [data-run-ball]:not(.btn), [data-answers] button')) continue;
     if (e.matches('.say, [data-option], [data-meet], [data-video]:not(.open), [data-shape], [data-colour], [data-read-all], input, .path a, .numbers a, [data-count] button, [data-frame], [data-pick]')) continue;
     if (!e.querySelector('svg, img')) out.push(`${path}: no picture "${name(e)}"`);
