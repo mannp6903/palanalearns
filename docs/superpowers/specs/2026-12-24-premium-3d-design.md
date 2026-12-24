@@ -1,0 +1,60 @@
+# Premium look with real 3D: design
+
+The owner approved this design on 24 December 2026 ("Go ahead, start with the 3D village on Home").
+
+## Why
+Any parent, teacher or visitor should trust Palana Learns at first sight and feel proud of Palana, as with the site of a top university. Children should want to touch it. It must stay as light, safe and free as before.
+
+## What we found
+- On a computer the site is a narrow phone strip with empty blue on both sides. This hurts the premium feeling most.
+- The 3D village was made of plain blocks. A new child never saw it.
+- Heavy 3D is slow on cheap phones, so phones need a lighter version of the same scene.
+
+## Three parts. Stop after each one and wait for the owner
+1. **The village on Home** (this part). Warm sunlight, soft shadows, moving trees, water, animals and a bus. The child pulls the kite with a finger. Tapping a place makes the camera fly there. On a computer the village fills the whole screen.
+2. **The whole site.** Every page gets a computer layout, better type and spacing, and smooth movement between pages.
+3. **The lessons.** About 12 models to turn with a finger, and a 3D celebration at the end of each stage.
+
+## Part 1: what the visitor sees
+- **One scene** from the top of the page to the end of the map: sky, kite, village. The buttons stand on it. Before, sky and map were two different pictures.
+- **A still picture first.** It is a photograph of the same 3D scene, taken by our own script. It shows at once on every phone, also on weak ones. On a strong phone the moving scene fades in over it, at exactly the same place.
+- **A new child** sees the big kite with "Play" over the village. A child who was here before also sees the four places and their own animal, now as a 3D figure that holds the string.
+- **Things to touch:** the kite (pull it, let go, it flies back), the four places (the camera flies there, then the page opens), and small surprises: the bus drives off and comes back, the duck dips, the buffalo lifts its head, birds fly out of the big tree. Nothing counts, nags or repeats by itself to keep a child here.
+- **Clouds** float over places that this child has not reached, as before.
+- **On a computer** the village fills the screen, and the mouse moves the view a little. Under it, "Today" and the other buttons stand side by side.
+
+## Goals and limits
+| | Phone | Computer |
+|---|---|---|
+| Polygons in view | under 25,000 | under 150,000 |
+| Speed | 30 frames a second on a cheap Android phone | 30 or more |
+| One 3D file | at most 1 MB | at most 1 MB |
+| Home before 3D | under 200 KB, picture included | the picture may be larger |
+
+- Weak phone, data saver, slow line or "reduce motion": the still picture stays. Everything works without 3D.
+- Before the scene gives up on a slow phone, it first draws fewer dots. Only then the still picture returns.
+- 3D never waits in front of the page: it loads after the page is ready.
+
+## Never
+- Kites near roofs, roads or wires, glass thread, kite cutting. No electric wires in the picture at all.
+- Religious or political symbols, real names, real photos, letters or words inside the models (they could not be approved line by line).
+- New Gujarati lines, where it can be avoided. Lines already checked stay as they are.
+- Other people's code, fonts or models on the page.
+
+## Ways we considered
+1. **Our own models made in Blender, with light baked into them** (chosen). Looks like Gujarat, belongs to us, and is quick on phones because the light is already painted on. Costs the most work.
+2. **Ready-made free models.** Quicker, but it would look like any other site, and every model needs a credit.
+3. **A film instead of 3D.** Looks good, but cannot be touched and uses far more data.
+
+## How it is made (Claude's calls)
+- `scripts/models/` holds Python programs for Blender. They build every model, bake sun and shadow, and write `public/village/`. Blender runs only on Claude's computer. The site and GitHub need only the finished files.
+- Files are plain glTF with small numbers (KHR_mesh_quantization), because our safety rule (CSP) forbids WebAssembly.
+- Three.js draws them with materials that need no light, so a phone has little to do.
+- `src/three/view.ts` holds the camera and the place of every button. The page, the still picture and the 3D scene all use the same numbers, so they always fit.
+- One layout for tall screens and one for wide screens. Computers load an extra file with grass, leaves and flowers.
+
+## Photos of the real Palana
+The owner may send pictures of the school, lake, dairy and bus stand without people. They never go into this project. Until then it is a typical Gujarati village, and each place is its own program, so one place can be changed alone.
+
+## How we know it is right
+All checks of `SPEC.md` section 20, plus: number of polygons for phone and computer, size of every file, the buttons stand on their places at every width, the kite can be pulled and still opens the lesson with one tap, going back never shows a stuck camera, and pictures of every state looked at by eye. Speed on a real phone and the feeling of it can only be checked by a person.
