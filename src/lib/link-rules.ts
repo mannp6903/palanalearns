@@ -19,7 +19,8 @@ const BAD = ['changed', 'dead', 'moved', 'not-opened'] as const;
 export type Bad = (typeof BAD)[number];
 const isBad = (r: unknown): r is Bad => (BAD as readonly unknown[]).includes(r);
 export const badMarks = (s: Status): Partial<Record<Bad, string>> => s.bad ?? (isBad(s.result) ? { [s.result]: s.lastTried ?? '' } : {});
-const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
+/** A day that is really in the calendar, written like 2026-12-31. */
+export const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 
 /** What the owner's approval stores for one watched video: its number and its id, so a swapped video is not approved. */
 export const videoMark = (n: number, id: string) => `${n}:${id}`;

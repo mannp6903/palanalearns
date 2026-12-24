@@ -3,6 +3,7 @@
 import { cardKeys, cardPictures } from '../lessons/children/index.ts';
 import type { Lesson } from '../lessons/children/types.ts';
 import { SCENES } from '../lessons/scenes.ts';
+import { isDate } from './link-rules.ts';
 import { fingerprint, hasGujarati, lineApproved, type LineApproval, type WordFile } from './words.ts';
 
 export interface SafetyApproval { approvedBy: string; approvedOn: string; role: string; approvedVersion: string }
@@ -18,7 +19,7 @@ export function safetyVersion(l: Lesson, gu: WordFile, en: WordFile, picture: (n
   return fingerprint(JSON.stringify([l.cards, safetyKeys(l).map((k) => [k, gu[k], en[k]]), scenes, pics.map((p) => [p, picture(p)])]));
 }
 export const safetyApproved = (a: SafetyApproval | undefined, version: string): boolean =>
-  !!a?.approvedBy?.trim() && /^\d{4}-\d{2}-\d{2}$/.test(a.approvedOn ?? '') && ROLES.includes(a.role) && a.approvedVersion === version;
+  !!a?.approvedBy?.trim() && isDate(a.approvedOn) && ROLES.includes(a.role) && a.approvedVersion === version;
 /** Both approvals. Only then a child may see the lesson on the live site. */
 export const safetyReady = (l: Lesson, version: string, approval: SafetyApproval | undefined, lines: Record<string, LineApproval>, gu: WordFile): boolean =>
   safetyApproved(approval, version) && safetyKeys(l).every((k) => !hasGujarati(gu[k]) || lineApproved(gu[k], lines[k]));

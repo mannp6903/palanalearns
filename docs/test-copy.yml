@@ -1,6 +1,6 @@
 # The TEST site on an address of its own, after the live site has taken the address of the main project.
 # This file does nothing here. The owner copies it into a second, empty project on GitHub:
-# docs/launch-checklist.md, step B5, says how.
+# docs/launch-checklist.md, step C1, says how.
 # It takes the newest version of the main project (or of one branch, to try a change before the children get it), builds the TEST site (with the check desk) and publishes it.
 # It has no timer: press "Run workflow" before the helper in Palana starts the monthly check.
 name: Test site

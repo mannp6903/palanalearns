@@ -81,6 +81,20 @@ test('live builds', { concurrency: 2 }, async (t) => {
       }
       assert.ok(existsSync(`${r.dir}/lesson/safe-sad/index.html`)); assert.ok(existsSync(`${r.dir}/lesson/me-ask/index.html`));
     }),
+    t.test('an older version, published again, loses everything that the owner took back since then', async () => {
+      const old = everythingApproved(), now = structuredClone(old); old.links[PLAYLIST].watchedVideos = ['1:aaaaaaaaaaa', '3:ccccccccccc']; now.links[PLAYLIST].watchedVideos = ['3:ccccccccccc'];
+      delete now.safety['safe-body']; now.facts = {}; delete now.lines['letter.ma']; // one normal line waits, which is why the older version is built
+      const r = await build('older', { PALANA_APPROVALS: save(old), PALANA_NEWEST_APPROVALS: save(now) });
+      assert.equal(r.code, 0, r.text); assert.equal(existsSync(`${r.dir}/lesson/safe-body`), false); assert.ok(existsSync(`${r.dir}/lesson/safe-sad/index.html`));
+      for (const { f, html } of pages(r.dir)) assert.doesNotMatch(html, /safe-body|50,000|25,000|embed\/aaaaaaaaaaa/, f);
+      assert.match(readFileSync(`${r.dir}/go/${PLAYLIST}/index.html`, 'utf8'), /embed\/ccccccccccc/);
+    }),
+    t.test('a link whose name is not approved stays away, and never stops the site', async () => {
+      const a = everythingApproved(); delete a.lines[`link.${STORY}.name`];
+      const r = await build('name', { PALANA_APPROVALS: save(a) });
+      assert.equal(r.code, 0, r.text); assert.equal(existsSync(`${r.dir}/go/${STORY}`), false);
+      for (const { f, html } of pages(r.dir)) assert.ok(!html.includes(STORY), `${f} still has ${STORY}`);
+    }),
     t.test('36 days after the last check no outside link is left, and our own lessons are still there', async () => {
       const r = await build('late', { PALANA_APPROVALS: save(everythingApproved()), PALANA_TODAY: '2027-01-28' });
       assert.equal(r.code, 0, r.text); assert.match(r.text, /Links shown: 0 of \d+/);

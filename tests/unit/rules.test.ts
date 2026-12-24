@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { checkAgainstSource, checkApprovalsShape, checkCodeForWords, checkLiveLines, checkPlaces, factConfirmed, neededLive, shownLinks, type Approvals } from '../../src/lib/rules.ts';
-import { differentGujarati, missingWords, recordingApproved, recordingId, spokenLang } from '../../src/lib/words.ts';
+import { isDate } from '../../src/lib/link-rules.ts';
+import { differentGujarati, lineApproved, missingWords, recordingApproved, recordingId, spokenLang } from '../../src/lib/words.ts';
 import { checkPage, folderProblem } from '../../src/lib/built-pages.ts';
 import { behindDoor, type Resource } from '../../src/lib/resource-file.ts';
 
@@ -76,8 +77,8 @@ test('a scholarship amount needs a person and a real day', () => {
     assert.equal(neededLive('fact.x.text', new Set(), { ...none, facts: { x: f } } as unknown as Approvals), false);
   }
   assert.equal(factConfirmed({ confirmedBy: 'AB', confirmedOn: '2026-12-24' }), true);
-  assert.match(checkApprovalsShape({ ...none, facts: { x: { confirmedBy: 'AB', confirmedOn: 'yes' } } }).join(), /facts x/);
-  assert.match(checkApprovalsShape({ ...none, helplines: { 1098: { calledOn: 'yes' } } }).join(), /helplines 1098/);
+  assert.match(checkApprovalsShape({ ...none, facts: { x: { confirmedBy: 'AB', confirmedOn: 'yes' } } }, '2027-01-02').join(), /facts x/);
+  assert.match(checkApprovalsShape({ ...none, helplines: { 1098: { calledOn: 'yes' } } }, '2027-01-02').join(), /helplines 1098/);
 });
 test('a recording counts only for its own line and its own file, and Gujarati sounds the same on English pages', () => {
   assert.equal(recordingId('letter.ga', 'ગ'), 'gu/letter.ga'); assert.equal(recordingId('en.ball', 'ball'), 'en/en.ball');
@@ -90,12 +91,18 @@ test('pretend data can never be built into the folder that is published', () => 
 });
 test('live: no link is shown without approval', () => {
   const status = JSON.parse(readFileSync('src/data/link-status.json', 'utf8'));
-  assert.equal(shownLinks(real, status, none, '2026-12-24', 'live').size, 0);
+  assert.equal(shownLinks(real, status, none, '2026-12-24', 'live', { gu: {}, en: {} }).size, 0);
+});
+test('a day that is not in the calendar, or not here yet, never counts', () => {
+  for (const day of ['2026-99-99', '2026-02-31', '2026-1-5', '', undefined]) { assert.equal(isDate(day), false, String(day)); assert.equal(factConfirmed({ confirmedBy: 'AB', confirmedOn: day }), false); }
+  assert.equal(isDate('2028-02-29'), true); assert.equal(lineApproved('ગ', { approvedBy: 'AB', approvedOn: '2026-99-99', approvedText: 'ગ' }), false);
+  const call = (calledOn: string) => checkApprovalsShape({ ...none, helplines: { 1098: { calledOn } } }, '2026-12-24').join();
+  assert.match(call('2099-12-31'), /not in the future/); assert.match(call('2026-12-26'), /not in the future/); assert.equal(call('2026-12-25'), ''); // in Palana the day begins earlier
 });
 test('typing mistakes in the approvals file are caught', () => {
-  assert.match(checkApprovalsShape({ ...none, lines: { a: { approvedBy: 'A Full Name', approvedOn: 'today', approvedText: 'x' } } }).join(), /date.*initials/s);
-  assert.match(checkApprovalsShape({ ...none, safety: { 'safe-sad': { approvedBy: 'AB', approvedOn: '2027-01-02', role: 'friend', approvedVersion: 'x' } } }).join(), /needs a role/);
-  assert.deepEqual(checkApprovalsShape({ ...none, safety: { 'safe-sad': { approvedBy: 'AB', approvedOn: '2027-01-02', role: 'teacher', approvedVersion: 'x' } } }), []);
+  assert.match(checkApprovalsShape({ ...none, lines: { a: { approvedBy: 'A Full Name', approvedOn: 'today', approvedText: 'x' } } }, '2027-01-02').join(), /date.*initials/s);
+  assert.match(checkApprovalsShape({ ...none, safety: { 'safe-sad': { approvedBy: 'AB', approvedOn: '2027-01-02', role: 'friend', approvedVersion: 'x' } } }, '2027-01-02').join(), /needs a role/);
+  assert.deepEqual(checkApprovalsShape({ ...none, safety: { 'safe-sad': { approvedBy: 'AB', approvedOn: '2027-01-02', role: 'teacher', approvedVersion: 'x' } } }, '2027-01-02'), []);
 });
 test('Gujarati typed into code stops the build', () => assert.equal(checkCodeForWords([{ name: 'x.ts', text: 'const a = "ગ"' }]).length, 1));
 test('one language never reads the other', () => { assert.equal(spokenLang('મગર'), 'gu'); assert.equal(spokenLang('ball'), 'en'); });

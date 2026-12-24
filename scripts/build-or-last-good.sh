@@ -15,6 +15,8 @@ trap 'git -C "$here" worktree remove --force "$good"' EXIT
 # The code of the good version, with the newest link results and the newest list of links from the owner.
 node "$good/scripts/hide-removed.ts" "$good/src/data/link-status.json"
 export PALANA_VERSION="$LAST_GOOD"
+# Safety lessons, videos, recordings and facts that the owner took back must go from the older version too (src/lib/approvals.ts).
+export PALANA_NEWEST_APPROVALS="$here/src/data/approvals.json"
 (cd "$good" && npm ci --no-audit --no-fund && npm run "build:$PALANA_SITE_MODE")
 rm -rf dist && mv "$good/dist" dist
 [ -z "${GITHUB_OUTPUT:-}" ] || echo "fallback=1" >> "$GITHUB_OUTPUT"

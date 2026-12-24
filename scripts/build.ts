@@ -6,7 +6,8 @@ import { relative, resolve } from 'node:path';
 import { helplineNumbers, RESOURCE_FILE, sourceProblems } from './check-rules.ts';
 import { checkPage, folderProblem, missingPages } from '../src/lib/built-pages.ts';
 import { watchedVideos, type Status } from '../src/lib/link-rules.ts';
-import { shownLinks, type Approvals, type Credit } from '../src/lib/rules.ts';
+import { readApprovals } from '../src/lib/approvals.ts';
+import { shownLinks, type Credit } from '../src/lib/rules.ts';
 import type { Resource } from '../src/lib/resource-file.ts';
 import { fingerprint } from '../src/lib/words.ts';
 import { licenceParts } from '../src/lib/credits.ts';
@@ -33,8 +34,9 @@ const run = spawnSync('npx', ['astro', 'build'], { env: { ...process.env, PALANA
 if (run.status !== 0) { console.error(run.stdout, run.stderr); stop('Astro could not build the pages', ['See above']); }
 
 const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
-const list = read<Resource[]>('src/data/resources.json'), status = read<Record<string, Status>>(statusFile), approvals = read<Approvals>(approvalsFile);
-const shown = shownLinks(list, status, approvals, today, mode);
+const list = read<Resource[]>('src/data/resources.json'), status = read<Record<string, Status>>(statusFile), approvals = readApprovals(approvalsFile);
+const both = [read<Record<string, string>>('src/i18n/gu.json'), read<Record<string, string>>('src/i18n/en.json')];
+const shown = shownLinks(list, status, approvals, today, mode, { gu: both[0], en: both[1] });
 /** Everything that a phone saves by itself, without the recordings. The Parents page says "about 3 MB" (keep.data). */
 const MOST_SAVED = 3.4;
 const EMBED = 'https://www.youtube-nocookie.com/embed/';
@@ -49,7 +51,6 @@ for (const r of list.filter((x) => shown.has(x.id))) {
     if (!status[r.id].videos && mode === 'test') for (let i = 1; i <= 60; i++) urls.add(`${EMBED}videoseries?list=${q.get('list')}&index=${i}`);
   }
 }
-const both = [read<Record<string, string>>('src/i18n/gu.json'), read<Record<string, string>>('src/i18n/en.json')];
 const words = new Set(both.flatMap((w) => Object.values(w)));
 // The WhatsApp button: exactly our message with the live address, in each language. Nothing else of WhatsApp is allowed.
 for (const w of both) urls.add(shareAddress(w['give.message']));
@@ -92,7 +93,7 @@ if (saved.bytes > MOST_SAVED * 1024 * 1024) stop('Too much to save on a phone', 
 if (kb > 200) stop('Home is too heavy', [`${kb.toFixed(1)} KB`]);
 if (mode === 'live') {
   const rec = recordings(both[0], both[1], shown, approvals);
-  console.log(`Gujarati recordings approved for the live site: ${rec.have} of ${rec.of}. Without them, a phone with no Gujarati voice stays silent`);
+  console.log(`Gujarati recordings approved for the live site: ${rec.path.have + rec.other.have} of ${rec.path.of + rec.other.of}. On the path: ${rec.path.have} of ${rec.path.of}. Without them, a phone with no Gujarati voice stays silent`);
 }
 writeFileList(out, mode); // the last file of all: with it, scripts/check-host.ts sees if a host changes anything
 console.log(`Ready in ${out}/ (${(globSync(`${out}/**/*`).filter((f) => statSync(f).isFile()).reduce((s, f) => s + statSync(f).size, 0) / 1024 / 1024).toFixed(2)} MB)`);

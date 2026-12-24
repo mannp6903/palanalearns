@@ -14,14 +14,13 @@ const USE: Record<string, string> = {
 };
 /** Never spoken: owner's tools, names of pictures, the text inside the WhatsApp message, and the words printed on the poster. */
 export const SILENT = /^(desk|test|pic|digit)\.|^site\.about$|^give\.(message|address)$|^poster\.(line|free|scan|tap|type|offline)$|^credit\.(maker|licence|address|changed|full)$/;
-/** The lines to record, in four lists. What a child who cannot read needs comes first. */
+const EARLY = /^(letter|word|num|line|do|yes|try|start|lesson|home|animals|animal|ui)\./, NEXT = /^(map|plan|stage[0-3]?|me|safe|story|eng|mean|made|tale|talk|day|skill|school|std)\./, OLDER = /^(stage[4-8]|sci|tool|type|code|ai|next|road|love|post|game|teach|bat|film|paper|future)\./;
+/** The lines to record, in four lists. What a child who cannot read needs comes first. Lists 1 to 3 are the learning path. */
+export const audioList = (key: string): 1 | 2 | 3 | 4 => (EARLY.test(key) ? 1 : NEXT.test(key) ? 2 : OLDER.test(key) ? 3 : 4);
 function toRecord(gu: WordFile, en: WordFile) {
-  const g = gujaratiLines(gu, en).filter(([k]) => !SILENT.test(k));
+  const g = gujaratiLines(gu, en).filter(([k]) => !SILENT.test(k)), of = (n: number) => g.filter(([k]) => audioList(k) === n);
   const minutes = Math.round(g.reduce((s, [, v]) => s + 1 + v.length / 11, 0) / 60);
-  const early = (k: string) => /^(letter|word|num|line|do|yes|try|start|lesson|home|animals|animal|ui)\./.test(k);
-  const next = (k: string) => /^(map|plan|stage[0-3]?|me|safe|story|eng|mean|made|tale|talk|day|skill|school|std)\./.test(k);
-  const older = (k: string) => /^(stage[4-8]|sci|tool|type|code|ai|next|road|love|post|game|teach|bat|film|paper|future)\./.test(k);
-  return { all: g, minutes, first: g.filter(([k]) => early(k)), second: g.filter(([k]) => next(k)), third: g.filter(([k]) => older(k)), later: g.filter(([k]) => !early(k) && !next(k) && !older(k)) };
+  return { all: g, minutes, first: of(1), second: of(2), third: of(3), later: of(4) };
 }
 export function audioScript(gu: WordFile, en: WordFile): string {
   const row = (n: number, key: string, lang: 'gu' | 'en', text: string) => `| ${n} | \`${lang}/${key}.m4a\` | ${text} | ${USE[key.split('.')[0]] ?? ''} | ${existsSync(`public/audio/${lang}/${key}.m4a`) ? 'yes' : 'no'} |`;
@@ -77,11 +76,12 @@ export function withLines(review: string, gu: WordFile, en: WordFile): string {
   const groups = [...new Set(lines.map(([k]) => k.split('.')[0]))];
   const list = groups.map((g) => `**${{ ...USE, pic: 'Names of pictures, for children who use a screen reader' }[g] ?? g}**\n\n| Gujarati | Meaning |\n|---|---|\n${lines.filter(([k]) => k.split('.')[0] === g).map(([k, v]) => `| ${v} | ${k === 'ui.switch' ? 'Gujarati (the language button on English pages)' : en[k]} |`).join('\n')}`).join('\n\n');
   const { all, minutes, first, second, third, later } = toRecord(gu, en);
-  const audio = `- **First list: ${first.length} lines.** Home, all letters, words and numbers. A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
+  const audio = `- **First list: ${first.length} lines.** Home, all letters, words and numbers. A child who cannot read needs these most, because without a recording a phone that does not speak Gujarati stays silent.
 - **Second list: ${second.length} lines.** The map, today, Stages 0, 2 and 3, and Help with school.
-- **Third list: ${third.length} lines.** Stages 4 to 8 and their projects. These are for children who can already read, so they can wait.
+- **Third list: ${third.length} lines.** Stages 4 to 8 and their projects. These are for children who can already read, so record them last.
 - **Fourth list: ${later.length} lines.** Parents, Help, Explore, links and signs, and the kite game.
-- In all ${all.length} lines, about ${minutes} minutes of speaking. One afternoon is enough for five or six of these minutes, so plan about ${Math.ceil(minutes / 5.5)} afternoons.`;
+- In all ${all.length} lines, about ${minutes} minutes of speaking. One afternoon is enough for five or six of these minutes, so plan about ${Math.ceil(minutes / 5.5)} afternoons.
+- **The plan (SPEC section 15) asks for lists 1 to 3 before children use the live site.** You can decide that the first list is enough to begin (section 1, "Please decide").`;
   const put = (text: string, from: string, to: string, middle: string) => `${text.slice(0, text.indexOf(from))}${from}\n${middle}\n${text.slice(text.indexOf(to))}`;
   return put(put(review, FROM, TO, `${lines.length} lines.\n\n${list}`), AUDIO, AUDIO_END, audio);
 }

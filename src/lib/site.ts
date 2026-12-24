@@ -2,7 +2,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import type { Resource } from './resource-file.ts';
 import { isApproved, watchedVideos, type Status } from './link-rules.ts';
-import { factConfirmed, shownLinks, type Approvals } from './rules.ts';
+import { readApprovals } from './approvals.ts';
+import { factConfirmed, shownLinks } from './rules.ts';
 import { safetyReady, safetyVersion } from './safety.ts';
 import { OPTIONAL } from './path.ts';
 import { TOPICS } from './topics.ts';
@@ -18,7 +19,7 @@ export const words: Record<Lang, WordFile> = { gu: json('src/i18n/gu.json'), en:
 export const resources = json<Resource[]>('src/data/resources.json');
 export const status = json<Record<string, Status>>(process.env.PALANA_STATUS ?? 'src/data/link-status.json');
 /** Tests use pretend approvals and link results from other files. The real approvals are never filled in by a tool. */
-export const approvals = json<Approvals>(process.env.PALANA_APPROVALS ?? 'src/data/approvals.json');
+export const approvals = readApprovals();
 
 export function t(lang: Lang, key: string): string {
   const text = words[lang][key];
@@ -58,7 +59,7 @@ export const other = (lang: Lang, key: string): Lang | undefined => {
 export interface ShownLink extends Resource { approved: boolean; opened: string }
 export function linksFor(place?: string): ShownLink[] {
   const order = Object.keys(LINK_PICTURES); // songs first, because small children start there
-  const shown = shownLinks(resources, status, approvals, TODAY, MODE);
+  const shown = shownLinks(resources, status, approvals, TODAY, MODE, words);
   return resources
     .filter((r) => shown.has(r.id) && (!place || r.places.includes(place)))
     .map((r) => ({ ...r, approved: isApproved(r, approvals.links[r.id]), opened: status[r.id].lastOpened! }))

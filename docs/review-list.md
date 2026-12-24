@@ -16,6 +16,8 @@ Use initials only, because this project is public.
 - There are no new links and no new lines for children in this phase. Two lines on your own check desk are new: they say that nobody makes a test call to 112.
 
 ## 1. Do these first
+- [ ] **Hide your e-mail address on GitHub, and buy `palanalearns.com`** (`docs/launch-checklist.md`, steps A1 and A2). Both should not wait.
+- [ ] **Please decide: how much must be recorded before the launch?** The plan (`SPEC.md`, section 15) says: everything on the learning path (lists 1 to 3 in section 7), about 10 afternoons. If the phones in Palana speak good Gujarati, you could begin with the first list only and record the rest later. Until you decide, "Ready to launch?" counts lists 1 to 3.
 - [ ] **Switch the test address on** (GitHub, Settings, Pages, Source: GitHub Actions).
 - [ ] **Send the test address to the helper in Palana.** They open the page `check/`, part 1, and send you the result. The 14 India-only links come first, then the others that a computer cannot check.
 - [ ] **Find a teacher or health worker** for the five safety lessons (section 6). **New in Phase 3:** "Spot a fake message". Without one, those lessons stay off the live site. Everything else works without them.
@@ -24,7 +26,7 @@ Use initials only, because this project is public.
 - [ ] **On Monday 28 December 2026: look if the weekly check has run by itself.** Nobody has seen its timer start yet. Claude set it to run several times on 24 December and waited about two hours, but GitHub did not start it once. The check itself works: it ran on GitHub that day, after a save. GitHub can start timers hours late, so look on Monday evening. GitHub, Actions, "Links and test site": there should be a line from Monday that says "Scheduled", with a green tick.
   - **If it is there:** look again once a month. Under the tick you also find the list "These links hide themselves soon". GitHub may stop the timer when nobody works on the project for 60 days. Then press "Enable workflow".
   - **If it is not there:** press "Run workflow" on the same page. This opens all links at once. Do it once a month, and tell Claude. If nobody does anything, no dead link stays for long: every link hides itself 35 days after it was last opened.
-- [ ] **Do not print the poster and do not share by WhatsApp yet.** Both carry only `palanalearns.com`. First you must own this address and the live site must be open there (`docs/launch-checklist.md`, parts B to D). If somebody else buys the address, the poster would send children to a stranger. So please check soon that it is still free.
+- [ ] **Do not print the poster and do not share by WhatsApp yet.** Both carry only `palanalearns.com`. First you must own this address and the live site must be open there (`docs/launch-checklist.md`). If somebody else buys the address, the poster would send children to a stranger. **So buy it now (step A2 there).**
 - [ ] **Three links have moved.** Please open each one, and if the page is right, change the address in `docs/palana-resources.md`. Until then they stay hidden. None of them is used on the site yet.
   - Gujarati Wikipedia: now goes to its own start page, `https://gu.wikipedia.org/wiki/મુખપૃષ્ઠ`
   - Gujarati Wikisource: now goes to its own start page, `https://gu.wikisource.org/wiki/મુખપૃષ્ઠ`
@@ -2014,11 +2016,12 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 The full list, with the exact file name for each line, is in `docs/audio-script.md`. **Approve the lines before recording them**, so nobody records twice.
 
 <!-- audio: made by npm run audio-script -->
-- **First list: 285 lines.** Home, all letters, words and numbers. A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
+- **First list: 285 lines.** Home, all letters, words and numbers. A child who cannot read needs these most, because without a recording a phone that does not speak Gujarati stays silent.
 - **Second list: 249 lines.** The map, today, Stages 0, 2 and 3, and Help with school.
-- **Third list: 412 lines.** Stages 4 to 8 and their projects. These are for children who can already read, so they can wait.
+- **Third list: 412 lines.** Stages 4 to 8 and their projects. These are for children who can already read, so record them last.
 - **Fourth list: 262 lines.** Parents, Help, Explore, links and signs, and the kite game.
 - In all 1208 lines, about 58 minutes of speaking. One afternoon is enough for five or six of these minutes, so plan about 11 afternoons.
+- **The plan (SPEC section 15) asks for lists 1 to 3 before children use the live site.** You can decide that the first list is enough to begin (section 1, "Please decide").
 <!-- end of audio -->
 - **Safety lessons:** record them only after the teacher or health worker has approved them.
 - The two scholarship lines wait until a school confirms the amounts.

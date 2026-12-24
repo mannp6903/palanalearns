@@ -95,6 +95,7 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with: { path: dist }
     outputs:
+      attempt: ${{ github.run_attempt }}
       address: ${{ steps.which.outputs.address }}
       mode: ${{ steps.which.outputs.mode }}
       list: ${{ steps.build.outputs.list }}
@@ -111,6 +112,12 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      # "Re-run failed jobs" would put old files online, without asking again which site belongs there.
+      - name: Were these files made just now?
+        env:
+          MADE: ${{ needs.site.outputs.attempt }}
+          NOW: ${{ github.run_attempt }}
+        run: '[ "$MADE" = "$NOW" ] || { echo "::error::These files are from an earlier try. Press Run workflow, never Re-run."; exit 1; }'
       - id: deploy
         uses: actions/deploy-pages@v5
   host:

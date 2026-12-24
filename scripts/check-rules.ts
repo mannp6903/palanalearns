@@ -1,10 +1,11 @@
 // The build rules (SPEC section 20, check 1) on the files we write. scripts/build.ts runs this first and stops on any problem.
 import { existsSync, globSync, readFileSync } from 'node:fs';
-import { checkAgainstSource, checkApprovalsShape, checkCodeForWords, checkCredits, checkLiveLines, checkPlaces, shownLinks, type Approvals, type Credit } from '../src/lib/rules.ts';
+import { checkAgainstSource, checkApprovalsShape, checkCodeForWords, checkCredits, checkLiveLines, checkPlaces, shownLinks, type Credit } from '../src/lib/rules.ts';
 import { differentGujarati, missingWords, type WordFile } from '../src/lib/words.ts';
 import type { Resource } from '../src/lib/resource-file.ts';
 import { HELPLINES } from '../src/lib/helplines.ts';
 import { LIVE } from '../src/lib/share.ts';
+import { readApprovals } from '../src/lib/approvals.ts';
 import { audioScript, withLines } from './audio-script.ts';
 
 const json = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
@@ -15,10 +16,10 @@ export function sourceProblems(mode: 'test' | 'live', today: string, approvalsFi
   const md = readFileSync(RESOURCE_FILE, 'utf8');
   const gu = json<WordFile>('src/i18n/gu.json'), en = json<WordFile>('src/i18n/en.json');
   const list = json<Resource[]>('src/data/resources.json');
-  const approvals = json<Approvals>(approvalsFile);
+  const approvals = readApprovals(approvalsFile);
   const code = globSync('{src,scripts}/**/*.{ts,astro,css,svg}').map((name) => ({ name, text: readFileSync(name, 'utf8') }));
   const problems = [
-    ...checkAgainstSource(list, md), ...checkPlaces(list), ...missingWords(gu, en), ...differentGujarati(gu, en), ...checkApprovalsShape(approvals), ...checkCodeForWords(code),
+    ...checkAgainstSource(list, md), ...checkPlaces(list), ...missingWords(gu, en), ...differentGujarati(gu, en), ...checkApprovalsShape(approvals, today), ...checkCodeForWords(code),
     ...HELPLINES.filter((h) => !helplineNumbers(md).has(h.number)).map((h) => `Helpline ${h.number} is not in the resource file`),
     ...['1098', '112', '14416'].filter((n) => !HELPLINES.some((h) => h.child && h.number === n)).map((n) => `The Help page must show ${n}`),
     ...checkCredits(json<Credit[]>('src/data/credits.json'), gu, existsSync),
@@ -28,7 +29,7 @@ export function sourceProblems(mode: 'test' | 'live', today: string, approvalsFi
   if (!existsSync('docs/audio-script.md') || readFileSync('docs/audio-script.md', 'utf8') !== audioScript(gu, en)) problems.push('docs/audio-script.md is out of date. Run: npm run audio-script');
   const review = readFileSync('docs/review-list.md', 'utf8');
   if (review !== withLines(review, gu, en)) problems.push('The Gujarati lines in docs/review-list.md are out of date. Run: npm run audio-script');
-  if (mode === 'live') problems.push(...checkLiveLines(gu, en, shownLinks(list, json(statusFile), approvals, today, 'live'), approvals));
+  if (mode === 'live') problems.push(...checkLiveLines(gu, en, shownLinks(list, json(statusFile), approvals, today, 'live', { gu, en }), approvals));
   return problems;
 }
 if (import.meta.main) {
