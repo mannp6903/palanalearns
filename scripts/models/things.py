@@ -80,10 +80,10 @@ def far(more=False): return grown(Pile(), blob([(-0.7, 1.5, 0, 0.9), (0.75, 1.6,
 
 
 def banana(more=False):
-    p = Pile().add(cyl(0.10, 1.2, 6, 0.07), 'frond')
+    p = Pile().add(cyl(0.085, 1.2, 6, 0.045), 'frond')
     for i in range(7):
-        a, up, long = i * 2.4, 1.2 + 0.25 * (i % 3), 1.25
-        def leaf(u, v, a=a, up=up, long=long): r, side = u * long, (v - 0.5) * 0.52 * math.sin(math.pi * (0.1 + 0.88 * u)); return r * math.cos(a) * 0.8 - side * math.sin(a), 1.1 + up * r - 0.85 * r * r, r * math.sin(a) * 0.8 + side * math.cos(a)
+        a, up, long = i * 2.4, 1.15 + 0.3 * (i % 3), 1.35
+        def leaf(u, v, a=a, up=up, long=long): r, side = u * long, (0.5 - v) * 0.6 * math.sin(math.pi * (0.1 + 0.88 * u)); return r * math.cos(a) * 0.8 - side * math.sin(a), 1.1 + up * r - 0.85 * r * r, r * math.sin(a) * 0.8 + side * math.cos(a)
         p.add(sheet(leaf, 4 if more else 3, 2), 'frond')
     return sunny(p, 'frond')
 
@@ -205,5 +205,5 @@ def spool():
 
 
 REPEAT = dict(neem=neem, banyan=banyan, asopalav=asopalav, palm=palm, bush=bush, rose=rose, far=far, banana=banana, wheat=wheat, crop=crop, tuft=tuft, bloom=bloom)
-MOVE = dict(busbody=busbody, wheel=wheel, buffalo=buffalo, buffalohead=buffalohead, duck=duck, hen=hen, bird=bird, cloud=cloud, kite=kite, bow1=lambda: bow('kitecap'), bow2=lambda: bow('green'), spool=spool, teacher=lambda: person('teacher'), farmer=lambda: person('farmer'), girl=lambda: person('girl'))
-WIND = {**{k: sway for k in ('neem', 'banyan', 'asopalav', 'palm', 'far')}, **{k: lambda p: min(max(p[1], 0), 1) * 0.35 for k in ('bush', 'rose', 'banana')}, **{k: lambda p: min(max(p[1] * 1.3, 0), 1) * 0.5 for k in ('wheat', 'crop', 'tuft', 'bloom')}, 'bird': lambda p: min(abs(p[2]) / 0.62, 1)}
+MOVE = dict(farround=lambda: far(True), busbody=busbody, wheel=wheel, buffalo=buffalo, buffalohead=buffalohead, duck=duck, hen=hen, bird=bird, cloud=cloud, kite=kite, bow1=lambda: bow('kitecap'), bow2=lambda: bow('green'), spool=spool, teacher=lambda: person('teacher'), farmer=lambda: person('farmer'), girl=lambda: person('girl'))
+WIND = {**{k: sway for k in ('neem', 'banyan', 'asopalav', 'palm', 'far', 'farround')}, **{k: lambda p: min(max(p[1], 0), 1) * 0.35 for k in ('bush', 'rose', 'banana')}, **{k: lambda p: min(max(p[1] * 1.3, 0), 1) * 0.5 for k in ('wheat', 'crop', 'tuft', 'bloom')}, 'bird': lambda p: min(abs(p[2]) / 0.62, 1)}

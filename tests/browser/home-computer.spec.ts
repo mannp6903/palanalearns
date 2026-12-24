@@ -9,6 +9,10 @@ test('the first screen is the village, and under it "Today" stands beside the ot
   const today = await box(page, '.today'), make = await box(page, '.places a[href$="/make/"]'); expect(today.right).toBeLessThan(make.left); expect(make.top).toBeLessThan(today.bottom); expect(today.left).toBeGreaterThanOrEqual(40);
   expect(await problemsOn(page, 'Home', 1280)).toEqual([]);
 });
+for (const [w, h] of [[1280, 800], [1920, 1080], [1366, 768]] as const) test(`${w} x ${h}: the kite, all four places and Help are on the first screen`, async ({ page }) => {
+  await open(page, w, h); for (const what of ['.kite-button', '.at-school', '.at-lake', '.at-home', '.at-bus', '.top a[href$="/help/"]']) { const b = await box(page, what); expect(b.top, what).toBeGreaterThanOrEqual(0); expect(b.bottom, what).toBeLessThanOrEqual(h); }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(w);
+});
 test('3D: a good computer draws the full village, under 150,000 triangles, and the mouse pulls the kite without opening it', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'deviceMemory', { value: 8 })); await goodChip(page); await open(page, 1280, 800, './?3d=keep');
   await expect(page.locator('[data-map]')).toHaveClass(/in-3d/, { timeout: 15_000 }); const n = Number(await page.locator('[data-map]').getAttribute('data-triangles')); console.log(`      the 3D village has ${n} triangles on a computer (limit 150,000)`); expect(n).toBeGreaterThan(30_000); expect(n).toBeLessThan(150_000);

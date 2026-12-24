@@ -50,13 +50,17 @@ export const CAST: Record<Shape, Cast> = {
 /** Who of a list is drawn on this device. */
 export const here = <T extends Stand>(list: T[], rich: boolean): T[] => list.filter((s) => rich || !s.rich);
 
-/** Small plants that a phone or tablet draws only in part: this share of them (they stand mixed in the file). */
-const FEW: Record<string, number> = { wheat: 0.3, crop: 0.3, tuft: 0.5, bloom: 0.5, far: 0.5 };
+/** Small plants that a phone or tablet draws only in part: this share of them, picked evenly over the whole field. */
+const FEW: Record<string, number> = { wheat: 0.3, crop: 0.3, tuft: 0.5, bloom: 0.5 }, FAR = { tall: 1, wide: 0.5 };
 
 /** The plants of one kind that are drawn. `places` has five numbers for each (glb.ts). A phone or tablet leaves out some small ones, and those beyond the edge of its screen. */
 export function planted(shape: Shape, kind: string, places: Float32Array, rich: boolean): number[] {
   const all = Array.from({ length: places.length / 5 }, (_, i) => i); if (rich) return all;
   const edge = shape === 'tall' ? 0.62 : 0.98; // half of the widest such screen, and half a tree
   const seen = all.filter((i) => Math.abs(project(shape, [places[i * 5]!, places[i * 5 + 1]!, places[i * 5 + 2]!]).x) < edge);
-  return seen.slice(0, Math.ceil(seen.length * (FEW[kind] ?? 1)));
+  const share = kind === 'far' ? FAR[shape] : (FEW[kind] ?? 1);
+  return seen.filter((_, n) => Math.floor((n + 1) * share) > Math.floor(n * share));
 }
+
+/** On a phone the trees at the end of the fields fill much of the sky's edge. So they are drawn rounder there. A computer has round ones already (more.glb). */
+export const drawnAs = (shape: Shape, kind: string, rich: boolean): string => (kind === 'far' && shape === 'tall' && !rich ? 'farround' : kind);

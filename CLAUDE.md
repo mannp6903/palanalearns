@@ -40,8 +40,9 @@ These are the owner's words. They win over everything else in this project.
 ## Technology limits
 - Allowed: Astro and its official add-ons, Three.js, Playwright, Lighthouse, one QR code library, and for development only `typescript`, `@types/node`, `@types/three`. **Ask before adding anything else.**
 - Static site, no database. Three.js without React, only for the Home map and level rewards. The site must work fully without 3D.
-- 2D Home under 200 KB. 3D: 30 frames a second on a cheap Android phone, under 25,000 polygons, no 3D file over 1 MB.
-- Weak phone, data saver on or "reduce motion" on: keep the 2D version.
+- 2D Home under 200 KB, still picture included. 3D: 30 frames a second on a cheap Android phone, under 25,000 polygons on phones and tablets, under 150,000 on computers (the owner agreed on 24 December 2026), no 3D file over 1 MB.
+- 3D models are our own, drawn with Blender (`scripts/models/README.md`). Blender is a tool on the coding machine only, never a package of this project. Photos of the real places may be looked at, but never go into this public project.
+- Weak phone, data saver on or "reduce motion" on: keep the 2D version (the still picture).
 - All resources in one data file, all words in one Gujarati file and one English file.
 - Use the phone's built-in Gujarati font.
 
@@ -66,3 +67,4 @@ This project is public on GitHub. Never put real names, email addresses, phone n
 - Phase 4 (offline, home screen, WhatsApp share, poster, Thanks page, weekly link check): done. The owner still has to approve links and lines, and must own palanalearns.com before anybody prints the poster or shares the address. Not proven yet: that GitHub starts the weekly link check by itself (first run: Monday 28 December 2026).
 - Phase 5 (get ready to launch): done. `docs/launch-checklist.md` has the owner's steps. Nothing is published or bought. The live site needs all Gujarati lines approved, the phone calls from Palana, and the owner's switch `PALANA_SITE`. **Claude never sets that switch** (`test`, `live`, or `off` to take the site down). After the launch, everything on the main branch goes online by itself. So from then on Claude works only on a separate branch, and the owner tries it on the test copy and merges it. The helper's monthly link result goes the same way: Claude makes a pull request when the owner asks, and the owner merges it the same day.
 - All phases are done. New work starts only when the owner asks for it.
+- **Premium look with real 3D** (the owner asked for it on 24 December 2026; design: `docs/superpowers/specs/2026-12-24-premium-3d-design.md`). Three parts, stop after each one and wait for "go". Part 1 (the 3D village on Home): done. Part 2 (computer layout, type and smooth movement on every page) and part 3 (3D in the lessons and at the end of each stage): not started.

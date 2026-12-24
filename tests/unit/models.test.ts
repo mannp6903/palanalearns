@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { ANIMALS } from '../../src/client/animals.ts';
-import { CAST, here, planted } from '../../src/three/cast.ts';
+import { project } from '../../src/three/view.ts';
+import { CAST, drawnAs, here, planted } from '../../src/three/cast.ts';
 import { read } from '../../src/three/glb.ts';
 import type { Shape } from '../../src/three/view.ts';
 
@@ -60,7 +61,7 @@ test('every plant that stands in the village has a model', () => {
 function all(shape: Shape, computer: boolean): number {
   const scene = { ...parts(`${shape}.glb`), spots: read(file(`${shape}.glb`)).places }, cast = CAST[shape], t = { ...parts('things.glb').triangles, ...(computer ? parts('more.glb').triangles : {}) };
   let n = Object.values(scene.triangles).reduce((a, b) => a + b, 0);
-  for (const k of Object.keys(scene.places)) n += t[k]! * planted(shape, k, scene.spots[k]!, computer).length;
+  for (const k of Object.keys(scene.places)) n += t[drawnAs(shape, k, computer)]! * planted(shape, k, scene.spots[k]!, computer).length;
   n += t.busbody! + 4 * t.wheel! + t.buffalo! + t.buffalohead! + here(cast.ducks, computer).length * t.duck! + here(cast.hens, computer).length * t.hen! + cast.birds * t.bird!;
   n += (here(cast.clouds, computer).length + 4) * t.cloud! + t.kite! + 3 * t.bow1! + 3 * t.bow2! + t.spool!;
   for (const p of here(cast.people, computer)) n += t[p.who]!;
@@ -69,6 +70,18 @@ function all(shape: Shape, computer: boolean): number {
 
 test('a phone or tablet never draws more than 25,000 triangles', () => {
   for (const s of ['tall', 'wide'] as const) assert.ok(all(s, false) < 24_500, `${s}: ${all(s, false)}`);
+});
+
+test('the trees at the end of the fields are round on a phone, because they are big there', () => {
+  const t = parts('things.glb').triangles; assert.equal(drawnAs('tall', 'far', false), 'farround'); assert.equal(drawnAs('wide', 'far', false), 'far'); assert.equal(drawnAs('wide', 'far', true), 'far'); assert.equal(drawnAs('tall', 'neem', false), 'neem'); assert.ok(t.farround! > 2 * t.far!);
+});
+
+test('what a phone or tablet leaves out is spread over the whole field, so no side stays empty', () => {
+  for (const s of ['tall', 'wide'] as const) for (const kind of ['far', 'wheat', 'crop', 'tuft']) {
+    const a = read(file(`${s}.glb`)).places[kind]!, edge = s === 'tall' ? 0.62 : 0.98, x = (i: number) => project(s, [a[i * 5]!, a[i * 5 + 1]!, a[i * 5 + 2]!]).x, all = Array.from({ length: a.length / 5 }, (_, i) => i).filter((i) => Math.abs(x(i)) < edge), few = planted(s, kind, a, false);
+    const right = (list: number[]) => list.filter((i) => x(i) > 0).length / list.length;
+    assert.ok(Math.abs(right(few) - right(all)) < 0.17, `${s} ${kind}: ${right(few).toFixed(2)} of them stand on the right, it should be ${right(all).toFixed(2)}`);
+  }
 });
 
 test('a computer never draws more than 150,000 triangles, and has more than a phone', () => {

@@ -1,6 +1,6 @@
 # Review list for the owner
 
-Updated at the end of every phase. Last update: Phase 5, 24 December 2026.
+Updated at the end of every phase. Last update: the new 3D village on Home, 24 December 2026.
 Use initials only, because this project is public.
 
 **The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
@@ -9,6 +9,11 @@ Use initials only, because this project is public.
 2. On GitHub, open `src/data/approvals.json`, copy everything in it, and paste it into the box at the end of the page `check/`. This way nothing you approved earlier gets lost.
 3. Press "Copy the block".
 4. On GitHub, press the pencil, paste the block over everything, and press "Commit changes".
+
+**New: the 3D village on Home (part 1 of the premium look):**
+- There are **no new words, no new links and nothing new to record** in this part.
+- **Please look at the village** on your phone and on a computer, and say what is not like Palana (section 2). Every place was drawn by itself, so one can be changed alone.
+- **If you can, send Claude photos** of the real school, the lake with its big tree, the dairy and the bus stand, **without people in them**. Claude only looks at them to draw the places more like Palana. They never go into this public project.
 
 **New in Phase 5:**
 - **The launch checklist** is in `docs/launch-checklist.md`: every step from here to the day the children get the site.
@@ -46,8 +51,12 @@ A computer cannot check these. Please write yes or no.
 | Does the phone speak Gujarati? The top of the page `check/` says so. If not, children need your recordings | |
 | Does a child of about 5 find the first lesson alone and finish it? | |
 | Is painting the letter with a finger easy? | |
-| **3D village.** Finish one lesson, then go Home. Does the village turn 3D by itself after a moment? What number is in the corner of the map? It should be 30 or more. If it is slow, the simple village comes back by itself | |
-| Tap "Simple village" and then "3D village". Do both look right? | |
+| **3D village.** Open Home. Does the village begin to move by itself after a moment (trees, water, kite)? What number is in the corner of the picture? It should be 30 or more. If it is slow, the still picture comes back by itself | |
+| **Pull the big kite** with a finger and let go. Does it follow the finger and fly back? Does a short tap still open the lesson? | |
+| **Tap the school, the home, the lake and the bus stand.** Does the picture fly there, and does the right page open? | |
+| **Is it like Palana?** Look at the school, the home, the lake, the dairy, the bus stand, the trees and the clothes of the people. What is wrong or missing? | |
+| Tap "Simple village" and then "3D village". Do both look right? (The button is under the picture, after the first lesson) | |
+| **On a computer:** does the village fill the whole window? | |
 | Does the phone get warm, or does the battery drop fast, with the 3D village open for 5 minutes? | |
 | **Kakko song:** play it to the very end. Does the player go away and show "Well done", with no suggested videos? Tap the video title and the YouTube logo: do you stay on our page? | |
 | **Matra videos and Sameer's playlist:** the same with number 1 and number 9. Does the next video stay off? | |

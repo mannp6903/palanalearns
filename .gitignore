@@ -8,3 +8,4 @@ playwright-report/
 .shots/
 .live-*/
 site-for-tests/
+__pycache__/

@@ -184,6 +184,9 @@ def land_uv(shape, points):
     half = 0.60 if shape == 'tall' else 1.42; depth = np.hypot(e[1], points[:, 2] - e[2]); return np.stack([points[:, 0] / (half * depth * 2 * math.tan(math.radians(VIEW[shape]['fov']) / 2) * 1.02) / 2 + 0.5, v], 1)
 
 
+DARKEST = np.array([0.20, 0.14, 0.115])  # deep shade between walls and roofs is dark brown, never black
+
+
 def bake(o, w, h, path, quality, margin):
     """Paints sun, shadow and sky into one picture."""
     from PIL import Image
@@ -191,7 +194,7 @@ def bake(o, w, h, path, quality, margin):
     for m in o.data.materials: n = _node(m.node_tree, 'ShaderNodeTexImage'); n.image = i; m.node_tree.nodes.active = n
     bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.bake(type='COMBINED', pass_filter={'DIRECT', 'INDIRECT', 'DIFFUSE', 'EMIT'}, margin=margin, margin_type='EXTEND', use_clear=True)
-    a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1, :, :3]; Image.fromarray((screen(tone(a)) * 255 + 0.5).astype(np.uint8)).save(path, quality=quality, method=6)
+    a = np.empty(w * h * 4, np.float32); i.pixels.foreach_get(a); a = a.reshape(h, w, 4)[::-1, :, :3]; Image.fromarray((np.maximum(screen(tone(a)), DARKEST) * 255 + 0.5).astype(np.uint8)).save(path, quality=quality, method=6)
     print(os.path.basename(path), os.path.getsize(path) // 1000, 'KB', flush=True)
 
 

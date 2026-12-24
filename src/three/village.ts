@@ -5,7 +5,7 @@ import {
   BufferAttribute, BufferGeometry, CircleGeometry, ColorManagement, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
   LinearSRGBColorSpace, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector3, WebGLRenderer, type Material,
 } from 'three';
-import { CAST, here, planted, pond } from './cast.ts';
+import { CAST, drawnAs, here, planted, pond } from './cast.ts';
 import { read, type Parts } from './glb.ts';
 import { REST, stepKite, stepTail, type Kite, type Room } from './kite.ts';
 import { KITE, project, RISE, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
@@ -130,7 +130,7 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
   add(still.meshes.ground!, solid({ MAP: 1 }, land)); add(still.meshes.town!, solid({ MAP: 1 }, walls));
   add(still.meshes.water!, new ShaderMaterial({ uniforms: { time, haze, pond: { value: [water.x, water.z, water.rx, water.rz] } }, vertexShader: WATER_V, fragmentShader: WATER_F, transparent: true, depthWrite: false })).renderOrder = 1;
   for (const [name, a] of Object.entries(still.places)) {
-    const drawn = planted(shape, name, a, rich), c = crowd((more?.meshes[name] ?? things.meshes[name])!, drawn.length);
+    const drawn = planted(shape, name, a, rich), c = crowd((more?.meshes[name] ?? things.meshes[drawnAs(shape, name, rich)])!, drawn.length);
     drawn.forEach((i, k) => c.put(k, a[i * 5]!, a[i * 5 + 1]!, a[i * 5 + 2]!, a[i * 5 + 4]!, a[i * 5 + 3]! * 2 * Math.PI));
   }
 
@@ -164,7 +164,8 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
   // ---- The child's animal with the spool, the string and the kite
   const { wide, drop } = KITE[animal ? 'known' : 'fresh'], place = new Vector3(spots.kite[0], spots.kite[1] - drop + (up - 0.5) * RISE, spots.kite[2]), metre = project(shape, place.toArray() as unknown as Point).size, span = wide / metre;
   const child = stand(spots.child, 0, animal ? (shape === 'tall' ? 1.42 : 1.3) : 1); under(animal ? 0.75 : 0.4, animal ? 0.5 : 0.25, child); if (figure) for (const g of Object.values(figure.meshes)) add(g, one, child);
-  const reel = thing('spool', child); reel.position.set(0, animal ? 0.72 : 0.22, animal ? 0.62 : 0); reel.scale.setScalar(animal ? 0.85 : 1.5); let hop = 0;
+  const reel = thing('spool', child); reel.position.set(!animal && shape === 'tall' ? 0.26 : 0, animal ? 0.72 : shape === 'tall' ? 0.5 : 0.22, animal ? 0.62 : 0); // between the straw and the bus stand
+  reel.scale.setScalar(animal ? 0.85 : shape === 'tall' ? 1.05 : 1.5); let hop = 0;
   const paperKite = new Group(); scene.add(paperKite); paperKite.scale.setScalar(span); const sail = thing('kite', paperKite); sail.material = Object.assign(one.clone(), { side: 2 }); (sail.material as ShaderMaterial).uniforms = { time, haze: { value: 0 } }; stuff.push(sail.material);
   const line = (points: number, colour: string) => {
     const g = new BufferGeometry(), p = new BufferAttribute(new Float32Array(points * 6), 3), index: number[] = [];
@@ -214,7 +215,7 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
       bows.forEach((b, i) => { const p = tail[i + 1]!, q = tail[i + 2] ?? p, o = tail[i]!; b.position.set(p.x, p.y, place.z + 0.05); b.rotation.set(0, Math.sin(t * 2 + i) * 0.5, Math.atan2(q.x - o.x, -(q.y - o.y))); b.scale.setScalar(span * 0.13 * (i % 2 ? 0.85 : 1)); });
       hop = Math.max(0, hop - dt); const held = hand ? 1 : 0, jump = hop ? Math.abs(Math.sin(hop * 9)) * 0.45 * hop : 0;
       child.position.y = jump; child.rotation.set(0, Math.sin(t * 0.8) * 0.06 + kite.x * 0.05, Math.sin(t * 1.6) * 0.02 - kite.x * 0.012 * (1 + held)); reel.rotation.x -= dt * (kite.vy * 1.4 + (hand ? 2 : 0));
-      const tx = kx + sin * span * 0.4, ty = ky - cos * span * 0.4, from3 = { x: child.position.x + 0.42 * child.scale.x, y: jump + reel.position.y * child.scale.y, z: spots.child[2] + reel.position.z * child.scale.z }, bend = 1.6 + Math.sin(t * 0.7) * 0.4 - kite.x * 0.15;
+      const tx = kx + sin * span * 0.4, ty = ky - cos * span * 0.4, from3 = { x: child.position.x + (reel.position.x + 0.42 * (animal || shape === 'wide' ? 1 : 0.8)) * child.scale.x, y: jump + reel.position.y * child.scale.y, z: spots.child[2] + reel.position.z * child.scale.z }, bend = 1.6 + Math.sin(t * 0.7) * 0.4 - kite.x * 0.15;
       string.lay(Array.from({ length: 26 }, (_, i) => { const q = i / 25, r = 1 - q; return { x: from3.x * r * r + 2 * q * r * ((from3.x + tx) / 2 + bend) + tx * q * q, y: from3.y * r * r + 2 * q * r * ((from3.y + ty) / 2 - 0.8) + ty * q * q, z: from3.z * r + (place.z - 0.25) * q }; }), 1.0 / (metre * h));
 
       lean.x += (mouse.x - lean.x) * Math.min(1, dt * 3); lean.y += (mouse.y - lean.y) * Math.min(1, dt * 3);

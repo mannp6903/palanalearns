@@ -143,6 +143,10 @@ test('a swipe up on the kite moves the page, it does not get stuck on the kite',
   await finger(page, way(await middle(page, '.kite-button'), 0, -160, 16)); await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(60); expect(page.url()).toBe(here);
 });
 test('the kite works with a keyboard too', async ({ page }) => { await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); await page.locator('[data-main]').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/lesson\/na\/$/); });
+test('after a pull with the finger, Enter opens the lesson at the first press', async ({ page }) => {
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); await finger(page, way(await middle(page, '.kite-button'), -70, 6)); await page.waitForTimeout(200);
+  await page.locator('[data-main]').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/lesson\/na\/$/);
+});
 test('a tap on the empty picture opens nothing and breaks nothing', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); const here = page.url(), b = (await map(page).boundingBox())!;
   for (const [x, y] of [[0.06, 0.3], [0.5, 0.76], [0.55, 0.97], [0.9, 0.2]]) await page.touchscreen.tap(b.x + b.width * x!, Math.min(b.y + b.height * y!, 735));

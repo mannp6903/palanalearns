@@ -98,7 +98,8 @@ addEventListener('pointermove', (e) => {
 });
 const letGo = () => { if (grip) village?.letGo(); grip = null; };
 addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
-kite.addEventListener('click', (e) => { if (pulled) e.preventDefault(); pulled = false; });
+// (A press on Enter has no detail. It always opens the lesson.)
+kite.addEventListener('click', (e) => { if (pulled && e.detail) e.preventDefault(); pulled = false; });
 kite.addEventListener('dragstart', (e) => e.preventDefault());
 
 // ---- A tap on a place: the camera flies there, then the page opens. The first tap counts.

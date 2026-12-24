@@ -10,11 +10,11 @@ paint('red', '#D8402F', '#BC3021'); paint('blue', '#2D6FB7', '#245C9B'); paint('
 
 
 def slope(w, y0, z0, y1, z1, thick=0.14, over=0.0):
-    """One side of a tiled roof, from the eaves (y0, z0) up to the ridge (y1, z1). Patterns run along x and up the slope."""
+    """One side of a tiled roof, from the eaves (y0, z0) up to the ridge (y1, z1). Patterns run along x and up the slope. It has an underside too: one can look under it from the side."""
     x = w / 2 + over; n = np.array([0, z0 - z1, y1 - y0]); n = n / np.linalg.norm(n) * thick
     n = n if n[1] > 0 else -n
     a = [(-x, y0, z0), (x, y0, z0), (x, y1, z1), (-x, y1, z1)]
-    return np.array([np.array(q) + n for q in a] + [np.array(q) for q in a]), [[0, 1, 2, 3], [4, 5, 1, 0], [5, 6, 2, 1], [7, 4, 0, 3]] if z0 > z1 else [[3, 2, 1, 0], [0, 1, 5, 4], [1, 2, 6, 5], [3, 0, 4, 7]]
+    return np.array([np.array(q) + n for q in a] + [np.array(q) for q in a]), [[0, 1, 2, 3], [4, 5, 1, 0], [5, 6, 2, 1], [7, 4, 0, 3], [7, 6, 5, 4]] if z0 > z1 else [[3, 2, 1, 0], [0, 1, 5, 4], [1, 2, 6, 5], [3, 0, 4, 7], [4, 5, 6, 7]]
 
 
 def side(x, outline, thick=0.12):

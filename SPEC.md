@@ -62,7 +62,7 @@ It does not replace school. It helps children do better at school and learn what
 5. "Help with school": choose Std 1 to 12, then see that class's textbooks, Vande Gujarat channel, Khan Academy in Gujarati and science simulations.
 6. Teach by doing, speaking and asking questions, not only memorising. Show "World-class skills" for each stage.
 7. Be kind. Praise trying. No red crosses or rankings. Never call the children poor, weak or behind.
-8. Simple SVG art for 2D, simple low-poly models for 3D. No photos or names of real children.
+8. Simple SVG art for 2D, our own soft low-poly models for 3D (the village on Home). No photos or names of real children.
 9. Gujarati by default, with an English switch on every page.
 10. Outside links show small picture signs: uses data, works offline, ask an adult (needs an account). Tell the child how to come back.
 11. A Help button on every page, with tap-to-call for 1098, 112 and 14416.
@@ -138,6 +138,7 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 **On every page:** language switch, Help button, current animal, Home button. The bottom of the page links to Parents.
 
 ### First visit
+0. The whole picture is Palana in the sun, with the big kite over the field. A child can pull the kite with a finger. The kite is the only button, so nobody has to choose.
 1. Tap 1: the big kite. Animals appear and the site says "Choose your friend".
 2. Tap 2: an animal. **Lesson 1 opens and its first cards are the starting game.** The first card speaks by itself, because the child has just tapped.
 3. The path begins at the right place. No extra page in between.
@@ -145,7 +146,9 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 ### Next visits
 Home already knows the last animal. The big button is the next step: the kite shows the letter or picture of the next lesson. Tapping the animal changes child. If the child taps the big button before Home is ready (slow phone), the animal page leads straight on to the next step.
 
-**The map (Phase 2)** is under the kite. The child's animal stands in the open field and holds the string. Four places: My home (Stage 0), School (Stage 1), Lake and fields with the milk dairy (Stage 2), Bus stand (Stage 3). The place of the next lesson shines. A cloud lies on a place the child has not reached yet. A tap on it still opens the stage page, where a tap on a lesson says kindly what comes first. **The road to the world (Phase 3)** is one strip under the map. It stands for Stages 4 to 8 and opens the second map, with the lab, the computer room, the workshop, the robot lab and the world. Clouds and shining work the same there. The strip shines when the next lesson is in Stages 4 to 8.
+**The village** is one picture from the top of the page to the road at its bottom: sky, kite, places. The names, speakers and the kite button stand on it. A still picture shows at once on every phone. On a strong phone or computer the same village then comes to life in 3D at exactly the same spot (section 18): trees and water move, ducks swim, the bus drives off and comes back, the kite follows the finger, and a tap on a place makes the camera fly there before the page opens. The child's animal stands in the open field and holds the string. Four places: My home (Stage 0), School (Stage 1), Lake and fields with the milk dairy (Stage 2), Bus stand (Stage 3). The place of the next lesson shines. A cloud lies on a place the child has not reached yet. A tap on it still opens the stage page, where a tap on a lesson says kindly what comes first. **The road to the world (Phase 3)** is one strip under the map. It stands for Stages 4 to 8 and opens the second map, with the lab, the computer room, the workshop, the robot lab and the world. Clouds and shining work the same there. The strip shines when the next lesson is in Stages 4 to 8.
+
+From 700px width on, the village is a wide picture that fills the window. Under it, from 900px on, today's plan stands on the left and the other ways on the right.
 
 Under the map: the 3D or simple village button (only on phones that can do 3D), the daily plan, Help with school, Make something, Explore. A button shows only when its page has something to show.
 
@@ -496,7 +499,7 @@ With audio for every part:
 - **Offline (Phase 4):** a small service worker of our own (`src/client/sw.ts`). It saves our own pages and lessons only, never outside content.
   - It starts by itself 4 seconds after the first page is ready, so it never slows down the page the child is waiting for. The code and the small pictures are saved first (about 190 KB), so a saved page never opens without its buttons and speakers. Then comes what the child can open next. Both languages together are about 3 MB, once. The build stops above 3.4 MB. The Parents page says this openly and shows when everything is saved.
   - Recordings: at most about 3 MB more a day, in the order of the lessons. Until a recording is saved, the phone's own voice speaks, and if it has no Gujarati voice, the speaker button hides without internet. With data saver on, pages and recordings each get about 300 KB a day. The Parents page always says how it is: being saved, a little every day, all saved, voices still coming, or no room on this phone.
-  - The 3D village is saved only on a phone that has shown it.
+  - The 3D village (code, models, pictures) and the still pictures for tablets and computers are saved only on a phone or computer that has shown them. The still picture for phones is saved on every phone.
   - **Never saved:** the page before an outside link (`/go/`) and the check desk. The service worker never answers for the status file of the links, so that is always the newest one. So a saved page can never lead a child to a link that has gone bad.
   - **A new version:** each page opens in its newest saved form. A page that has changed, but is not saved yet, comes from the internet first, so a corrected lesson is seen at once, and a lesson that was taken away is gone. Without internet the older copy still opens. The older version is thrown away only when all of the new one is on the phone.
   - **A full phone:** what is needed least makes room: old files first, then the last recordings, then the older copy of the same page. No lesson gets lost on the way. The dates of the weekly link check do not count as a new version, so nobody loads the same lessons again.
@@ -515,27 +518,33 @@ src/i18n/        gu.json  en.json
 src/lib/         progress, audio, link rules, starting game, day timer
 src/lessons/     card types, lesson content, scenes
 src/components/  button with picture and speaker, signs, header
-src/three/       village
+src/three/       the 3D village: numbers of the camera, kite, scene
 src/pages/       pages for both languages
 public/audio/    gu/ and en/ recordings
 public/icons/    our kite for the phone's home screen
-scripts/         build rules, link checker, audio list, list of what is saved offline, launch and host checks
+public/village/  finished 3D models and pictures of the village
+scripts/         build rules, link checker, audio list, list of what is saved offline, launch and host checks, models/ (Blender)
 tests/           unit, build (live rules), browser, fixtures (pretend data)
 .github/workflows/  checks, link check, publishing
 ```
 
 **Room for later:** content is grouped by audience (`children` today). A new audience can be added as a new folder and map area without changing the children's pages.
 
-### 3D (Phase 2)
-- Three.js without React, only for the Home village map. Lessons stay 2D. **Level rewards stay 2D for now** (the kite rises, stars and pictures appear): a second 3D scene would make lessons heavier on cheap phones.
-- 2D Home shows first (under 200 KB), then the 3D loads after it. The site works fully without 3D.
-- Models are drawn by code, so there are no model files. Limits: under 25,000 polygons (target 10,000), no 3D file over 1 MB, 30 frames a second on a cheap Android phone.
-- **Stay in 2D when:** data saver is on, "reduce motion" is on, the connection is slow, the phone has no WebGL, no graphics chip or less than 2 GB memory, or the 3D runs under 30 frames a second for 3 seconds (under 15 in the first frames: at once). That last choice is remembered. A picture button also switches between 2D and 3D, and the child's choice is remembered too.
+### 3D: the village on Home (Phase 2, made new on 24 December 2026)
+- Three.js without React, only for the village on Home. Lessons stay 2D until part 3 of the premium look (`docs/superpowers/specs/2026-12-24-premium-3d-design.md`).
+- **A still picture first.** `scripts/stills.ts` photographs our own 3D village. The picture for phones is about 60 KB and counts in the 200 KB of Home. The 3D loads after the page is ready and fades in over it. The site works fully without 3D.
+- **The models are our own**, drawn by the programs in `scripts/models/` with Blender (a free tool). The finished files lie in `public/village/`, so the site is built without Blender. Sunlight and shadows are painted into them beforehand, so a cheap phone does not have to work them out.
+- **Limits:** under 25,000 polygons on phones and tablets, under 150,000 on computers (the owner agreed on 24 December 2026), no 3D file over 1 MB, 30 frames a second on a cheap Android phone. The full village is only for a computer: a mouse, a window of 700px or more, and 4 GB memory or more.
+- **One set of numbers** (`src/three/view.ts`) says where the camera and the places stand. The page, the still picture, the 3D and the Blender programs all use it, so a name never slips off its house.
+- **Stay with the still picture when:** data saver is on, "reduce motion" is on, the connection is slow, the phone has no WebGL, no graphics chip or less than 2 GB memory, or a 3D file does not arrive. When the 3D runs under 30 frames a second for 3 seconds, it first draws fewer dots. If that is not enough, the still picture comes back, and the phone remembers it. Under 15 in the first frames: at once. A picture button also switches between both, and the child's choice is remembered too.
 - The question "does this phone have a real graphics chip?" is asked beside the page (`src/client/chip.ts`), after the page is ready. So a weak phone never stands still while it waits for the answer.
-- A new child does not download the 3D at all. A child who was here before gets it after the page is ready.
-- On the test site the number in the corner of the map is the frame speed, and `?3d=keep` at the end of the address shows 3D even when it is slow.
+- A new child gets the 3D too, on a strong phone with a good connection (about 0.6 MB, once). Before, new children never saw it.
+- **The finger on the kite:** a pull of more than 8px moves the kite and opens nothing. A plain tap opens the next step. A swipe up or down moves the page as always.
+- **The flight to a place** takes 0.7 seconds and never more than 1.1 before the page opens. The first tap counts. Back shows the whole village again.
+- The kite flies over the open field: never over a roof or the road. There are no wires in the picture, and no words or signs inside the models.
+- On the test site the number in the corner of the village is the frame speed, and `?3d=keep` at the end of the address shows 3D even when it is slow.
 - 3D stops drawing when it is not on the screen.
-- The map buttons are normal page buttons over the picture, so they work the same with and without 3D.
+- The names and the kite are normal page buttons over the picture, so they work the same with and without 3D, and with a keyboard.
 
 ## 18b. Launch (Phase 5)
 
@@ -587,9 +596,10 @@ Fix the cause of any failure, repeat until they pass, and show the output.
    - Nothing a child types, draws or chooses leaves the phone, and no page asks for the camera.
    - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline, on a phone that saved our pages and then lost the internet. Left out there are outside links, loading over the internet and the check desk, because they need the internet, and the tests of where things stand on the screen (every card fits, the speakers of every card), because it is the same page both ways. One more test opens every page of ours without internet and looks at its pictures, speakers, Help and language switch.
    - From Phase 4: a test reads the QR code from the colours on the screen and on paper, and the poster is exactly one A4 page.
+   - Home on 17 window sizes from 320px to 2560px: every name stands on its house, nothing is cut off, the picture fills the window. In 3D: the kite follows the finger and opens nothing, a swipe still moves the page, two quick taps open one page, a lost 3D file leaves a working page.
    - From Phase 5: the live site, built with pretend approvals: first lesson in 2 taps, every page opens with no mistake, no cookies, no other website and no sign of the test site, and it works without internet. The build stops if a button leads to a page that is not there. The host check is tried against pretend hosts that set a cookie, add a counter, lose a page or send the wrong one.
-4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D. Home is measured twice: as a new child sees it, and as a child who was here before sees it (map and daily plan).
-5. **Screenshots** of every page at 360px, in both languages. Look at them, compare with sections 5 and 6, list the differences, fix them.
+4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D, the still picture included. Home is measured twice: as a new child sees it, and as a child who was here before sees it (map and daily plan).
+5. **Screenshots** of every page at 360px, in both languages, and of Home on a tablet and a computer. Look at them, compare with sections 5 and 6, list the differences, fix them.
 6. **A subagent** reviews the work against this file and the hard rules. It reports only gaps in correctness, child safety or requirements, not style.
 
 **Only people can check these, so never report them as passed:** 30 frames a second on a real cheap phone; how the Gujarati sounds; whether a small child understands; whether the helplines answer from Palana; whether India-only links open.

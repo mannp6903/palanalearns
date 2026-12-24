@@ -1,4 +1,4 @@
-// Takes a picture of every page at 360px, in both languages.  node scripts/screenshots.ts [folder] [address] [only names with this text]
+// Takes a picture of every page at 360px, in both languages, and of Home on a tablet and a computer.  node scripts/screenshots.ts [folder] [address] [only names with this text]
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { ALL_LESSONS, ALL_LETTERS, stageOf } from '../src/lib/path.ts';
@@ -11,7 +11,7 @@ const only = new RegExp(process.argv[4] ?? '');
 let missed = 0;
 mkdirSync(out, { recursive: true });
 const child = (done: readonly string[], more = {}) => ({ start: 'ga', done, traces: {}, ...more });
-type Shot = { name: string; path: string; record?: object; act?: (p: Page) => Promise<void>; whole?: boolean };
+type Shot = { name: string; path: string; record?: object; act?: (p: Page) => Promise<void>; whole?: boolean; /** Another window than the phone. */ size?: [w: number, h: number] };
 const next = async (p: Page, n: number) => { for (let i = 0; i < n; i++) await p.locator('[data-next]').click(); };
 const wave = (seed: number) => [Array.from({ length: 60 }, (_, i) => (i % 2 ? 8 + (i / 60) * 86 : (Math.floor(i / 2) % 2 ? 92 : 8) + seed))];
 const LETTER = JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'))['post.idea.1'] + ' ' + JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'))['type.palana'] + '.';
@@ -54,7 +54,7 @@ const shots: Shot[] = [
   { name: '36-go-offline', path: 'go/storyweaver-gujarati-stories/', act: async (p) => { await p.context().setOffline(true); } },
   // Phase 2
   { name: '40-home-2d', path: '', record: child(['ga', 'ma']), act: async (p) => { if (await p.locator('[data-to-2d]').isVisible()) await p.locator('[data-to-2d]').click(); }, whole: true },
-  { name: '41-home-3d', path: '?3d=keep', record: { start: 'stage-3', done: ['en-1'], traces: {} }, act: (p) => p.waitForTimeout(1500), whole: true },
+  { name: '41-home-3d', path: '?3d=keep', record: { start: 'stage-3', done: ['en-1'], traces: {} }, act: async (p) => { await p.locator('.in-3d').waitFor({ timeout: 30_000 }); await p.waitForTimeout(1500); }, whole: true },
   { name: '42-home-today', path: '', record: child(['ga'], { day: { d: new Date().toLocaleDateString('en-CA'), s: 10, told: false, learn: true, show: true } }), act: async (p) => { await p.locator('[data-open=act]').click(); await p.locator('[data-panel=act]').scrollIntoViewIfNeeded(); } },
   { name: '43-stage-0', path: 'stage/0/', record: child(['ga', 'ma', 'na']), act: (p) => p.locator('[data-door]').click(), whole: true },
   { name: '44-stage-1-late', path: 'stage/1/', record: child([...ALL_LESSONS.slice(0, 24)], { traces: Object.fromEntries(ALL_LETTERS.slice(0, 16).map((l, i) => [l, wave(i)])) }), whole: true },
@@ -103,6 +103,12 @@ const shots: Shot[] = [
   { name: '92-offline', path: 'offline/' },
   { name: '93-parents-saved', path: 'parents/', act: async (p) => { await p.locator('[data-saved=saved]').waitFor({ timeout: 40_000 }); }, whole: true },
   { name: '94-parents-offline', path: 'parents/', act: async (p) => { await p.context().setOffline(true); await p.waitForTimeout(200); }, whole: true },
+  // Home on other windows, still and in 3D
+  { name: '95-home-tablet', path: '', record: child(['ga', 'ma']), size: [768, 1024], whole: true },
+  { name: '96-home-computer', path: '', record: child(['ga', 'ma']), size: [1440, 900], whole: true },
+  { name: '97-home-computer-new', path: '', size: [1440, 900] },
+  { name: '98-home-computer-3d', path: '?3d=keep', record: child(['ga', 'ma']), size: [1440, 900], act: async (p) => { await p.locator('.in-3d').waitFor({ timeout: 30_000 }); await p.waitForTimeout(2500); } },
+  { name: '99-home-first-3d', path: '?3d=keep', act: async (p) => { await p.locator('.in-3d').waitFor({ timeout: 30_000 }); await p.waitForTimeout(2000); } },
   // Every card of every kind of new lesson
   ...['me-ask', 'safe-body', 'safe-sad', 'chha', 'nna', 'words-5', 'bara-i', 'bara-all', 'num-1', 'num-4', 'num-5', 'num-6', 'num-7', 'story-1', 'story-3', 'en-1', 'en-2', 'en-5', 'en-8', ...ALL_LESSONS.filter((id) => Number(stageOf(id)) >= 4)].flatMap((id) => lesson(id).cards.map((c, i): Shot => ({
     name: `L-${id}-${i + 1}-${c.type}`, path: `lesson/${id}/`, record: child(ALL_LESSONS.slice(0, ALL_LESSONS.indexOf(id))),
@@ -113,7 +119,8 @@ const browser = await chromium.launch({ args: DRAW_3D });
 const jobs = shots.filter((s) => only.test(s.name)).flatMap((s) => (['gu', 'en'] as const).filter((l) => l === 'gu' || s.name !== '31-lost').map((lang) => ({ ...s, lang })));
 await Promise.all(Array.from({ length: 4 }, async () => {
   for (let j = jobs.shift(); j; j = jobs.shift()) {
-    const context = await browser.newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true });
+    const [width, height] = j.size ?? [360, 740], phone = width < 700;
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone });
     const page = await context.newPage(); page.setDefaultTimeout(8000);
     await pretendVoices(page);
     if (j.record) await remember(page, 'mor', j.record);
@@ -124,7 +131,7 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     await page.waitForTimeout(350);
     await page.screenshot({ path: `${out}/${j.name}-${j.lang}.png`, fullPage: j.whole });
     const wide = await page.evaluate(() => document.documentElement.scrollWidth);
-    if (wide > 360) console.log(`TOO WIDE ${j.name}-${j.lang}: ${wide}px`);
+    if (wide > width) console.log(`TOO WIDE ${j.name}-${j.lang}: ${wide}px`);
     await context.close();
   }
 }));
