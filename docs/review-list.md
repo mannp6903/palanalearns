@@ -107,7 +107,7 @@ A link needs two things: it opened (checked automatically, or by the helper in P
 | **New:** GUJCOST | Explore | 10+ | Yes, 23 Dec 2026, automatic |  | |
 | **New:** Google Arts & Culture | Explore | 8+ | Yes, 23 Dec 2026, automatic |  | |
 | **New:** Indian Culture portal | Explore | 10+ | Yes, 23 Dec 2026, automatic |  | |
-| **New:** Khan Academy history and civics | Explore | 12+ | Could not check. Helper in Palana |  | |
+| **New:** Khan Academy history and civics | Explore | 12+ | Yes, 24 Dec 2026, automatic. It blocked the computer once that day, so the helper should open it too |  | |
 | **New:** RBI money lessons | Explore | 10+ | Yes, 23 Dec 2026, automatic |  | |
 | **New:** NCFE | Explore | Class 6+ | Yes, 23 Dec 2026, automatic |  | |
 | **New:** SEBI Investor | Explore | 15+ | Yes, 23 Dec 2026, automatic |  | |
@@ -194,9 +194,9 @@ Not used on purpose: everything for adults, teachers and helpers (some of it is 
 Gujarati textbooks Std 1 to 8, Gujarati textbooks Std 9 to 12, NCERT textbooks, Vande Gujarat, GCERT, GIET Gujarat, SWAYAM Prabha, Navodaya Vidyalaya, Digital Gujarat, MYSY, Bharat Skills, National Career Service, Infosys Springboard, NIOS.
 
 ### Other links a computer cannot check (they block it or did not answer)
-Please add these to the helper's monthly list. The last check still counts until 27 January 2027. Newest check, by GitHub on 24 December 2026 (Phase 5): of 106 links 75 opened, 3 have moved (hidden), 28 could not be checked (the 14 above and these 14), none is dead.
+Please add these to the helper's monthly list. The last check still counts until 27 January 2027. Newest check, by GitHub on 24 December 2026 (Phase 5): of 106 links 76 opened, 3 have moved (hidden), 27 could not be checked (the 14 above and these 13), none is dead.
 
-- **Used now:** Read Along (website), Khan Academy (Gujarati maths, grammar, and new: history and civics), PhET in Gujarati, OLabs, Arvind Gupta toys.
+- **Used now:** Read Along (website), Khan Academy (Gujarati maths, grammar), PhET in Gujarati, OLabs, Arvind Gupta toys.
 - **Not used yet:** DeepLearning.AI, Khan Academy (Hindi), Tele-MANAS (website), Tata STRIVE, Sugamya Pustakalaya.
 - **For teachers and helpers only:** Canva for Education, Teaching at the Right Level.
 
