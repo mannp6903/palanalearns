@@ -185,11 +185,10 @@ Not used on purpose: everything for adults, teachers and helpers (some of it is 
 Gujarati textbooks Std 1 to 8, Gujarati textbooks Std 9 to 12, NCERT textbooks, Vande Gujarat, GCERT, GIET Gujarat, SWAYAM Prabha, Navodaya Vidyalaya, Digital Gujarat, MYSY, Bharat Skills, National Career Service, Infosys Springboard, NIOS.
 
 ### Other links a computer cannot check (they block it or did not answer)
-Please add these to the helper's monthly list. The last check still counts until 27 January 2027.
+Please add these to the helper's monthly list. The last check still counts until 27 January 2027. Newest check, by GitHub on 24 December 2026: of 106 links 76 opened, 3 have moved (hidden), 27 could not be checked (the 14 above and these 13), none is dead.
 
 - **Used now:** Read Along (website), Khan Academy (Gujarati maths, grammar), PhET in Gujarati, OLabs, Arvind Gupta toys.
-- **New on 24 December:** Polypad and MIT App Inventor (used now), Magic Bus and Kiwix (not used yet). They opened on 23 December, but one day later they did not answer the robot. So the site still shows them (Polypad and MIT App Inventor), until 27 January 2027.
-- **Not used yet:** Khan Academy (Hindi), Tele-MANAS (website), Tata STRIVE, Sugamya Pustakalaya.
+- **Not used yet:** DeepLearning.AI, Khan Academy (Hindi), Tele-MANAS (website), Tata STRIVE, Sugamya Pustakalaya.
 - **For teachers and helpers only:** Canva for Education, Teaching at the Right Level.
 
 This list can change a little each month, because some sites are only slow or busy for a day. The page `check/` always shows the newest list.
