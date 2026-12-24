@@ -5,10 +5,10 @@ import {
   BufferAttribute, BufferGeometry, CircleGeometry, ColorManagement, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
   LinearSRGBColorSpace, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector3, WebGLRenderer, type Material,
 } from 'three';
-import { CAST, drawnAs, here, planted, pond } from './cast.ts';
+import { CAST, drawnAs, here, planted, pond, spool } from './cast.ts';
 import { read, type Parts } from './glb.ts';
-import { REST, stepKite, stepTail, type Kite, type Room } from './kite.ts';
-import { KITE, project, RISE, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
+import { flight as flightOf, REST, stepKite, stepTail, stringBend, stringOf, tailWind, type Kite } from './kite.ts';
+import { project, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
 
 ColorManagement.enabled = false; // our colours are colours of the screen already (glb.ts), so nothing is changed on the way
 
@@ -162,10 +162,9 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
   const cover = over.map(() => 0);
 
   // ---- The child's animal with the spool, the string and the kite
-  const { wide, drop } = KITE[animal ? 'known' : 'fresh'], place = new Vector3(spots.kite[0], spots.kite[1] - drop + (up - 0.5) * RISE, spots.kite[2]), metre = project(shape, place.toArray() as unknown as Point).size, span = wide / metre;
-  const child = stand(spots.child, 0, animal ? (shape === 'tall' ? 1.42 : 1.3) : 1); under(animal ? 0.75 : 0.4, animal ? 0.5 : 0.25, child); if (figure) for (const g of Object.values(figure.meshes)) add(g, one, child);
-  const reel = thing('spool', child); reel.position.set(!animal && shape === 'tall' ? 0.26 : 0, animal ? 0.72 : shape === 'tall' ? 0.5 : 0.22, animal ? 0.62 : 0); // between the straw and the bus stand
-  reel.scale.setScalar(animal ? 0.85 : shape === 'tall' ? 1.05 : 1.5); let hop = 0;
+  const known = !!animal, who = known ? 'known' : 'fresh', { place: [px, py, pz], metre, span, piece, room: first } = flightOf(shape, who, up, 1), hold = spool(shape, known); let room = first;
+  const child = stand(spots.child, 0, hold.child); under(animal ? 0.75 : 0.4, animal ? 0.5 : 0.25, child); if (figure) for (const g of Object.values(figure.meshes)) add(g, one, child);
+  const reel = thing('spool', child); reel.position.set(...hold.at); reel.scale.setScalar(hold.size); let hop = 0;
   const paperKite = new Group(); scene.add(paperKite); paperKite.scale.setScalar(span); const sail = thing('kite', paperKite); sail.material = Object.assign(one.clone(), { side: 2 }); (sail.material as ShaderMaterial).uniforms = { time, haze: { value: 0 } }; stuff.push(sail.material);
   const line = (points: number, colour: string) => {
     const g = new BufferGeometry(), p = new BufferAttribute(new Float32Array(points * 6), 3), index: number[] = [];
@@ -178,8 +177,8 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
     };
     return { mesh, lay };
   };
-  const string = line(26, '.078, .153, .29'), cord = line(9, '.078, .153, .29'), bows = [2, 3, 5, 6, 8, 4].map((_, i) => add(things.meshes[i % 2 ? 'bow2' : 'bow1']!, sail.material)), piece = span * 0.082;
-  let kite: Kite = { ...REST }, hand: { x: number; y: number } | null = null, tail = Array.from({ length: 8 }, () => ({ x: place.x, y: place.y - span })), room: Room = { side: 4, up: 1, down: 5 };
+  const string = line(26, '.078, .153, .29'), cord = line(9, '.078, .153, .29'), bows = [2, 3, 5, 6, 8, 4].map((_, i) => add(things.meshes[i % 2 ? 'bow2' : 'bow1']!, sail.material));
+  let kite: Kite = { ...REST }, hand: { x: number; y: number } | null = null, tail = Array.from({ length: 8 }, (_, i) => ({ x: 0, y: -span * 0.62 - piece * (i + 1) }));
 
   if (bare) for (const o of [child, paperKite, ...bows, string.mesh, cord.mesh]) o.visible = false;
 
@@ -208,15 +207,15 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
       white.forEach(({ at: [x, y, z], size }, i) => { const reach = Math.abs(z) * 0.5 + (shape === 'tall' ? 12 : 44); clouds.put(i, ((x + reach + t * 0.16 * (1 + i * 0.2)) % (reach * 2)) - reach, y, z, size); });
       over.forEach((p, i) => { cover[i] += ((covered.includes(p) ? 1 : 0) - cover[i]!) * Math.min(1, dt * 3 || 1); const [x, , z] = spots[p], g = grow[p]; clouds.put(white.length + i, x + Math.sin(t * 0.35 + i * 2) * 0.25, 2.7 * g + Math.sin(t * 0.5 + i) * 0.12, z - 1.2 * g, cover[i]! * 1.36 * g + 0.0001); });
 
-      kite = stepKite(kite, dt, t, hand, room); const kx = place.x + kite.x, ky = place.y + kite.y;
-      paperKite.position.set(kx, ky, place.z); paperKite.rotation.set(-0.12 + kite.vy * 0.02, kite.vx * 0.035 + Math.sin(t * 0.9) * 0.1, kite.roll);
-      const sin = Math.sin(kite.roll), cos = Math.cos(kite.roll), low = { x: kx + sin * span * 0.62, y: ky - cos * span * 0.62 };
-      tail = stepTail(tail, low, piece, dt || 0.12, t); cord.lay([low, ...tail].map((p) => ({ ...p, z: place.z })), 1.1 / (metre * h));
-      bows.forEach((b, i) => { const p = tail[i + 1]!, q = tail[i + 2] ?? p, o = tail[i]!; b.position.set(p.x, p.y, place.z + 0.05); b.rotation.set(0, Math.sin(t * 2 + i) * 0.5, Math.atan2(q.x - o.x, -(q.y - o.y))); b.scale.setScalar(span * 0.13 * (i % 2 ? 0.85 : 1)); });
+      kite = stepKite(kite, dt, t, hand, room); const kx = px + kite.x, ky = py + kite.y;
+      paperKite.position.set(kx, ky, pz); paperKite.rotation.set(-0.12 + kite.vy * 0.02, kite.vx * 0.035 + Math.sin(t * 0.9) * 0.1, kite.roll);
+      const sin = Math.sin(kite.roll), cos = Math.cos(kite.roll), low = { x: kite.x + sin * span * 0.62, y: kite.y - cos * span * 0.62 };
+      tail = stepTail(tail, low, piece, dt || 0.12, t, tailWind(kite.x, room), room); cord.lay([low, ...tail].map((p) => ({ x: px + p.x, y: py + p.y, z: pz })), 1.1 / (metre * h));
+      bows.forEach((b, i) => { const p = tail[i + 1]!, q = tail[i + 2] ?? p, o = tail[i]!; b.position.set(px + p.x, py + p.y, pz + 0.05); b.rotation.set(0, Math.sin(t * 2 + i) * 0.5, Math.atan2(q.x - o.x, -(q.y - o.y))); b.scale.setScalar(span * 0.13 * (i % 2 ? 0.85 : 1)); });
       hop = Math.max(0, hop - dt); const held = hand ? 1 : 0, jump = hop ? Math.abs(Math.sin(hop * 9)) * 0.45 * hop : 0;
       child.position.y = jump; child.rotation.set(0, Math.sin(t * 0.8) * 0.06 + kite.x * 0.05, Math.sin(t * 1.6) * 0.02 - kite.x * 0.012 * (1 + held)); reel.rotation.x -= dt * (kite.vy * 1.4 + (hand ? 2 : 0));
-      const tx = kx + sin * span * 0.4, ty = ky - cos * span * 0.4, from3 = { x: child.position.x + (reel.position.x + 0.42 * (animal || shape === 'wide' ? 1 : 0.8)) * child.scale.x, y: jump + reel.position.y * child.scale.y, z: spots.child[2] + reel.position.z * child.scale.z }, bend = 1.6 + Math.sin(t * 0.7) * 0.4 - kite.x * 0.15;
-      string.lay(Array.from({ length: 26 }, (_, i) => { const q = i / 25, r = 1 - q; return { x: from3.x * r * r + 2 * q * r * ((from3.x + tx) / 2 + bend) + tx * q * q, y: from3.y * r * r + 2 * q * r * ((from3.y + ty) / 2 - 0.8) + ty * q * q, z: from3.z * r + (place.z - 0.25) * q }; }), 1.0 / (metre * h));
+      const [hx, hy, hz] = hold.string;
+      string.lay(stringOf([hx, hy + jump, hz], [kx + sin * span * 0.4, ky - cos * span * 0.4, pz - 0.25], stringBend(kite.x, t)).map(([x, y, z]) => ({ x, y, z })), 1.0 / (metre * h));
 
       lean.x += (mouse.x - lean.x) * Math.min(1, dt * 3); lean.y += (mouse.y - lean.y) * Math.min(1, dt * 3);
       nowEye.copy(eyeAt); nowEye.x += lean.x * 0.55; nowEye.y -= lean.y * 0.3; nowLook.copy(lookAt);
@@ -226,7 +225,7 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
     },
     resize(width, height, dots) {
       w = width; h = height; paper.setPixelRatio(dots); paper.setSize(w, h, false); eye.aspect = w / h; eye.updateProjectionMatrix();
-      const m = 1 / metre, half = (w / h / 2) * m; room = { side: Math.max(1, half - span * 0.36), up: Math.max(0.5, (0.33 - 0.12) * m - span * 0.52), down: Math.min(place.y - 2.5 - span * 0.62, (shape === 'tall' ? 0.27 : 0.3) * m) };
+      room = flightOf(shape, who, up, w / h).room;
     },
     pull(x, y) { hand = { x: x / (metre * h), y: -y / (metre * h) }; },
     letGo() { hand = null; },

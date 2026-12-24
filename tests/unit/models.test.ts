@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { ANIMALS } from '../../src/client/animals.ts';
-import { project } from '../../src/three/view.ts';
+import { MAP_PLACES, project, roofs, VIEWS } from '../../src/three/view.ts';
 import { CAST, drawnAs, here, planted } from '../../src/three/cast.ts';
 import { read } from '../../src/three/glb.ts';
 import type { Shape } from '../../src/three/view.ts';
@@ -70,6 +70,20 @@ function all(shape: Shape, computer: boolean): number {
 
 test('a phone or tablet never draws more than 25,000 triangles', () => {
   for (const s of ['tall', 'wide'] as const) assert.ok(all(s, false) < 24_500, `${s}: ${all(s, false)}`);
+});
+
+test('the roofs in view.ts are the roofs of the models, so the kite really stays away from them', () => {
+  for (const s of ['tall', 'wide'] as const) {
+    const g = read(file(`${s}.glb`)).meshes.town!.getAttribute('position'), all = roofs(s), reach = all.map(() => ({ left: 9, right: -9, top: 9 })), wrong: string[] = [];
+    for (let i = 0; i < g.count; i++) {
+      const y = g.getY(i); if (y < 1.95) continue; // walls, posts and fences are lower
+      const p = project(s, [g.getX(i), y, g.getZ(i)]), far = MAP_PLACES.map((id) => { const [x, , z] = VIEWS[s].spots[id]; return Math.hypot(g.getX(i) - x, g.getZ(i) - z + 3); }), n = far.indexOf(Math.min(...far)), r = all[n]!; // the house it belongs to
+      if (!(p.x > r.left - 0.006 && p.x < r.right + 0.006 && p.y > r.top - 0.004)) wrong.push(`x ${p.x.toFixed(3)} y ${p.y.toFixed(3)} (metres ${g.getX(i).toFixed(1)}, ${y.toFixed(1)}, ${g.getZ(i).toFixed(1)})`);
+      else reach[n] = { left: Math.min(reach[n]!.left, p.x), right: Math.max(reach[n]!.right, p.x), top: Math.min(reach[n]!.top, p.y) };
+    }
+    assert.deepEqual([...new Set(wrong)].slice(0, 8), [], `${s}: ${wrong.length} points of a roof are outside`);
+    all.forEach((r, i) => assert.ok(Math.abs(reach[i]!.top - r.top) < 0.012, `${s} ${i}: the roof begins at ${reach[i]!.top.toFixed(3)}, view.ts says ${r.top.toFixed(3)}`));
+  }
 });
 
 test('the trees at the end of the fields are round on a phone, because they are big there', () => {

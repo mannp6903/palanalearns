@@ -120,6 +120,38 @@ test('turning the phone gives the other village, and only one is running', async
   await page.setViewportSize({ width: 844, height: 390 }); await expect(map(page)).toHaveAttribute('data-shape', 'wide'); await expect(map(page)).toHaveClass(in3d); await expect(page.locator('[data-village]')).toHaveCount(1);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(844); expect(Number(await map(page).getAttribute('data-triangles'))).toBeLessThan(25_000);
 });
+/** Holds one file back until the test lets it go. */
+async function hold(page: Page, file: RegExp) { let go = () => {}; const free = new Promise<void>((ok) => { go = ok; }); let asked = 0; await page.route(file, async (r) => { asked++; await free; await r.continue(); }); return { go: () => go(), asked: () => asked }; }
+test('turning the phone while the village loads: the picture that fits comes, not the other one', async ({ page }) => {
+  await remember(page, 'mor', child); await page.setViewportSize({ width: 390, height: 844 }); const files3d = await hold(page, /\/village\/things\.glb$/); await page.goto('./?3d=keep'); await expect.poll(files3d.asked).toBeGreaterThan(0);
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(200); files3d.go();
+  await expect(map(page)).toHaveClass(in3d); await expect(map(page)).toHaveAttribute('data-shape', 'wide'); await page.waitForTimeout(500); await expect(map(page)).toHaveAttribute('data-shape', 'wide'); await expect(page.locator('[data-village]')).toHaveCount(1);
+});
+test('when the other village cannot load after a turn, turning back brings the first one again', async ({ page }) => {
+  await page.route(/\/village\/wide\.glb$/, (r) => r.abort()); await remember(page, 'mor', child); await page.setViewportSize({ width: 390, height: 844 }); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
+  await page.setViewportSize({ width: 844, height: 390 }); await expect(map(page)).not.toHaveClass(in3d); await stillShows(page); await page.waitForTimeout(500);
+  await page.setViewportSize({ width: 390, height: 844 }); await expect(map(page)).toHaveClass(in3d); await expect(map(page)).toHaveAttribute('data-shape', 'tall');
+});
+test('when the phone takes the graphics away (a call, another app), the still picture comes, and the next visit is 3D again', async ({ page }) => {
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
+  await page.locator('[data-village]').evaluate((c: HTMLCanvasElement) => c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+  await expect(map(page)).not.toHaveClass(in3d); await stillShows(page); expect(await page.evaluate(() => localStorage.getItem('palana:3d'))).toBeNull();
+  await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
+});
+test('the drawn kite stays until the 3D kite is really there', async ({ page }) => {
+  await page.addInitScript(() => { const seen: string[] = []; Object.assign(window, { seen }); new MutationObserver(() => { const m = document.querySelector('.hero.in-3d'); if (m && !seen.length) seen.push(getComputedStyle(m.querySelector('.kite-button .kite')!).visibility); }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true }); });
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
+  expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(['visible']); await expect(page.locator('.kite-button .kite')).toBeHidden();
+});
+test('a fast screen (120 pictures a second) does not make the phone work more than 60 times a second', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Drawing costs nothing here, so only the clock decides.
+    const p = WebGL2RenderingContext.prototype as unknown as Record<string, () => void>; for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear', 'bufferSubData', 'bufferData']) p[f] = () => {};
+    let next = performance.now(); window.requestAnimationFrame = (f) => { next = Math.max(next + 1000 / 120, performance.now()); return window.setTimeout(() => f(performance.now()), next - performance.now()); }; window.cancelAnimationFrame = (n) => clearTimeout(n);
+  });
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
+  await expect(page.locator('[data-frames]')).toHaveText(/^\d+$/, { timeout: 9000 }); const rate = Number(await page.locator('[data-frames]').textContent()); console.log(`      ${rate} pictures a second`); expect(rate).toBeLessThanOrEqual(63); expect(rate).toBeGreaterThanOrEqual(30);
+});
 
 // ---- The finger and the kite
 const turn = (page: Page) => page.locator('[data-turn]').evaluate((e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return { x: m.e, y: m.f }; });
@@ -133,9 +165,10 @@ async function finger(page: Page, points: { x: number; y: number }[], lift = tru
 const way = (a: { x: number; y: number }, dx: number, dy: number, n = 10) => Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + (dx * i) / n, y: a.y + (dy * i) / n }));
 
 test('the kite follows the finger, opens nothing, and flies back', async ({ page }) => {
-  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); const here = page.url();
+  await pretendVoices(page); await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); const here = page.url();
   const up = await finger(page, way(await middle(page, '.kite-button'), 80, 10), false); await expect.poll(async () => (await turn(page)).x, { timeout: 8000 }).toBeGreaterThan(35);
-  await up(); await expect.poll(async () => Math.abs((await turn(page)).x), { timeout: 10_000 }).toBeLessThan(22); expect(page.url()).toBe(here);
+  await expect(page.locator('.kite-say:visible')).toHaveCSS('opacity', '0'); // the speaker stands aside, so it never covers the word on the kite
+  await up(); await expect(page.locator('.kite-say:visible')).toHaveCSS('opacity', '1'); await expect.poll(async () => Math.abs((await turn(page)).x), { timeout: 10_000 }).toBeLessThan(22); expect(page.url()).toBe(here);
   await page.locator('[data-main]').tap(); await expect(page).toHaveURL(/lesson\/na\/$/); // a plain tap still opens the lesson
 });
 test('a swipe up on the kite moves the page, it does not get stuck on the kite', async ({ page }) => {
@@ -146,6 +179,13 @@ test('the kite works with a keyboard too', async ({ page }) => { await remember(
 test('after a pull with the finger, Enter opens the lesson at the first press', async ({ page }) => {
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); await finger(page, way(await middle(page, '.kite-button'), -70, 6)); await page.waitForTimeout(200);
   await page.locator('[data-main]').focus(); await page.keyboard.press('Enter'); await expect(page).toHaveURL(/lesson\/na\/$/);
+});
+test('holding the kite for a while opens no menu of the browser over the page', async ({ page }) => {
+  await page.addInitScript(() => { const menu: boolean[] = []; Object.assign(window, { menu }); addEventListener('contextmenu', (e) => menu.push(e.defaultPrevented)); });
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); const at = await middle(page, '.kite-button'), up = await finger(page, [at], false); await page.waitForTimeout(900);
+  const menus = () => page.evaluate(() => (window as unknown as { menu: boolean[] }).menu);
+  if (!(await menus()).length) await page.locator('[data-main]').dispatchEvent('contextmenu', { bubbles: true, cancelable: true }); // a real phone sends this after half a second
+  expect(await menus()).toEqual([true]); await up();
 });
 test('a tap on the empty picture opens nothing and breaks nothing', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); const here = page.url(), b = (await map(page).boundingBox())!;
@@ -163,5 +203,10 @@ test('two quick taps open only the first place', async ({ page }) => {
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
   await page.evaluate(() => { for (const p of ['home', 'bus', 'lake']) document.querySelector<HTMLElement>(`.at-${p} .place-main`)!.click(); });
   await expect(page).toHaveURL(/stage\/0\/$/); await page.waitForTimeout(600); await expect(page).toHaveURL(/stage\/0\/$/);
+});
+test('a tap on the kite while the camera flies to a place changes nothing: the place opens', async ({ page }) => {
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
+  await page.evaluate(() => { document.querySelector<HTMLElement>('.at-bus .place-main')!.click(); document.querySelector<HTMLElement>('[data-main]')!.click(); });
+  await expect(page).not.toHaveURL(/3d=keep/); await expect(page).toHaveURL(/stage\/3\/$/);
 });
 test('without 3D a place opens at once', async ({ page }) => { await remember(page, 'mor', child); await page.goto('./'); await page.locator('.at-home a').tap(); await expect(page).toHaveURL(/stage\/0\/$/); });

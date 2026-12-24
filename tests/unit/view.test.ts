@@ -1,7 +1,7 @@
 // The camera numbers that the page, the still picture and the 3D village share (src/three/view.ts).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MAP_PLACES, project, shapeFor, VIEWS, WIDE_FROM, type Shape } from '../../src/three/view.ts';
+import { MAP_PLACES, project, shapeFor, unproject, VIEWS, WIDE_FROM, type Shape } from '../../src/three/view.ts';
 
 const shapes = ['tall', 'wide'] as const;
 const at = (shape: Shape, spot: keyof typeof VIEWS.tall.spots) => project(shape, VIEWS[shape].spots[spot]);
@@ -49,4 +49,7 @@ test('the kite flies above the open field beside the child: not over the road, n
     assert.ok(kite[1] > 8, `${shape}: the kite is too low`);
     for (const roof of [home, school]) assert.ok(Math.abs(kite[0] - roof[0]) > 3, `${shape}: the kite is near a roof`);
   }
+});
+test('the way back: a point of the picture is found again in the village', () => {
+  for (const shape of shapes) for (const point of [[3, 7, -1], [-5, 2, -0.7]] as const) { const p = project(shape, point), back = unproject(shape, p.x, p.y, point[2]); assert.ok(Math.abs(back.x - point[0]) < 1e-9 && Math.abs(back.y - point[1]) < 1e-9); }
 });

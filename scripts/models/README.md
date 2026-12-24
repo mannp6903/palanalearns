@@ -27,11 +27,11 @@ Then one after another, from the main folder of the project:
 ```
 
 ```bash
-../blender-tool/bin/python scripts/models/village.py tall 160
+../blender-tool/bin/python scripts/models/village.py tall 96
 ```
 
 ```bash
-../blender-tool/bin/python scripts/models/village.py wide 64
+../blender-tool/bin/python scripts/models/village.py wide 40
 ```
 
 ```bash

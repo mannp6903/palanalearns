@@ -13,6 +13,7 @@ Use initials only, because this project is public.
 **New: the 3D village on Home (part 1 of the premium look):**
 - There are **no new words, no new links and nothing new to record** in this part.
 - **Please look at the village** on your phone and on a computer, and say what is not like Palana (section 2). Every place was drawn by itself, so one can be changed alone.
+- **Question for you: the flowers in the lake.** Claude drew pink lotus flowers, because they grow in village ponds. But the lotus is also the sign of a political party in India. Keep them, or shall Claude draw plain green leaves or white water lilies?
 - **If you can, send Claude photos** of the real school, the lake with its big tree, the dairy and the bus stand, **without people in them**. Claude only looks at them to draw the places more like Palana. They never go into this public project.
 
 **New in Phase 5:**

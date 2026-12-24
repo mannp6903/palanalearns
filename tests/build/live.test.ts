@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
 import { DAY, everythingApproved, everythingOpened, nothingApproved, PLAYLIST, save } from '../fixtures/pretend.ts';
-import type { SavedList } from '../../src/lib/offline.ts';
+import { isPage, type SavedList } from '../../src/lib/offline.ts';
 
 const made: string[] = [];
 // The link checker found three videos in the playlist. The second one is gone.
@@ -47,7 +47,7 @@ test('live builds', { concurrency: 2 }, async (t) => {
       assert.equal(JSON.parse(readFileSync(`${r.dir}/manifest.webmanifest`, 'utf8')).name, 'પલાણા શીખે');
       // What a phone saves is exactly what is there, without the pages before an outside link.
       const saved = JSON.parse(readFileSync(`${r.dir}/offline.json`, 'utf8')) as SavedList;
-      assert.deepEqual([...Object.keys(saved.gu), ...Object.keys(saved.en)].map((p) => `${r.dir}/${p}index.html`).sort(), all.map((x) => x.f).filter((f) => !/\/go\/|\/404\.html$/.test(f)).sort());
+      assert.deepEqual([...Object.keys(saved.gu), ...Object.keys(saved.en)].filter(isPage).map((p) => `${r.dir}/${p}index.html`).sort(), all.map((x) => x.f).filter((f) => !/\/go\/|\/404\.html$/.test(f)).sort());
       // Only the exact videos somebody watched. Number 3 was swapped for another video after that, and nobody watched number 4.
       const list = readFileSync(`${r.dir}/go/${PLAYLIST}/index.html`, 'utf8');
       assert.deepEqual([...list.matchAll(/data-video="([^"]+)"/g)].map((m) => m[1]), ['https://www.youtube-nocookie.com/embed/aaaaaaaaaaa']);

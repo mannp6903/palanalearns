@@ -15,7 +15,7 @@
 /* The kite: the one big button */
 .kite-place { --up: .5; --part: var(--fresh); --y: var(--tfy); --s: var(--tfs); --k: calc(var(--h) * var(--part)); position: absolute; left: 50%; top: calc((var(--y) - (var(--up) - .5) * var(--rise)) * var(--h)); }
 .known .kite-place { --part: var(--known); --y: var(--tky); --s: var(--tks); }
-.kite-button { z-index: 3; position: absolute; display: block; width: calc(var(--k) * 1.0714); left: calc(var(--k) * -.5357); top: calc(var(--k) * -.5446); border-radius: 50% 50% 40% 40%; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.kite-button { z-index: 3; position: absolute; display: block; width: calc(var(--k) * 1.0714); left: calc(var(--k) * -.5357); top: calc(var(--k) * -.5446); border-radius: 50% 50% 40% 40%; touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .kite-turn { display: block; transform-origin: 50% 37%; }
 .kite-button .kite { display: block; width: 100%; height: auto; }
 .kite-button:active .kite-face { transform: scale(.95); }
@@ -42,9 +42,11 @@
 .flying .place { opacity: 0; } .flying .kite-place { opacity: 0; transition: opacity .3s; }
 .frames { position: absolute; left: 4px; bottom: 0; font-size: 18px; background: var(--white); border-radius: 8px; padding: 0 6px; }
 /* In 3D the scene draws the kite, the string, the animal and the clouds itself. */
-.in-3d :is(.kite, .kite-string, .flyer, .spool, .place-cloud) { visibility: hidden; }
+.in-3d :is(.kite, .kite-string, .flyer, .spool, .place-cloud) { visibility: hidden; transition: visibility 0s .7s; } /* only when the scene has come */
 .in-3d .scene { animation: come .7s ease-out; } @keyframes come { from { opacity: 0; } }
 .in-3d .kite-button { cursor: grab; }
+/* While a finger holds the kite, its speaker stands aside, or it would cover the word. */
+.kite-say { transition: opacity .2s .5s; } .held .kite-say { opacity: 0; transition-delay: 0s; }
 
 
 .map-switch { padding: 14px 16px 4px; }

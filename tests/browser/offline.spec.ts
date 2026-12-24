@@ -25,6 +25,13 @@ test('after one visit, with no tap at all: the first lesson in two taps without 
   expect(seen).toEqual([]); expect(await context.cookies()).toEqual([]);
 });
 
+test('without internet the village is there in every window: phone upright, phone on its side, tablet', async ({ page, context }) => {
+  test.setTimeout(60_000); await page.goto('./'); await expect.poll(() => allKept(page), { timeout: 40_000 }).toBe(true); await context.setOffline(true);
+  for (const [width, height] of [[360, 740], [844, 390], [600, 960], [800, 1280]] as const) {
+    await page.setViewportSize({ width, height }); await page.goto('./'); const wide = await page.locator('.still img').evaluate(async (i: HTMLImageElement) => { await i.decode().catch(() => {}); return i.naturalWidth; }); expect(wide, `${width} x ${height}`).toBeGreaterThan(500);
+  }
+});
+
 for (const part of [0, 1, 2, 3]) test(`every page of ours without internet: it opens, with every picture, speaker and Help, the other language is there too, no error, no cookies, no other website (${part + 1} of 4)`, async ({ page, context }) => {
   test.setTimeout(90_000);
   await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga', 'ma', 'na'], traces: {} });

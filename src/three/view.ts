@@ -15,8 +15,8 @@ export const shapeFor = (width: number): Shape => (width < WIDE_FROM ? 'tall' : 
 export const VIEWS: Record<Shape, View> = {
   tall: {
     fov: 36, eye: [0, 24, 34], look: [0, 3.5, -10],
-    spots: { school: [-3.9, 0, -6.4], lake: [3.9, 0, -6.4], home: [-3.1, 0, 4], bus: [3.1, 0, 4], child: [0.1, 0, 0.7], kite: [0, 11.6, -0.7] },
-    grow: { school: 0.94, lake: 0.94, home: 0.74, bus: 0.74 },
+    spots: { school: [-3.9, 0, -6.4], lake: [3.9, 0, -6.4], home: [-3.1, 0, 4], bus: [3.1, 0, 4], child: [0.1, 0, 0.7], kite: [0, 13, -0.7] },
+    grow: { school: 0.8, lake: 0.94, home: 0.74, bus: 0.74 },
   },
   wide: {
     fov: 34, eye: [0, 15, 34], look: [0, 5.2, -6],
@@ -26,10 +26,18 @@ export const VIEWS: Record<Shape, View> = {
 };
 
 /** How wide the kite is drawn, as a part of the picture's height: for a new child it is the one big button. It then flies a little lower (`drop`, metres). */
-export const KITE = { known: { wide: 0.27, drop: 0 }, fresh: { wide: 0.3, drop: 0.8 } } as const;
+export const KITE = { known: { wide: 0.27, drop: 0 }, fresh: { wide: 0.28, drop: 0.8 } } as const;
 
 /** So many metres higher flies the kite of a child who has finished everything than the kite of a child who begins. */
 export const RISE = 1.4;
+
+/** The roofs, in metres from the middle of their place, before `grow`: left and right end, and the highest line at the back and in front (height, depth). A test compares them with the models. */
+const ROOFS: Record<MapPlace, { x: readonly [number, number]; at: readonly (readonly [y: number, z: number])[] }> = {
+  school: { x: [-3.87, 3.87], at: [[4.33, -3.35], [2.5, -0.5], [2.7, -5.4]] },
+  lake: { x: [0.3, 4], at: [[2.62, -7.3], [3.1, -5.2], [2.3, -4.8]] }, // the dairy with its sign
+  home: { x: [-3.07, 3.07], at: [[4.17, -3.85], [2.4, -0.5], [2.7, -5.5]] },
+  bus: { x: [-2.9, 3.4], at: [[2.9, -3.1], [2.7, -0.4], [3.4, -0.9]] }, // with its sign
+};
 
 const minus = (a: Point, b: Point): Point => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -45,4 +53,20 @@ export function project(shape: Shape, point: Point): { x: number; y: number; siz
   const ahead = unit(minus(look, eye)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead), d = minus(point, eye);
   const size = 1 / (dot(d, ahead) * 2 * Math.tan((fov * Math.PI) / 360));
   return { x: dot(d, right) * size, y: 0.5 - dot(d, up) * size, size };
+}
+
+/** A roof in the picture, as a box: parts of the picture's height, like `project`. */
+export interface Roof { left: number; right: number; top: number }
+export const roofs = (shape: Shape): Roof[] => MAP_PLACES.map((id) => {
+  const [x, , z] = VIEWS[shape].spots[id], g = VIEWS[shape].grow[id], { x: ends, at } = ROOFS[id];
+  const all = at.flatMap(([y, d]) => ends.map((e) => project(shape, [x + e * g, y * g, z + d * g])));
+  return { left: Math.min(...all.map((p) => p.x)), right: Math.max(...all.map((p) => p.x)), top: Math.min(...all.map((p) => p.y)) };
+});
+
+/** The other way round: which point at the depth z lies at this place in the picture? */
+export function unproject(shape: Shape, x: number, y: number, z: number): { x: number; y: number } {
+  const { fov, eye, look } = VIEWS[shape], wide = 2 * Math.tan((fov * Math.PI) / 360);
+  const ahead = unit(minus(look, eye)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead);
+  const way = ahead.map((a, i) => a + right[i]! * x * wide + up[i]! * (0.5 - y) * wide) as unknown as Point, far = (z - eye[2]) / way[2];
+  return { x: eye[0] + way[0] * far, y: eye[1] + way[1] * far };
 }

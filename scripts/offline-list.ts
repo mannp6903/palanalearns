@@ -18,7 +18,8 @@ export function groupOf(file: string, size: number): keyof SavedList | null {
   if (/^(status\.json|offline\.json|files\.json|sw\.js|404\.html)$/.test(file) || /^(en\/)?(go|check)\//.test(file)) return null;
   if (file.startsWith('audio/')) return /\.m4a$/.test(file) ? 'sound' : null;
   if (file.endsWith('.html')) return file.startsWith('en/') ? 'en' : 'gu';
-  if (file.startsWith('village/')) return file === 'village/still-phone.webp' ? 'shared' : 'use';
+  // The still village: the picture for a phone comes first, the two for wider windows after the lessons (a phone can be turned without internet too).
+  if (file.startsWith('village/')) return file === 'village/still-phone.webp' ? 'shared' : file.startsWith('village/still-') ? 'gu' : 'use';
   return size > BIG ? 'use' : 'shared';
 }
 /** What a child needs first comes first: Home, the animals, Help, the page for "no internet", then the lessons in their order. */
@@ -44,7 +45,7 @@ export function makeList(folder: string): SavedList {
   for (const r of rows) list[r.group][r.path] = r.entry;
   // Recordings in the order in which the lessons need them.
   const need = new Map<string, number>();
-  for (const path of Object.keys(list.gu)) for (const m of readFileSync(`${folder}/${path}index.html`, 'utf8').matchAll(/audio\/[\w./-]+\.m4a/g)) if (!need.has(m[0])) need.set(m[0], need.size);
+  for (const path of Object.keys(list.gu).filter(isPage)) for (const m of readFileSync(`${folder}/${path}index.html`, 'utf8').matchAll(/audio\/[\w./-]+\.m4a/g)) if (!need.has(m[0])) need.set(m[0], need.size);
   list.sound = Object.fromEntries(Object.entries(list.sound).sort(([a], [b]) => (need.get(a) ?? 1e6) - (need.get(b) ?? 1e6)));
   return list;
 }

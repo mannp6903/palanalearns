@@ -57,10 +57,17 @@ const FEW: Record<string, number> = { wheat: 0.3, crop: 0.3, tuft: 0.5, bloom: 0
 export function planted(shape: Shape, kind: string, places: Float32Array, rich: boolean): number[] {
   const all = Array.from({ length: places.length / 5 }, (_, i) => i); if (rich) return all;
   const edge = shape === 'tall' ? 0.62 : 0.98; // half of the widest such screen, and half a tree
-  const seen = all.filter((i) => Math.abs(project(shape, [places[i * 5]!, places[i * 5 + 1]!, places[i * 5 + 2]!]).x) < edge);
+  const x = (i: number) => project(shape, [places[i * 5]!, places[i * 5 + 1]!, places[i * 5 + 2]!]).x, seen = all.filter((i) => Math.abs(x(i)) < edge).sort((a, b) => x(a) - x(b));
   const share = kind === 'far' ? FAR[shape] : (FEW[kind] ?? 1);
   return seen.filter((_, n) => Math.floor((n + 1) * share) > Math.floor(n * share));
 }
 
 /** On a phone the trees at the end of the fields fill much of the sky's edge. So they are drawn rounder there. A computer has round ones already (more.glb). */
 export const drawnAs = (shape: Shape, kind: string, rich: boolean): string => (kind === 'far' && shape === 'tall' && !rich ? 'farround' : kind);
+
+/** The spool: where it hangs on the animal (or stands on the grass for a new child), how big it is, and where the string leaves it. Metres. */
+export function spool(shape: Shape, known: boolean): { child: number; at: Point; size: number; string: Point } {
+  const tall = shape === 'tall', child = known ? (tall ? 1.42 : 1.3) : 1, size = known ? 0.85 : tall ? 1.05 : 1.5, [x, , z] = VIEWS[shape].spots.child;
+  const at: Point = known ? [0, 0.72, 0.62] : tall ? [0.26, 0.5, 0] : [0, 0.22, 0]; // new child on a phone: between the straw and the bus stand
+  return { child, at, size, string: [x + (at[0] + 0.42 * (known || !tall ? 1 : 0.8)) * child, at[1] * child, z + at[2] * child] };
+}
