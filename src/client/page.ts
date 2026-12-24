@@ -3,6 +3,7 @@ import { startSound, onVoices, canSay, read, say, type Sound } from './sound.ts'
 import { startDay } from './day.ts';
 import { startKeeping } from './keep.ts';
 import { startLinks } from './links.ts';
+import { startMoving } from './move.ts';
 import { lastAnimal, setLang } from './store.ts';
 
 const faces = import.meta.glob<string>('../art/{hathi,mor,sinh,vandro,popat,kachbo,unt,biladi}.svg', { query: '?url', import: 'default', eager: true });
@@ -23,6 +24,7 @@ startSound();
 startDay();
 startLinks();
 startKeeping();
+startMoving();
 
 document.querySelector<HTMLAnchorElement>('[data-switch]')?.addEventListener('click', (e) => {
   const a = e.currentTarget as HTMLAnchorElement;

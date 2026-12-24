@@ -8,7 +8,7 @@ import {
 import { CAST, drawnAs, here, planted, pond, spool } from './cast.ts';
 import { read, type Parts } from './glb.ts';
 import { flight as flightOf, REST, stepKite, stepTail, stringBend, stringOf, tailWind, type Kite } from './kite.ts';
-import { project, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
+import { arrive, project, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
 
 ColorManagement.enabled = false; // our colours are colours of the screen already (glb.ts), so nothing is changed on the way
 
@@ -26,7 +26,7 @@ export interface Village {
   /** Places the child has not reached yet: a cloud lies over them. */ far(places: readonly MapPlace[]): void;
   stop(): void;
 }
-export interface Wish { shape: Shape; /** A computer: fuller trees and grass. */ rich: boolean; /** Name of the child's animal, or null for a new child. */ animal: string | null; /** How far the child has come, 0 to 1: the kite flies a little higher. */ up?: number; /** Address of public/village/ */ from: string; /** Without kite and child: for the still picture (scripts/stills.ts). */ bare?: boolean }
+export interface Wish { shape: Shape; /** A computer: fuller trees and grass. */ rich: boolean; /** Name of the child's animal, or null for a new child. */ animal: string | null; /** How far the child has come, 0 to 1: the kite flies a little higher. */ up?: number; /** Address of public/village/ */ from: string; /** Without kite and child: for the still pictures (scripts/stills.ts). */ bare?: boolean; /** Another camera, for the pictures of the places. */ camera?: { fov: number; eye: Point; look: Point } }
 
 const HAZE = '.80, .91, .95';
 const FOG = `uniform float haze; varying float deep; vec3 far(vec3 c) { return mix(c, vec3(${HAZE}), clamp((deep - 46.) * .0125, 0., .55) * haze); }`;
@@ -103,7 +103,7 @@ async function picture(address: string): Promise<Texture> {
   const t = new Texture(i); t.flipY = false; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true; return t;
 }
 
-export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up = 0.5, from, bare = false }: Wish): Promise<Village> {
+export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up = 0.5, from, bare = false, camera }: Wish): Promise<Village> {
   const [still, things, more, figure, land, walls] = await Promise.all([
     get(`${from}${shape}.glb`), get(`${from}things.glb`), rich ? get(`${from}more.glb`) : null, animal ? get(`${from}animal-${animal}.glb`) : null,
     picture(`${from}ground-${shape}.webp`), picture(`${from}town-${shape}.webp`),
@@ -111,7 +111,7 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
   let paper: WebGLRenderer; try { paper = new WebGLRenderer({ canvas, antialias: true, alpha: false }); } catch { throw Object.assign(new Error('This phone cannot draw in 3D'), { name: 'No3D' }); }
   paper.outputColorSpace = LinearSRGBColorSpace; land.anisotropy = walls.anisotropy = Math.min(4, paper.capabilities.getMaxAnisotropy());
 
-  const view = VIEWS[shape], cast = CAST[shape], { spots, grow } = view, water = pond(shape), scene = new Scene(), eye = new PerspectiveCamera(view.fov, 1, 1, 200), stuff: { dispose(): void }[] = [land, walls];
+  const view = VIEWS[shape], cast = CAST[shape], { spots, grow } = view, water = pond(shape), scene = new Scene(), eye = new PerspectiveCamera((camera ?? view).fov, 1, 1, 200), stuff: { dispose(): void }[] = [land, walls];
   const time = { value: 0 }, haze = { value: 1 };
   const solid = (defines: Record<string, number>, map?: Texture) => new ShaderMaterial({ defines, uniforms: { time, haze, ...(map && { map: { value: map } }) }, vertexShader: SOLID_V, fragmentShader: SOLID_F });
   const one = solid({}), many = solid({ MANY: 1 }), wings = solid({ MANY: 1, BIRD: 1 }); wings.side = 2;
@@ -183,7 +183,7 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
   if (bare) for (const o of [child, paperKite, ...bows, string.mesh, cord.mesh]) o.visible = false;
 
   // ---- The camera
-  const eyeAt = new Vector3(...view.eye), lookAt = new Vector3(...view.look), nowEye = eyeAt.clone(), nowLook = lookAt.clone(), goEye = new Vector3(), goLook = new Vector3();
+  const eyeAt = new Vector3(...(camera ?? view).eye), lookAt = new Vector3(...(camera ?? view).look), nowEye = eyeAt.clone(), nowLook = lookAt.clone(), goEye = new Vector3(), goLook = new Vector3();
   let mouse = { x: 0, y: 0 }, lean = { x: 0, y: 0 }, fly = 0, flying = false, there: (() => void) | undefined, w = 1, h = 1, last = 0, seconds = 0;
   const FLIGHT = 0.7;
 
@@ -232,7 +232,7 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
     kiteAt: () => ({ x: kite.x * metre * h, y: -kite.y * metre * h, turn: -kite.roll / TURN }),
     look(x, y) { mouse = { x, y }; },
     flyTo(p) {
-      const [x, , z] = spots[p], g = grow[p]; goEye.set(x * 0.96, 4.6 * g, z + 10.5 * g); goLook.set(x, 1.5 * g, z - 2 * g);
+      const to = arrive(shape, p); goEye.set(...to.eye); goLook.set(...to.look);
       fly = 0; flying = true; return new Promise((done) => { there = done; });
     },
     home() { flying = false; fly = 0; there = undefined; },

@@ -15,7 +15,7 @@ const all = linksFor('love');
 ---
 <Page lang={lang} title="love.title" path="love/" bank={['love.make']}>
   <div class="ask"><h1>{t(lang, 'love.title')}</h1><Say lang={lang} keys={['love.title', 'love.pick']} /></div>
-  <p class="center">{t(lang, 'love.pick')}</p>
+  <p class="sub">{t(lang, 'love.pick')}</p>
   <div class="loves">{LOVES.map(({ id, pic }) => <button type="button" data-love={id} data-hear={sounds(lang, `love.${id}`)} aria-pressed="false"><Pic name={pic} /><span>{t(lang, `love.${id}`)}</span></button>)}</div>
   <section data-for hidden>
     <div class="lead"><h2>{t(lang, 'love.make')}</h2><Say lang={lang} keys={['love.make']} /></div>
@@ -30,12 +30,14 @@ const all = linksFor('love');
     })}
   </section>
   <style>
-    .center { text-align: center; font-size: 20px; font-weight: 600; margin: 4px 0 12px; }
     .loves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .loves button { background: var(--white); border-radius: 20px; border-bottom: 5px solid var(--line); min-height: 78px; padding: 8px 10px; display: flex; align-items: center; gap: 8px; font-size: 20px; line-height: 1.25; font-weight: 700; text-align: left; }
     .loves :global(.pic) { width: 48px; height: 48px; flex: none; }
     :global([lang='en']) .loves button { font-size: 18px; }
     .loves button[aria-pressed='true'] { background: #EAF7EE; box-shadow: inset 0 0 0 4px var(--field); }
+    @media (min-width: 700px) { .loves { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } .loves button { min-height: 96px; padding: 10px 16px; gap: 14px; font-size: 22px; } .loves :global(.pic) { width: 62px; height: 62px; } :global([lang='en']) .loves button { font-size: 21px; } }
+    @media (min-width: 1000px) { .loves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } .loves button { min-height: 116px; border-radius: 24px; border-bottom-width: 6px; } .loves :global(.pic) { width: 74px; height: 74px; }
+      .one { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); } }
     .one { margin-bottom: 14px; } .one[hidden] { display: none; }
   </style>
   <script>import '../../client/love.ts';</script>

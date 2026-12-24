@@ -15,6 +15,6 @@ const lang = langOf(Astro.params.lang);
     <div class="pair"><a class="btn main" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div>
     <div class="pair"><button type="button" class="btn" data-again><Pic name="i-again" /><span>{t(lang, 'off.again')}</span></button><Say lang={lang} keys={['off.again']} /></div>
   </div>
-  <style>.off { display: grid; gap: 18px; text-align: center; margin-top: 12px; } .off > :global(.pic) { width: 180px; margin: auto; } .off > p { font-size: 22px; font-weight: 600; } .off .pair:first-of-type .btn { min-height: 110px; font-size: 28px; flex: 1; }</style>
+  <style>.off { display: grid; gap: 18px; text-align: center; margin-top: 12px; } .off > :global(.pic) { width: 180px; margin: auto; } .off > p { font-size: 22px; font-weight: 600; } @media (min-width: 700px) { .off { width: 560px; margin: 24px auto 0; } .off > :global(.pic) { width: 220px; } } .off .pair:first-of-type .btn { min-height: 110px; font-size: 28px; flex: 1; }</style>
   <script>import '../../client/again.ts';</script>
 </Page>

@@ -24,9 +24,10 @@ const lang = langOf(Astro.params.lang);
     <h4>{t(lang, 'credit.full')}</h4><div class="full" lang="en">{licenceParts(c.licenceFile).map((part) => <p>{part}</p>)}</div>
   </section>)}
   <style>
+    :global(.credits) { --page: 900px; }
     .ask > :global(.pic) { width: 52px; flex: none; }
     p { margin-top: 12px; } h2 { margin-top: 26px; } h3 { margin: 14px 0 0; font-size: 24px; } h4 { margin: 18px 0 0; font-size: 20px; }
     dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; } dt { font-weight: 700; } dd { margin: 0; overflow-wrap: anywhere; }
-    .full { font-size: 18px; overflow-wrap: anywhere; }
+    .full { font-size: 18px; max-width: 700px; overflow-wrap: anywhere; }
   </style>
 </Page>

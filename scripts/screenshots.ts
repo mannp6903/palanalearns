@@ -1,4 +1,4 @@
-// Takes a picture of every page at 360px, in both languages, and of Home on a tablet and a computer.  node scripts/screenshots.ts [folder] [address] [only names with this text]
+// Takes a picture of every page at 360px, in both languages, and of every kind of page and lesson card on a computer (W-) and a tablet (T-).  node scripts/screenshots.ts [folder] [address] [only names with this text]
 import { chromium, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { ALL_LESSONS, ALL_LETTERS, stageOf } from '../src/lib/path.ts';
@@ -11,7 +11,7 @@ const only = new RegExp(process.argv[4] ?? '');
 let missed = 0;
 mkdirSync(out, { recursive: true });
 const child = (done: readonly string[], more = {}) => ({ start: 'ga', done, traces: {}, ...more });
-type Shot = { name: string; path: string; record?: object; act?: (p: Page) => Promise<void>; whole?: boolean; /** Another window than the phone. */ size?: [w: number, h: number] };
+type Shot = { name: string; path: string; record?: object; act?: (p: Page) => Promise<void>; whole?: boolean; /** Another window than the phone. */ size?: [w: number, h: number]; /** One of the bigger copies: only in Gujarati. */ big?: true };
 const next = async (p: Page, n: number) => { for (let i = 0; i < n; i++) await p.locator('[data-next]').click(); };
 const wave = (seed: number) => [Array.from({ length: 60 }, (_, i) => (i % 2 ? 8 + (i / 60) * 86 : (Math.floor(i / 2) % 2 ? 92 : 8) + seed))];
 const LETTER = JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'))['post.idea.1'] + ' ' + JSON.parse(readFileSync('src/i18n/gu.json', 'utf8'))['type.palana'] + '.';
@@ -115,8 +115,11 @@ const shots: Shot[] = [
     act: async (p) => { await next(p, i); if (c.type === 'surprise') await p.waitForTimeout(1800); if (c.type === 'count') for (const b of (await p.locator('.card:not([hidden]) [data-count] button').all()).slice(0, 3)) await b.click(); if (c.type === 'order') await p.locator('.card:not([hidden]) .word-button').first().click(); },
   }))),
 ];
+// The same again on a computer and on a tablet, in Gujarati: every numbered picture, and the first card of each kind.
+const kinds = new Set<string>(), bigger = shots.filter((s) => { const kind = s.name.startsWith('L-') ? s.name.split('-').at(-1)! : s.name; if (s.size || kinds.has(kind)) return false; kinds.add(kind); return true; });
+shots.push(...bigger.flatMap((s): Shot[] => [{ ...s, name: `W-${s.name}`, size: [1366, 768], big: true }, { ...s, name: `T-${s.name}`, size: [820, 1180], big: true }]));
 const browser = await chromium.launch({ args: DRAW_3D });
-const jobs = shots.filter((s) => only.test(s.name)).flatMap((s) => (['gu', 'en'] as const).filter((l) => l === 'gu' || s.name !== '31-lost').map((lang) => ({ ...s, lang })));
+const jobs = shots.filter((s) => only.test(s.name)).flatMap((s) => (['gu', 'en'] as const).filter((l) => l === 'gu' || !(s.big || s.name === '31-lost')).map((lang) => ({ ...s, lang })));
 await Promise.all(Array.from({ length: 4 }, async () => {
   for (let j = jobs.shift(); j; j = jobs.shift()) {
     const [width, height] = j.size ?? [360, 740], phone = width < 700;

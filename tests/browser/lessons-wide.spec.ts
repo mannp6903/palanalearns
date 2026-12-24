@@ -1,0 +1,82 @@
+// The lessons on a tablet, on a computer and on a phone that lies on its side.
+import { readFileSync } from 'node:fs';
+import { expect, test } from './test.ts';
+import { problemsOn } from './controls.ts';
+import { pretendVoices, remember } from './helpers.ts';
+import { ALL_LESSONS } from '../../src/lib/path.ts';
+
+test.use({ isMobile: false, hasTouch: false, viewport: { width: 1366, height: 768 } });
+const share = <T>(list: T[], n: number) => Array.from({ length: n }, (_, i) => list.filter((_, j) => j % n === i));
+/** A tablet, a small and a usual laptop with the bars of the browser, a big screen. */
+const SIZES = [[820, 1180], [1024, 600], [1366, 650], [1920, 1080]] as const;
+const child = { start: 'ga', done: [...ALL_LESSONS], traces: {} };
+
+share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 8).forEach((pages, i) => test(`every card fits on a tablet and on a computer, also after an answer (${i + 1} of 8) @online`, async ({ page }) => {
+  test.setTimeout(60_000); await pretendVoices(page); await remember(page, 'mor', child); const problems: string[] = [];
+  for (const p of pages) {
+    const words = JSON.parse(readFileSync(`src/i18n/${p.startsWith('en/') ? 'en' : 'gu'}.json`, 'utf8')) as Record<string, string>;
+    // These come only after drawing or after a program has run, so they are written on the card here. All others come from real taps.
+    const later = Object.fromEntries(Object.entries({ trace: ['yes.2', 'try.good'], memory: ['do.compare'], arrows: ['try.wall', 'try.more'] }).map(([k, v]) => [k, v.map((x) => words[x]!)]));
+    await page.goto(p);
+    for (const [width, height] of [...SIZES, [740, 360] as const]) {
+      await page.setViewportSize({ width, height });
+      problems.push(...(await page.evaluate(([where, hints, all]) => {
+        const box = document.querySelector<HTMLElement>('.cards')!, cards = [...box.children] as HTMLElement[], out: string[] = [];
+        for (const c of cards) {
+          for (const x of cards) x.hidden = x !== c;
+          const note = c.querySelector<HTMLElement>('[data-note]'), tap = (b?: Element | null) => (b as HTMLElement | null | undefined)?.click(), n = `${where} card ${cards.indexOf(c) + 1} (${c.dataset.card ?? 'game'})`;
+          const look = () => {
+            const next = document.querySelector('[data-next]')!.getBoundingClientRect(); if (next.bottom > innerHeight || document.documentElement.scrollHeight > innerHeight) out.push(`${n}: Next is out of sight`);
+            const over = Math.max(box.scrollHeight - box.clientHeight, note ? Math.round(note.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom) : 0); if (all && over > 1) out.push(`${n}: ${over}px too tall with "${note?.textContent ?? ''}"`);
+            if (box.scrollWidth > box.clientWidth + 1) out.push(`${n}: too wide`);
+          };
+          for (const a of c.getAnimations({ subtree: true })) a.finish(); look(); if (!all || c.classList.contains('card-game')) continue;
+          for (const h of hints[c.dataset.card!] ?? []) { note!.textContent = h; look(); }
+          tap(c.querySelector('[data-option]:not([data-right])')); look();
+          for (const b of c.querySelectorAll('[data-option][data-right]')) { tap(b); look(); }
+          tap(c.querySelector('[data-said]')); look();
+        }
+        return out;
+      }, [`${p} at ${width}x${height}`, later, height > 500] as const)));
+    }
+  }
+  expect(problems.slice(0, 40)).toEqual([]);
+}));
+
+// Lessons that together have every kind of card.
+const KINDS = ['ga', 'ja', 'words-2', 'nna', 'bara-i', 'bara-all', 'num-4', 'num-5', 'num-6', 'num-7', 'story-3', 'en-2', 'en-5', 'en-8', 'me-ask', 'safe-body', 'safe-phone', 'sci-1', 'tool-1', 'safe-fake', 'code-1', 'code-2', 'ai-3', 'next-4'];
+test('on a computer the question stands on the left and the big answers beside it @online', async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', child); const problems: string[] = []; let beside = 0;
+  for (const id of KINDS) {
+    await page.goto(`lesson/${id}/`);
+    const seen = await page.evaluate((id) => {
+      const box = document.querySelector<HTMLElement>('.cards')!, cards = [...box.children] as HTMLElement[], out: string[] = []; let n = 0; const r = (e: Element) => e.getBoundingClientRect();
+      for (const c of cards) {
+        for (const x of cards) x.hidden = x !== c;
+        const where = `${id} card ${cards.indexOf(c) + 1} (${c.dataset.card ?? 'game'})`, answers = c.querySelector<HTMLElement>('[data-options]');
+        const thing = c.querySelector(':scope > :is(.scene, .hear, .message, .letter, .read-word, .things, .sum)'), words = c.querySelector('.ask')!, scene = c.querySelector('.scene');
+        if (answers && thing) { n++; if (r(thing).right > r(answers).left) out.push(`${where}: the answers do not stand beside the question`); }
+        if (!answers && scene) { const text = c.dataset.card === 'tell' ? words : c.querySelector('.say-card > :not(.scene), .safe ul'); n++; if (!text || r(scene).right > r(text).left) out.push(`${where}: the words do not stand beside the picture`); if (r(scene).width < 380) out.push(`${where}: a small picture (${Math.round(r(scene).width)}px)`); }
+        for (const o of c.querySelectorAll('.option')) if (r(o).width < 120) out.push(`${where}: a small answer (${Math.round(r(o).width)}px)`);
+        const parts = [...c.querySelectorAll('a, button, p, h2, li, .scene, canvas')].filter((e) => (e as HTMLElement).offsetParent && r(e).width).map(r), wide = Math.max(...parts.map((p) => p.right)) - Math.min(...parts.map((p) => p.left)); if (wide > 1200) out.push(`${where}: ${Math.round(wide)}px wide`);
+      }
+      return { out, n };
+    }, id); problems.push(...seen.out); beside += seen.n;
+  }
+  expect(problems).toEqual([]); expect(beside).toBeGreaterThan(40);
+});
+for (const [width, height] of [[1366, 768], [820, 1180], [780, 360]] as const) test(`buttons and speakers on every kind of card at ${width}x${height} @online`, async ({ page }) => {
+  test.setTimeout(60_000); await page.setViewportSize({ width, height }); await pretendVoices(page); await remember(page, 'mor', child); const problems: string[] = [];
+  for (const id of KINDS) {
+    await page.goto(`lesson/${id}/`); const n = await page.locator('.cards > .card').count();
+    for (let i = 0; i < n; i++) { await page.evaluate((i) => [...document.querySelectorAll<HTMLElement>('.cards > .card')].forEach((c, k) => { c.hidden = k !== i; if (k === i) for (const a of c.getAnimations({ subtree: true })) a.finish(); }), i); problems.push(...(await problemsOn(page, `${id} card ${i + 1}`, width))); }
+  }
+  expect(problems).toEqual([]);
+});
+test('a tablet that is turned while a child writes: the line stays under the finger', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 }); await pretendVoices(page); await remember(page, 'mor', child); await page.goto('lesson/words-1/');
+  const paper = page.locator('.card-memory:not([hidden]) [data-paper]'); while (!(await paper.count())) await page.locator('[data-next]').click();
+  await page.waitForTimeout(400); await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(100);
+  const b = (await paper.boundingBox())!, x = b.x + b.width * 0.8, y = b.y + b.height * 0.15; const dark = () => paper.evaluate((c: HTMLCanvasElement) => { const q = c.getContext('2d')!.getImageData(Math.round(c.width * 0.75), Math.round(c.height * 0.12), Math.round(c.width * 0.1), Math.round(c.height * 0.06)).data; let n = 0; for (let i = 0; i < q.length; i += 4) if (q[i + 3]! > 200) n++; return n; });
+  const before = await dark(); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 4, y); await page.mouse.move(x - 6, y + 2); await page.mouse.up(); expect(await dark()).toBeGreaterThan(before + 20);
+});

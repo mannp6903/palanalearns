@@ -1,7 +1,7 @@
 ---
 // The road to the world: the second map, with one place for each of Stages 4 to 8.
-import '../../styles/places.css';
 import Page from '../../layouts/Page.astro';
+import '../../styles/places.css';
 import Pic from '../../components/Pic.astro';
 import Say from '../../components/Say.astro';
 import { bothLanguages, href, langOf, t } from '../../lib/site.ts';
@@ -10,12 +10,19 @@ const lang = langOf(Astro.params.lang);
 const places = [[8, 'world'], [7, 'robot'], [6, 'workshop'], [5, 'computer'], [4, 'lab']] as const;
 ---
 <Page lang={lang} title="road.title" path="road/" class="road">
-  <div class="ask"><h1>{t(lang, 'road.title')}</h1><Say lang={lang} keys={['road.title']} /></div>
+  <div class="ask road-head"><h1>{t(lang, 'road.title')}</h1><Say lang={lang} keys={['road.title']} /></div>
   <div class="way">
     <svg class="way-ground" viewBox="0 0 360 720" preserveAspectRatio="none" aria-hidden="true" focusable="false">
       <path d="M0 96Q90 40 190 84T360 70V720H0z" fill="#A9D8A2" /><path d="M0 330q120-44 220-8t140-10v408H0z" fill="#8CCB88" /><path d="M0 560q140-40 230-6t130-12v178H0z" fill="#6DBB74" />
       <path d="M150 720C150 660 262 650 262 588S98 520 98 454 262 390 262 322 98 256 98 190 210 150 250 96" fill="none" stroke="#fff" stroke-width="34" stroke-linecap="round" />
       <path d="M150 720C150 660 262 650 262 588S98 520 98 454 262 390 262 322 98 256 98 190 210 150 250 96" fill="none" stroke="#8FA3B5" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round" />
+    </svg>
+    {/* The same road from left to right, for wide windows. Far fields fill the window, the road keeps to the places. */}
+    <svg class="way-far" viewBox="0 0 1200 470" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 120Q220 40 470 96T900 84 1200 60V470H0z" fill="#A9D8A2" /><path d="M0 214q260-70 560-10t640-40v306H0z" fill="#8CCB88" /><path d="M0 356q330-66 640-6t560-34v154H0z" fill="#6DBB74" />
+    </svg>
+    <svg class="way-road" viewBox="0 0 1160 470" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <g fill="none" stroke-linecap="round"><path d="M-260 462C-120 462 20 440 116 402S250 236 348 232 480 398 580 402 712 236 812 226 948 176 1044 158 1240 96 1420 92" stroke="#fff" stroke-width="40" /><path d="M-260 462C-120 462 20 440 116 402S250 236 348 232 480 398 580 402 712 236 812 226 948 176 1044 158 1240 96 1420 92" stroke="#8FA3B5" stroke-width="3.5" stroke-dasharray="12 14" /></g>
     </svg>
     <ol>{places.map(([stage, id], i) => <li class={`place ${i % 2 ? 'left' : 'right'}`} data-place={stage}>
       <a class="place-main" href={href(lang, `stage/${stage}/`)}><Pic name={`r-${id}`} class="place-pic" /><span class="place-cloud"><Pic name="i-clouds" /></span><span class="place-word">{t(lang, `road.${stage}`)}</span></a>

@@ -17,4 +17,15 @@ const { lang, all = false, only } = Astro.props;
   .what { font-size: 18px; line-height: 1.35; font-weight: 600; } .what b { display: block; font-size: 32px; line-height: 1.15; font-weight: 800; }
   .call { display: grid; justify-items: center; align-content: center; gap: 2px; width: 76px; min-height: 76px; border-radius: 18px; background: var(--field); color: var(--white); font-size: 18px; line-height: 1.2; font-weight: 700; padding: 6px 2px; text-align: center; }
   .call :global(.pic) { width: 32px; }
+  /* The Help page from a tablet on: one tall card for each number, side by side */
+  @media (min-width: 700px) {
+    :global(.helping) .lines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } :global(.helping) .lines li { flex-direction: column; padding: 0 0 16px; gap: 10px; }
+    :global(.helping) .lines a { width: 100%; grid-template: auto 1fr auto / minmax(0, 1fr); justify-items: center; text-align: center; gap: 12px; padding: 24px 16px 4px; }
+    :global(.helping) .lines :global(.who) { width: 96px; } :global(.helping) .what { font-size: 20px; } :global(.helping) .what b { font-size: 46px; }
+    :global(.helping) .call { width: 100%; min-height: 72px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 22px; }
+  }
+  @media (min-width: 1000px) {
+    :global(.helping) .lines { gap: 26px; } :global(.helping) .lines li { border-radius: 30px; border-bottom-width: 7px; } :global(.helping) .lines a { padding: 30px 26px 4px; }
+    :global(.helping) .lines :global(.who) { width: 120px; } :global(.helping) .what { font-size: 23px; } :global(.helping) .what b { font-size: 60px; }
+  }
 </style>

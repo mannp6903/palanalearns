@@ -17,6 +17,12 @@ const { lang, done, steps, extra, care } = Astro.props;
   .how-to li { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 22px; border-bottom: 5px solid var(--line); padding: 10px 12px; }
   .how-to li > .pic { width: 96px; flex: none; } .how-to li p { flex: 1; font-size: 20px; line-height: 1.4; font-weight: 600; }
   .how-care { display: flex; align-items: center; gap: 12px; background: #FFF3D6; border-radius: 16px; padding: 10px 12px; margin-top: 14px; } .how-care > .pic { width: 56px; flex: none; } .how-care p { flex: 1; font-size: 20px; line-height: 1.4; font-weight: 700; }
+  /* Two steps in a row on a tablet. On a computer all steps stand side by side, each with a big picture. */
+  @media (min-width: 700px) { .how-to { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } }
+  @media (min-width: 1000px) {
+    .how-to { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; margin: 22px 0 28px; } .how-to li { flex-direction: column; padding: 26px 20px 20px; border-radius: 26px; border-bottom-width: 6px; gap: 16px; text-align: center; } .how-to li > .pic { width: 168px; } .how-to li p { font-size: 22px; }
+    .how-care { padding: 14px 20px; border-radius: 20px; } .how-care p { font-size: 23px; } .how-care > .pic { width: 72px; }
+  }
   .how-extra p { font-size: 20px; }
   .how-extra { margin: 0 0 14px; }
   .made-note { min-height: 34px; margin-top: 8px; font-size: 24px; font-weight: 800; text-align: center; }

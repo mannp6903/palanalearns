@@ -62,7 +62,7 @@ It does not replace school. It helps children do better at school and learn what
 5. "Help with school": choose Std 1 to 12, then see that class's textbooks, Vande Gujarat channel, Khan Academy in Gujarati and science simulations.
 6. Teach by doing, speaking and asking questions, not only memorising. Show "World-class skills" for each stage.
 7. Be kind. Praise trying. No red crosses or rankings. Never call the children poor, weak or behind.
-8. Simple SVG art for 2D, our own soft low-poly models for 3D (the village on Home). No photos or names of real children.
+8. Simple SVG art for 2D, our own soft low-poly models for 3D (the village on Home, and its photographs on the pages of Stages 0 to 3). No photos or names of real children.
 9. Gujarati by default, with an English switch on every page.
 10. Outside links show small picture signs: uses data, works offline, ask an adult (needs an account). Tell the child how to come back.
 11. A Help button on every page, with tap-to-call for 1098, 112 and 14416.
@@ -101,7 +101,10 @@ Six speakers side by side do not fit on a 360px phone, so:
 - **Text:** the phone's own font: `"Noto Sans Gujarati", system-ui, sans-serif`. No font downloads. Smallest text 18px, lesson letters at least 160px.
 - **Buttons:** at least 48px, target 64px, at least 8px apart. The main button is at least 120px tall.
 - **Meaning never depends on colour alone.** Every state also has a picture.
-- **Movement:** small and useful (kite rises, card slides). With "reduce motion" on, things appear without moving.
+- **Movement:** small and useful (kite rises, card slides). One page melts into the next in a quarter of a second: the top buttons stay, the tapped picture flies to its place, and the village on Home becomes the picture on top of the stage page. The browser does this itself (`src/client/move.ts` only names the tapped picture). An older browser just opens the page. With "reduce motion" on, things appear without moving.
+- **Three sizes:** phone up to 699px, tablet 700 to 999px, computer from 1000px. On a phone everything stands under each other. On a computer the content is up to 1160px wide, headings are big, four or more buttons stand in a row, and a page with two parts has them side by side: what the child makes and what it can choose, the game and its rules, a lesson's picture and its answers. A line of text never has more than about 80 letters.
+- **Every page stands in Palana:** the sky of Home on top, our own trees and fields at the bottom (`public/village/land-*.webp`), the Parents link on the grass. In a lesson only a plain green hill, so nothing draws the eye away from the card.
+- **A stage page opens with its place:** Stages 0 to 3 with a photograph of our own 3D village (home, school, lake, bus stand), Stages 4 to 8 with their drawn house on the field.
 - **Kite safety:** never show glass thread (માંજો), kite cutting, or kite flying on rooftops, roads or near wires.
 - **For all families:** no religious or political symbols on the map or in lessons.
 - **Teenagers must not feel it is a baby site.** Animals and sky for everyone, but no baby talk, and older projects look like tools.
@@ -496,6 +499,7 @@ With audio for every part:
 - Every page carries a strict safety rule in its own code (Content-Security-Policy): our own scripts, pictures and sounds only. No code inside a page, except one short line on Home that is allowed by its exact text: it looks if a child was here before, so the right Home shows at once and nothing jumps. Only video pages may hold a `youtube-nocookie.com` frame. So even a mistake in our code cannot contact another website.
 - `npm audit` may list a build tool (`svgo` inside Astro). It only reads our own pictures while building and never reaches a phone. Do not "fix" it by going back to an old Astro.
 - Pin Playwright to the version that matches the installed browser on the coding machine (1.63.0 on 23 December 2026).
+- **Styles are shared files**, so a phone loads and saves them once, not again with every page. Only very small ones stand inside a page.
 - **Offline (Phase 4):** a small service worker of our own (`src/client/sw.ts`). It saves our own pages and lessons only, never outside content.
   - It starts by itself 4 seconds after the first page is ready, so it never slows down the page the child is waiting for. The code, the small pictures and the still village for phones are saved first (about 250 KB), so a saved page never opens without its buttons and speakers. Then comes what the child can open next. Both languages together are about 3 MB, once. The build stops above 3.4 MB. The Parents page says this openly and shows when everything is saved.
   - Recordings: at most about 3 MB more a day, in the order of the lessons. Until a recording is saved, the phone's own voice speaks, and if it has no Gujarati voice, the speaker button hides without internet. With data saver on, pages and recordings each get about 300 KB a day. The Parents page always says how it is: being saved, a little every day, all saved, voices still coming, or no room on this phone.
@@ -532,6 +536,7 @@ tests/           unit, build (live rules), browser, fixtures (pretend data)
 
 ### 3D: the village on Home (Phase 2, made new on 24 December 2026)
 - Three.js without React, only for the village on Home. Lessons stay 2D until part 3 of the premium look (`docs/superpowers/specs/2026-12-24-premium-3d-design.md`).
+- **The pictures of the places** on the stage pages are photographs of the same 3D village, taken from where the camera's flight ends (`node scripts/stills.ts places`): about 33 KB each for a phone, 70 KB for a wide window. A wide one is saved only on a phone or computer that has shown it.
 - **A still picture first.** `scripts/stills.ts` photographs our own 3D village. The picture for phones is about 60 KB and counts in the 200 KB of Home. The 3D loads after the page is ready and fades in over it. The site works fully without 3D.
 - **The models are our own**, drawn by the programs in `scripts/models/` with Blender (a free tool). The finished files lie in `public/village/`, so the site is built without Blender. Sunlight and shadows are painted into them beforehand, so a cheap phone does not have to work them out.
 - **Limits:** under 25,000 polygons on phones and tablets, under 150,000 on computers (the owner agreed on 24 December 2026), no 3D file over 1 MB, 30 frames a second on a cheap Android phone. The full village is only for a computer: a mouse, a window of 700px or more, and 4 GB memory or more.
@@ -594,12 +599,14 @@ Fix the cause of any failure, repeat until they pass, and show the output.
    - Help on every page with the right numbers.
    - Every lesson card fits on the screen, also on a short phone (360 by 640), with Next in sight, because a small child does not know how to scroll. Also after a wrong and a right answer, so no hint is cut off. Tested at the four tightest screen heights (640, 641, 731 and 801px).
    - Nothing a child types, draws or chooses leaves the phone, and no page asks for the camera.
-   - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline, on a phone that saved our pages and then lost the internet. Left out there are outside links, loading over the internet and the check desk, because they need the internet, and the tests of where things stand on the screen (every card fits, the speakers of every card), because it is the same page both ways. One more test opens every page of ours without internet and looks at its pictures, speakers, Help and language switch.
+   - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline, on a phone that saved our pages and then lost the internet. Left out there are outside links, loading over the internet and the check desk, because they need the internet, and the tests of where things stand on the screen (every card fits, the speakers of every card, tablet and computer, soft page changes), because it is the same page both ways. One more test opens every page of ours without internet and looks at its pictures, speakers, Help and language switch.
    - From Phase 4: a test reads the QR code from the colours on the screen and on paper, and the poster is exactly one A4 page.
    - Home on 17 window sizes from 320px to 2560px: every name stands on its house, nothing is cut off, the picture fills the window. In 3D: the kite follows the finger and opens nothing, a swipe still moves the page, two quick taps open one page, a lost 3D file leaves a working page.
+   - Every page on a tablet (820px), a small laptop (1366px) and a big screen (1920px): nothing is cut off, no line is too long, the page uses the room. Every lesson card fits without scrolling at 820 by 1180, 1024 by 600, 1366 by 650 and 1920 by 1080, also after an answer, and Next is in sight on a phone that lies on its side.
+   - Page changes: the tapped picture has the same name on both pages, no name is used twice, Back works, quick taps open the page once, and nothing moves with "reduce motion".
    - From Phase 5: the live site, built with pretend approvals: first lesson in 2 taps, every page opens with no mistake, no cookies, no other website and no sign of the test site, and it works without internet. The build stops if a button leads to a page that is not there. The host check is tried against pretend hosts that set a cookie, add a counter, lose a page or send the wrong one.
 4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D, the still picture included. Home is measured twice: as a new child sees it, and as a child who was here before sees it (map and daily plan).
-5. **Screenshots** of every page at 360px, in both languages, and of Home on a tablet and a computer. Look at them, compare with sections 5 and 6, list the differences, fix them.
+5. **Screenshots** of every page at 360px, in both languages, and of every kind of page and lesson card on a tablet and a computer. Look at them, compare with sections 5 and 6, list the differences, fix them.
 6. **A subagent** reviews the work against this file and the hard rules. It reports only gaps in correctness, child safety or requirements, not style.
 
 **Only people can check these, so never report them as passed:** 30 frames a second on a real cheap phone; how the Gujarati sounds; whether a small child understands; whether the helplines answer from Palana; whether India-only links open.

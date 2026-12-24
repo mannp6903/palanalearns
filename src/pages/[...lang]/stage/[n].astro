@@ -5,6 +5,7 @@ import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
 import Tile from '../../../components/Tile.astro';
 import Links from '../../../components/Links.astro';
+import PlaceTop from '../../../components/PlaceTop.astro';
 import HowTo from '../../../components/HowTo.astro';
 import { bothLanguages, href, isShown, langOf, t } from '../../../lib/site.ts';
 import { lesson } from '../../../lessons/children/index.ts';
@@ -35,7 +36,8 @@ const sign = (id: string) => (ALL_LETTERS.includes(id) ? `letter.${id}` : id.sta
 const PARTS: Record<string, string> = { first: 'i-pencil', more: 'i-pencil', bara: 'i-story' };
 const title = `stage${n}.title`;
 ---
-<Page lang={lang} title={title} path={`stage/${n}/`} bank={['stage1.locked', 'go.phone', 'yes.1']}>
+<Page lang={lang} title={title} path={`stage/${n}/`} class="placed" bank={['stage1.locked', 'go.phone', 'yes.1']}>
+  <PlaceTop slot="top" stage={n} />
   <div class="ask"><h1>{t(lang, title)}</h1><Say lang={lang} keys={[title]} /></div>
   <p class="path-note" data-path-note role="status"></p>
   {groups.map((g, i) => <div class="group" data-group>
@@ -45,7 +47,7 @@ const title = `stage${n}.title`;
         {sign(id) ? <b lang="gu">{t(lang, sign(id)!)}</b> : <Pic name={lesson(id).pic} />}<span class="cloud"><Pic name="i-lock" /></span><span class="tick"><Pic name="i-yes" /></span></a></li>)}
     </ol></div>)}
 
-  <section id="made" class="made" data-made={n}>
+  <div class="beside"><section id="made" class="made" data-made={n}>
     <div class="lead"><h2>{t(lang, 'made.title')}</h2><Say lang={lang} keys={n === '1' ? ['made.title', 'made.show'] : ['made.title']} /></div>
     {n === '0' && <div class="hand"><span class="hand-pic"><Pic name="stop" /><span class="f1"><Pic name="s-big" /></span><span class="f2"><Pic name="s-big2" /></span><span class="f3"><Pic name="s-teach" /></span><span class="f4"><Pic name="s-kid" /></span><span class="f5"><Pic name="s-kid2" /></span></span>
       <h3>{t(lang, 'made.hand')}</h3>
@@ -63,7 +65,7 @@ const title = `stage${n}.title`;
   <section>
     <div class="lead"><h2>{t(lang, 'stage.skills')}</h2><Say lang={lang} keys={['stage.skills', ...SKILLS[n].map(([, k]) => k)]} /></div>
     <ul class="skills">{SKILLS[n].map(([pic, k]) => <li><Pic name={pic} />{t(lang, k)}</li>)}</ul>
-  </section>
+  </section></div>
   <Links lang={lang} area={`stage-${n}` as Area} tips={TIPS[n]} />
   <style>
     .group { margin-top: 12px; }
@@ -96,6 +98,16 @@ const title = `stage${n}.title`;
     .skills { list-style: none; display: grid; gap: 10px; }
     .skills li { display: flex; align-items: center; gap: 12px; font-weight: 600; }
     .skills :global(.pic) { width: 44px; flex: none; }
+    @media (min-width: 700px) {
+      .path { grid-template-columns: repeat(6, 1fr); gap: 24px 10px; margin-top: 12px; } .path a { width: 84px; height: 84px; } .path b { font-size: 42px; } .path a > :global(.pic) { width: 56px; } .path :global(.now) a > :global(.pic) { width: 62px; }
+      .made canvas { width: 340px; }
+    }
+    /* On a computer: what the child made on the left, what it can do now on the right */
+    @media (min-width: 1000px) {
+      .path { grid-template-columns: repeat(8, 1fr); gap: 30px 10px; margin-top: 12px; } .path a { width: 98px; height: 98px; border-width: 5px; } .path b { font-size: 50px; } .path a > :global(.pic) { width: 64px; } .path :global(.now) a > :global(.pic) { width: 72px; }
+      .cloud, .tick { width: 42px; } .path-note { text-align: left; }
+      .beside { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px 56px; align-items: start; } .skills { gap: 18px; } .skills :global(.pic) { width: 64px; } .skills li { font-size: 23px; gap: 18px; }
+    }
   </style>
   <script>import '../../../client/stage.ts';</script>
 </Page>

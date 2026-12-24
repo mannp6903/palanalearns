@@ -9,7 +9,7 @@ const lang = langOf(Astro.params.lang);
 ---
 <Page lang={lang} title="explore.title" path="explore/">
   <div class="ask"><h1>{t(lang, 'explore.title')}</h1><Say lang={lang} keys={['explore.title', 'explore.pick']} /></div>
-  <p class="center">{t(lang, 'explore.pick')}</p>
+  <p class="sub">{t(lang, 'explore.pick')}</p>
   <div class="grid">{topicsShown.map(([id, pic]) => <Tile lang={lang} pic={pic} word={`explore.${id}`} href={href(lang, `explore/${id}/`)} />)}</div>
-  <style>.center { text-align: center; font-size: 20px; font-weight: 600; margin: 4px 0 14px; }</style>
+  <style>@media (min-width: 1000px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }</style>
 </Page>

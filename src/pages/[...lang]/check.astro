@@ -65,6 +65,7 @@ const recordings = (['gu', 'en'] as const).flatMap((l) => (existsSync(`public/au
   <textarea readonly rows="8" data-out aria-label={t(lang, 'desk.copy')} hidden></textarea>
   <script type="application/json" data-words set:html={JSON.stringify({ copied: t(lang, 'desk.copied'), need: t(lang, 'desk.need'), badfile: t(lang, 'desk.badfile'), needrole: t(lang, 'desk.safety.need'), opened: t(lang, 'desk.opened'), notopened: t(lang, 'desk.notopened') })} />
   <style>
+    :global(.desk) { --page: 1000px; }
     h2 { margin: 28px 0 6px; } h3 { margin: 18px 0 8px; font-size: 21px; }
     .list { list-style: none; display: grid; gap: 10px; }
     .list li { background: var(--white); border-radius: 14px; padding: 10px 12px; display: grid; gap: 8px; min-width: 0; }

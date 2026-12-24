@@ -23,6 +23,8 @@ const lang = langOf(Astro.params.lang);
     .animal-grid :global(.tile-main) { padding: 10px 6px 2px; }
     .animal-grid :global(.tile-main .pic) { width: 78px; }
     .animal-grid :global(.tile.mine) { box-shadow: 0 0 0 5px var(--marigold); }
+    @media (min-width: 700px) { .animal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .animal-grid :global(.tile) { flex-direction: column; } .animal-grid :global(.tile-main .pic) { width: 112px; } }
+    @media (min-width: 1000px) { .animal-grid { gap: 24px; } .animal-grid :global(.tile) { padding-bottom: 18px; } .animal-grid :global(.tile-main .pic) { width: 148px; } .animal-grid :global(.word) { font-size: 27px; } }
     .again { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 22px; }
     .sure-face { width: 84px; height: 84px; }
   </style>

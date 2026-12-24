@@ -10,14 +10,15 @@ const lang = langOf(Astro.params.lang);
 ---
 <Page lang={lang} title="school.title" path="school/">
   <div class="ask"><h1>{t(lang, 'school.title')}</h1><Say lang={lang} keys={['school.title', 'school.pick']} /></div>
-  <p class="center">{t(lang, 'school.pick')}</p>
+  <p class="sub">{t(lang, 'school.pick')}</p>
   <div class="numbers">{STDS.map((n) => <a href={href(lang, `school/${n}/`)} aria-label={t(lang, `std.${n}`)}>{n}</a>)}</div>
   <div class="daily"><Pic name="i-school" /><p>{t(lang, 'school.daily')}</p><Say lang={lang} keys={['school.daily']} /></div>
   <style>
-    .center { text-align: center; font-size: 22px; font-weight: 700; margin: 4px 0 14px; }
     .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
     .numbers a { min-height: 92px; border-radius: 24px; background: var(--white); border-bottom: 6px solid var(--line); display: grid; place-items: center; font-size: 46px; line-height: 1; font-weight: 800; }
     .numbers a:active { transform: translateY(3px); }
+    @media (min-width: 700px) { .numbers { grid-template-columns: repeat(4, 1fr); gap: 18px; } .numbers a { min-height: 128px; font-size: 62px; } }
+    @media (min-width: 1000px) { .numbers { grid-template-columns: repeat(6, 1fr); gap: 22px; } .numbers a { min-height: 168px; font-size: 78px; border-radius: 28px; border-bottom-width: 8px; } }
     .daily { display: flex; align-items: center; gap: 12px; margin-top: 22px; font-weight: 700; } .daily > :global(.pic) { width: 56px; flex: none; } .daily p { flex: 1; }
   </style>
 </Page>

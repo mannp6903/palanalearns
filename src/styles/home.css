@@ -2,8 +2,8 @@
 /* Home is one picture of the village. The top buttons lie on its sky, so the picture begins behind them.
    --h is the height of the picture. Everything on it stands at a part of this height (src/three/view.ts). */
 .home { --h: clamp(600px, min(100vh, 206vw), 760px); --h: clamp(600px, min(100svh, 206vw), 760px); display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr); max-width: none; background: var(--field); }
-.home .ribbon { grid-area: 1 / 1; } .home .top { grid-area: 2 / 1; z-index: 3; }
-.home main { grid-area: 2 / 1 / 4 / 1; padding: 0; } .home .foot { grid-area: 4 / 1; }
+.home .ribbon { grid-area: 1 / 1; } .home .top { grid-area: 2 / 1; max-width: none; z-index: 3; }
+.home main { grid-area: 2 / 1 / 4 / 1; max-width: none; padding: 0; } .home .foot { grid-area: 4 / 1; }
 .hero { isolation: isolate; position: relative; height: var(--h); overflow: hidden; background: linear-gradient(#8DCEF1, #C5E9F7 37%, #F6F6E6 62%, #7CC05A 62%); }
 .still img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -52,7 +52,7 @@
 .map-switch { padding: 14px 16px 4px; }
 .map-switch .btn { min-height: 52px; font-size: 18px; padding: 4px 14px; }
 .places { padding: 12px 16px 20px; }
-.home .foot { background: var(--field); color: var(--white); }
+.home .foot { min-height: 0; padding: 8px 16px 20px; background: var(--field); }
 /* First visit: only the big kite. Later: the places and today. */
 html:not(.known) [data-back], .known [data-new] { display: none !important; }
 /* On a phone the title makes room for the kite once a child knows the site. It is still there for a screen reader. */

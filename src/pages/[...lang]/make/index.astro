@@ -12,7 +12,7 @@ const lang = langOf(Astro.params.lang);
 const lovesOf = (step: string) => LOVES.filter((l) => l.projects.some((p) => p.step === step)).map((l) => l.id).join(' ');
 const faces = ['gameBoard', 'i-song', 'cricket', 'gears'];
 ---
-<Page lang={lang} title="make.title" path="make/">
+<Page lang={lang} title="make.title" path="make/" class="makes">
   <div class="ask"><h1>{t(lang, 'make.title')}</h1><Say lang={lang} keys={['make.title']} /></div>
   <div class="project"><a href={href(lang, 'love/')}><span class="scene"><Kite /><span class="s1"><Pic name={faces[0]} /></span><span class="s2"><Pic name={faces[1]} /></span><span class="s3"><Pic name={faces[2]} /></span><span class="s4"><Pic name={faces[3]} /></span></span><span class="name">{t(lang, 'love.title')}</span></a><Say lang={lang} keys={['love.title']} /></div>
   <div class="stack more" data-projects>{PROJECTS.map((p) => <div data-loves={lovesOf(p.step)}><Project lang={lang} project={p} /></div>)}</div>
@@ -24,6 +24,17 @@ const faces = ['gameBoard', 'i-song', 'cricket', 'gears'];
     .scene :global(.kite) { position: absolute; left: 50%; top: 10px; width: 130px; margin-left: -65px; }
     .scene span { position: absolute; width: 62px; height: 62px; background: var(--white); border-radius: 50%; padding: 10px; } .scene span :global(.pic) { width: 100%; height: 100%; }
     .s1 { left: 22px; top: 22px; } .s2 { right: 22px; top: 22px; } .s3 { left: 40px; bottom: 16px; } .s4 { right: 40px; bottom: 16px; }
+    /* From a tablet on: the big card stays on the left, the projects stand beside it. */
+    @media (min-width: 700px) {
+      :global(.makes main) { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 0 24px; align-content: start; align-items: start; } :global(.makes main > .ask) { grid-column: 1 / -1; }
+      .project, .more { margin-top: 18px; } .scene { height: 300px; } .scene :global(.kite) { width: 168px; margin-left: -84px; top: 34px; } .s1, .s2 { top: 20px; } .s3, .s4 { bottom: 20px; }
+      .more :global(.tile-main > .pic) { width: 76px; }
+    }
+    @media (min-width: 1000px) {
+      :global(.makes main) { grid-template-columns: 380px minmax(0, 1fr); column-gap: 36px; } .more { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; } .more > div { display: grid; } .project { position: sticky; top: 24px; }
+      .scene { height: 440px; } .scene :global(.kite) { width: 250px; margin-left: -125px; top: 44px; } .scene span { width: 88px; height: 88px; padding: 14px; } .project { padding-bottom: 22px; }
+      .more :global(.tile-main) { min-height: 124px; padding-left: 18px; gap: 18px; } .more :global(.tile-main > .pic) { width: 88px; }
+    }
     .name { display: block; font-size: 26px; font-weight: 800; padding: 12px 12px 8px; }
   </style>
   <script>import '../../../client/make.ts';</script>

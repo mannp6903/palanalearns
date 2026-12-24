@@ -1,7 +1,7 @@
 ---
 // Project: film a one-minute "how to" with an adult and show it at home. This page has no camera, and never asks a child to upload a film.
-import '../../../styles/make.css';
 import Page from '../../../layouts/Page.astro';
+import '../../../styles/make.css';
 import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
 import Choice from '../../../components/Choice.astro';
@@ -29,6 +29,7 @@ const rules: [string, string][] = [['light', 'suraj'], ['steady', 'phone'], ['as
   <style>
     .rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .rules li { display: flex; align-items: center; gap: 12px; font-weight: 600; } .rules li > :global(.pic) { width: 40px; flex: none; } .rules li > span { flex: 1; }
+    @media (min-width: 700px) { .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; } }
   </style>
   <script>import '../../../client/film.ts';</script>
 </Page>

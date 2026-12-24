@@ -23,6 +23,8 @@ const { cards, exams } = schoolCards(linksFor('school'), std);
   <style>
     .class-cards { margin-top: 14px; min-height: 480px; }
     .other { margin-top: 22px; }
+    @media (min-width: 700px) { .class-cards { min-height: 360px; } .class-cards .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1000px) { .class-cards .stack { gap: 20px; } .class-cards :global(.stack .tile-main) { min-height: 128px; padding-left: 20px; gap: 20px; } .class-cards :global(.stack .tile-main > .pic) { width: 92px; } .class-cards :global(.tile) { padding-right: 16px; } }
     .none { display: grid; justify-items: center; gap: 12px; margin-top: 40px; } .none > :global(.pic) { width: 110px; }
   </style>
   <script>import { finish, lastAnimal } from '../../../client/store.ts'; finish(lastAnimal(), 'school');</script>

@@ -1,7 +1,7 @@
 ---
 // "I made this" of Stage 6: my own small game. Choose, build, test it yourself, let someone play, make it better.
-import '../../../styles/make.css';
 import Page from '../../../layouts/Page.astro';
+import '../../../styles/make.css';
 import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
 import Program from '../../../components/Program.astro';
@@ -55,6 +55,7 @@ const says = { who: 'game.who', goal: 'game.goal', walls: 'game.walls', test: 'g
     .field img { width: 84%; height: 84%; display: block; }
     .field > .piece { background: #FFF3D6; }
     .field.show { width: 220px; }
+    @media (min-width: 700px) { .field { width: min(440px, 100%); gap: 6px; } .field.show { width: 320px; } .game-maker .board { --cell: 78px; } .game-maker .play { gap: 48px; } .game-maker .pad { grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 72px); } }
   </style>
   <script>import '../../../client/my-game.ts';</script>
 </Page>

@@ -13,6 +13,8 @@ const to: Lang = lang === 'gu' ? 'en' : 'gu';
 // The safety rule allows exactly this text and no other code inside a page.
 const FIRST_LOOK = "try{localStorage.getItem('palana:last')&&document.documentElement.classList.add('known')}catch{}";
 const only = home ? ` 'sha256-${createHash('sha256').update(FIRST_LOOK).digest('base64')}'` : '';
+// The field at the bottom of every page: a small picture for phones, a wide one from a tablet on.
+const land = `--land-phone:url(${asset('village/land-phone.webp')});--land-wide:url(${asset('village/land-wide.webp')})`;
 const rules = [
   "default-src 'none'", `script-src 'self'${only}`, "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "media-src 'self'", "connect-src 'self'", "manifest-src 'self'",
   `frame-src ${video ? 'https://www.youtube-nocookie.com' : "'none'"}`, "form-action 'none'", "base-uri 'none'",
@@ -25,7 +27,7 @@ const rules = [
     <meta http-equiv="Content-Security-Policy" content={rules} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#DDF1FB" />
+    <meta name="theme-color" content="#8DCEF1" />
     {MODE === 'test' && <meta name="robots" content="noindex, nofollow" />}
     <meta name="description" content={t(lang, 'site.about')} />
     <link rel="icon" type="image/svg+xml" href={asset('kite.svg')} />
@@ -37,6 +39,7 @@ const rules = [
   <body class={cls}>
     {MODE === 'test' && <p class="ribbon">{t(lang, 'test.ribbon')}</p>}
     <header class="top">
+      {!home && <a class="brand" href={href(lang)} data-read={sounds(lang, 'site.name')}><img src={asset('kite.svg')} width="44" height="44" alt="" /><span>{t(lang, 'site.name')}</span></a>}
       {home
         ? <a class="top-item" href={href(lang, 'animals/')} data-if-child hidden data-read={sounds(lang, 'animals.choose')}><span class="face" data-face></span><span data-face-name></span><span class="sr">{t(lang, 'animals.choose')}</span></a>
         : <a class="top-item" href={href(lang)} data-read={sounds(lang, 'ui.home')}><span class="face home-face"><Pic name="i-home" /><span class="mini" data-face></span></span><span>{t(lang, 'ui.home')}</span></a>}
@@ -44,8 +47,9 @@ const rules = [
       <a class="top-item" href={href(to, path)} hreflang={to} data-switch={to} data-read={sounds(lang, 'ui.switch')}><span class="face"><Pic name="i-lang" /></span><span lang={to}>{t(lang, 'ui.switch')}</span></a>
       <a class="top-item" href={href(lang, 'help/')} data-read={sounds(lang, 'ui.help')}><span class="face"><Pic name="i-help" /></span><span>{t(lang, 'ui.help')}</span></a>
     </header>
+    <slot name="top" />
     <main><slot /></main>
-    {!plain && <footer class="foot">
+    {plain ? <div class="land" style={land} aria-hidden="true"></div> : <footer class="foot land" style={land}>
       <div class="foot-row"><a href={href(lang, 'parents/')}><Pic name="i-parents" /><span>{t(lang, 'ui.parents')}</span></a><Say lang={lang} keys={['ui.parents']} /></div>
     </footer>}
     <dialog class="day" data-day aria-labelledby="day-text">

@@ -1,8 +1,8 @@
 ---
 // "I made this" of Stage 7: the child teaches the phone two things by drawing, tests it, and sees where it is wrong.
 // A real, very small AI (src/lib/learner.ts). The drawings stay on the phone. No camera.
-import '../../../styles/make.css';
 import Page from '../../../layouts/Page.astro';
+import '../../../styles/make.css';
 import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
 import { bothLanguages, href, langOf, sounds, t } from '../../../lib/site.ts';
@@ -57,6 +57,7 @@ const says = ['teach.pick', 'teach.draw', 'teach.test', 'teach.again', 'teach.le
     .teacher .btn.small { min-height: 56px; padding: 4px 14px; font-size: 20px; } .teacher .btn.small .pic { width: 26px; }
     .teacher .guess { display: flex; align-items: center; justify-content: center; gap: 12px; background: var(--white); border-radius: 20px; padding: 6px 12px; margin-bottom: 10px; font-weight: 700; } .teacher .guess > .pic { width: 46px; flex: none; }
     .teacher .score { display: flex; justify-content: center; align-items: baseline; gap: 6px; font-size: 30px; font-weight: 800; } .teacher .score b:first-child { font-size: 64px; line-height: 1.2; color: var(--field); }
+    @media (min-width: 700px) { .teacher .desk { width: min(420px, 60vh); } .teacher .target .pic, .teacher .said .pic { width: 72px; height: 72px; } .teacher .target span, .teacher .said span { font-size: 24px; } }
     .teacher .missed { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 10px 0; } .teacher .missed canvas { width: 92px; height: 92px; border-width: 3px; border-radius: 16px; }
   </style>
   <script>import '../../../client/teach.ts';</script>

@@ -25,6 +25,12 @@ export const VIEWS: Record<Shape, View> = {
   },
 };
 
+/** Where the camera comes to rest after a tap on a place. In the wide village it comes from the middle, because trees stand before the school and the lake (a test looks for them). */
+export function arrive(shape: Shape, place: MapPlace): { eye: Point; look: Point } {
+  const [x, , z] = VIEWS[shape].spots[place], g = VIEWS[shape].grow[place], side = shape === 'tall' ? 0 : { school: 3, lake: -3, home: 0, bus: 0 }[place];
+  return { eye: [x + side * g, 4.6 * g, z + 10.5 * g], look: [x, 1.5 * g, z - 2 * g] };
+}
+
 /** How wide the kite is drawn, as a part of the picture's height: for a new child it is the one big button. It then flies a little lower (`drop`, metres). */
 export const KITE = { known: { wide: 0.27, drop: 0 }, fresh: { wide: 0.28, drop: 0.8 } } as const;
 

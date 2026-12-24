@@ -15,8 +15,8 @@ const OURS: Record<string, string> = { stories: 'story', science: 'toy', maths: 
 const TIPS: Record<string, Record<string, string>> = { english: { 'read-along-by-google-app': 'english' } };
 const ours = PROJECTS.find((p) => p.step === OURS[topic])!;
 ---
-<Page lang={lang} title={`explore.${topic}`} path={`explore/${topic}/`} bank={['go.phone']}>
-  <div class="ask"><span class="face-pic"><Pic name={Astro.props.pic} /></span><h1>{t(lang, `explore.${topic}`)}</h1><Say lang={lang} keys={[`explore.${topic}`]} /></div>
+<Page lang={lang} title={`explore.${topic}`} path={`explore/${topic}/`} class="topic" bank={['go.phone']}>
+  <div class="ask"><span class="face-pic flies"><Pic name={Astro.props.pic} /></span><h1>{t(lang, `explore.${topic}`)}</h1><Say lang={lang} keys={[`explore.${topic}`]} /></div>
   <div class="ours"><Project lang={lang} project={ours} /></div>
   <div class="links"><Links lang={lang} area={`explore-${topic}` as Area} tips={TIPS[topic]} /></div>
   <div data-no-link hidden class="none"><Pic name="i-clouds" /><div class="ask" data-when="online"><p>{t(lang, 'explore.none')}</p><Say lang={lang} keys={['explore.none']} /></div><div class="ask" data-when="offline" hidden><p>{t(lang, 'go.nonet')}</p><Say lang={lang} keys={['go.nonet']} /></div></div>
@@ -26,6 +26,14 @@ const ours = PROJECTS.find((p) => p.step === OURS[topic])!;
     .links { min-height: 300px; }
     .none { display: grid; justify-items: center; gap: 12px; margin: 10px 0 40px; } .none > :global(.pic) { width: 110px; } .none[hidden] { display: none; }
     .other { margin-top: 22px; }
+    /* From a tablet on, our own activity stands on the left as one big card, and the ways out beside it. */
+    @media (min-width: 700px) {
+      :global(.topic main) { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 28px; align-content: start; } :global(.topic main > .ask), .other { grid-column: 1 / -1; }
+      .face-pic { width: 84px; } .links, .none { grid-column: 2; } .links { min-height: 420px; } .links :global(.lead:first-child) { margin-top: 0; } .links :global(.grid) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ours { margin-top: 18px; } .links { margin-top: 18px; }
+      .ours :global(.tile) { flex-direction: column; padding: 0 0 20px; } .ours :global(.tile-main) { flex-direction: column; text-align: center; padding: 26px 18px 12px; gap: 14px; } .ours :global(.tile-main > .pic) { width: 150px; } .ours :global(.tile-text) { justify-items: center; gap: 8px; }
+    }
+    @media (min-width: 1000px) { :global(.topic main) { grid-template-columns: 340px minmax(0, 1fr); column-gap: 44px; } .face-pic { width: 104px; } .links :global(.grid) { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ours :global(.tile-main > .pic) { width: 210px; } .ours :global(.why) { font-size: 21px; } }
   </style>
   <script>import '../../../client/make-ticks.ts';</script>
 </Page>

@@ -1,7 +1,7 @@
 ---
 // "I made this" of Stage 5: a typed letter to someone at home. It stays on this phone: there is no form and nothing is sent.
-import '../../../styles/make.css';
 import Page from '../../../layouts/Page.astro';
+import '../../../styles/make.css';
 import Pic from '../../../components/Pic.astro';
 import Say from '../../../components/Say.astro';
 import Choice from '../../../components/Choice.astro';
@@ -34,6 +34,12 @@ const ideas = [1, 2, 3].map((n) => `post.idea.${n}`);
     .letter-maker .paper p:first-child { font-weight: 800; }
     .letter-maker textarea { width: 100%; font: inherit; font-size: 21px; line-height: 36px; color: var(--ink); border: 0; padding: 0; resize: none; background: repeating-linear-gradient(transparent 0 34px, #C9D6E2 34px 36px); }
     .letter-maker textarea::placeholder { color: #55617A; }
+    /* On a computer the sheet lies on the left and the ideas stand beside it. */
+    @media (min-width: 1000px) {
+      .letter-maker [data-step='write']:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0 44px; align-items: start; } .letter-maker [data-step='write'] > .ask { grid-column: 1 / -1; }
+      .letter-maker .paper { padding: 28px 32px; font-size: 24px; } .letter-maker textarea { font-size: 24px; line-height: 42px; background: repeating-linear-gradient(transparent 0 40px, #C9D6E2 40px 42px); }
+      .letter-maker [data-step='write'] .paper { grid-row: 2 / span 3; } .letter-maker [data-step='write'] .lead { margin-top: 14px; } .letter-maker h3 { font-size: 24px; } .letter-maker [data-step='ready'] .paper { width: 100%; max-width: 820px; margin-inline: auto; }
+    }
     .letter-maker .words { white-space: pre-wrap; overflow-wrap: anywhere; }
     .letter-maker h3 { margin: 0; font-size: 20px; }
     .letter-maker .ideas { display: grid; gap: 8px; } .letter-maker .idea { display: flex; align-items: center; gap: 8px; }

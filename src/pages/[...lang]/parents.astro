@@ -54,6 +54,8 @@ const privacy = ['parents.private1', 'parents.private2', 'parents.private3'];
     .steps li { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; border-bottom: 5px solid var(--line); padding: 10px 12px; }
     .steps li > :global(.pic) { width: 84px; flex: none; } .steps li p { flex: 1; min-width: 0; font-size: 20px; line-height: 1.4; font-weight: 600; }
     section { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    /* On a computer the topics stand in two columns, so a line never gets too long to read. */
+    @media (min-width: 1000px) { :global(.parents main) { display: block; columns: 2; column-gap: 64px; } :global(.parents h1) { column-span: all; margin: 14px 0 26px; } section { margin: 0 0 44px; break-inside: avoid; } .part-head > :global(.pic) { width: 68px; } .part-head h2 { font-size: 27px; } }
     .part-head { display: flex; align-items: center; gap: 12px; }
     .part-head > :global(.pic) { width: 52px; flex: none; }
     .part-head h2 { flex: 1; font-size: 23px; }

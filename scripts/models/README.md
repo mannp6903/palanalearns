@@ -10,6 +10,7 @@ and nobody to credit. The finished files lie in `public/village/`. The website n
 | `things.py` | Trees, plants, bus, buffalo, birds, people, kite |
 | `animals.py` | The eight animals a child can choose |
 | `village.py` | Puts it all together, lets the sun shine on it and writes the files |
+| `land.py` | The field with trees at the bottom of every page (two pictures, no 3D file) |
 | `look.py` | Makes a quick picture of one model, to look at |
 
 ## Make them again
@@ -38,8 +39,17 @@ Then one after another, from the main folder of the project:
 node scripts/stills.ts
 ```
 
+```bash
+node scripts/stills.ts places
+```
+
+```bash
+../blender-tool/bin/python scripts/models/land.py
+```
+
 `things` takes some seconds. `tall` (phones) and `wide` (computers) let the sun shine on the village and take some minutes: a higher
-number at the end means a cleaner picture and more time. `stills.ts` makes the still pictures that every child sees first.
+number at the end means a cleaner picture and more time. `stills.ts` makes the still pictures that every child sees first,
+and with `places` the pictures on top of the pages of Stages 0 to 3. `land.py` makes the field at the bottom of every page.
 
 ## Rules
 

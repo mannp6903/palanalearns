@@ -23,6 +23,19 @@ Any parent, teacher or visitor should trust Palana Learns at first sight and fee
 - **Clouds** float over places that this child has not reached, as before.
 - **On a computer** the village fills the screen, and the mouse moves the view a little. Under it, "Today" and the other buttons stand side by side.
 
+## Part 2: what the visitor sees
+The owner said yes on 24 December 2026 ("Yes", to "Shall I start part 2, the computer layout and smooth movement on every page?").
+
+- **Every page stands in the same Palana.** The sky of Home is on top of every page. The fields of our own village are at the bottom, and the Parents link stands on the grass. In between it stays calm: white buttons on light blue.
+- **The place you flew to is the place you arrive at.** The pages of Stages 0 to 3 open with a picture of their own place: home, school, lake, bus stand. It is the same 3D village, photographed by our own script. Stages 4 to 8 have their drawn place on the same field, until part 3.
+- **Pages change softly.** The old page melts into the new one in a quarter of a second. The picture that was tapped flies to its place on the next page. From Home, the whole village becomes the picture on top of the stage page. The top buttons do not move. With "reduce motion", or in an older browser, pages simply open as before.
+- **Three sizes.** Phone (up to 699px): as today, with better type and more air. Tablet (700 to 999px): one wide column, three buttons in a row. Computer (from 1000px): up to 1160px wide, big headings on the left, four or five buttons in a row, and two columns where a page has two parts (picture and answers, game and rules, poster and how to print it).
+- **On a computer the name of the site stands at the top left** of every page and leads Home. Home, Listen, language and Help are at the top right, exactly where Home has them.
+- **Lessons on a computer:** the question is on top, the thing to look at on the left and the answers on the right, both big. Everything fits without scrolling, with Next in sight, also on a small laptop.
+- **Text stays easy to read:** never more than about 80 letters in a line.
+
+What stays: the colours, the kite as the only loud thing, the phone's own Gujarati letters, big buttons with picture, word and speaker, no new Gujarati lines, no new package. Home stays under 200 KB, and all pages together under 3.4 MB on the phone.
+
 ## Goals and limits
 | | Phone | Computer |
 |---|---|---|

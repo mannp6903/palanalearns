@@ -19,7 +19,8 @@ export function groupOf(file: string, size: number): keyof SavedList | null {
   if (file.startsWith('audio/')) return /\.m4a$/.test(file) ? 'sound' : null;
   if (file.endsWith('.html')) return file.startsWith('en/') ? 'en' : 'gu';
   // The still village: the picture for a phone comes first, the two for wider windows after the lessons (a phone can be turned without internet too).
-  if (file.startsWith('village/')) return file === 'village/still-phone.webp' ? 'shared' : file.startsWith('village/still-') ? 'gu' : 'use';
+  // The field at the bottom of every page goes the same way, and so do the places on top of the stages: their wide pictures only after a computer has used them.
+  if (file.startsWith('village/')) return /^village\/(still|land)-phone\./.test(file) ? 'shared' : /^village\/(still-|land-|place-\w+-phone)/.test(file) ? 'gu' : 'use';
   return size > BIG ? 'use' : 'shared';
 }
 /** What a child needs first comes first: Home, the animals, Help, the page for "no internet", then the lessons in their order. */

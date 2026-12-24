@@ -25,7 +25,9 @@ test('never saved: pages before an outside link, link results, the check desk', 
   assert.equal(groupOf('_astro/village.js', 500_000), 'use', 'the 3D village only on a phone that used it');
   assert.equal(groupOf('village/still-phone.webp', 56_000), 'shared', 'the still village is on every phone');
   for (const f of ['still-tall.webp', 'still-wide.webp']) assert.equal(groupOf(`village/${f}`, 120_000), 'gu', `${f}: a phone can be turned without internet too. Saved after the lessons`);
-  for (const f of ['tall.glb', 'things.glb', 'animal-mor.glb', 'ground-tall.webp']) assert.equal(groupOf(`village/${f}`, 50_000), 'use', f);
+  assert.equal(groupOf('village/land-phone.webp', 20_000), 'shared', 'the field stands at the end of every page');
+  for (const f of ['land-wide.webp', 'place-school-phone.webp', 'place-bus-phone.webp']) assert.equal(groupOf(`village/${f}`, 60_000), 'gu', f);
+  for (const f of ['tall.glb', 'things.glb', 'animal-mor.glb', 'ground-tall.webp', 'place-school-wide.webp']) assert.equal(groupOf(`village/${f}`, 50_000), 'use', f);
 });
 test('what a child needs first is saved first', () => {
   const paths = ['credits/', 'lesson/ma/', 'help/', 'explore/science/', '', 'lesson/ga/', 'stage/1/'].sort((a, b) => placeInLine(a) - placeInLine(b));

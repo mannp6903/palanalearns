@@ -25,3 +25,11 @@
 .show { display: grid; gap: 16px; text-align: center; font-weight: 600; }
 .game-next { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .game-next .btn { min-height: 76px; min-width: 180px; font-size: 26px; }
+/* From a tablet on: a bigger sky. On a computer the game is on the left, and the question and the rules are on the right. */
+@media (min-width: 700px) { .stage-box canvas { height: 400px; } .sliders { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+@media (min-width: 1000px) {
+  .game main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 16px 40px; align-content: start; align-items: start; padding: 14px var(--side) 48px; }
+  .game main > * { grid-column: 2; } .game .stage-box { grid-column: 1; grid-row: 1 / span 7; background: none; top: 14px; } .stage-box canvas { height: min(560px, calc(100vh - 190px)); border-radius: 30px; border: 6px solid var(--white); }
+  .game main > .ask { justify-content: flex-start; min-height: 80px; } .game .ask h2 { font-size: 34px; } .sliders { grid-template-columns: minmax(0, 1fr); } .slider { grid-template-columns: 124px 1fr 54px; }
+  .show { justify-items: start; text-align: left; } .game-next { justify-content: flex-start; }
+}

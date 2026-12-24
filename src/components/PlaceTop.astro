@@ -1,0 +1,34 @@
+---
+// The top of a stage: the place on the map the child comes from. Stages 0 to 3 are photographs of our 3D village (scripts/stills.ts),
+// Stages 4 to 8 the drawn house from the road, standing in the field that every page has at its bottom, so no new picture is sent.
+import Pic from './Pic.astro';
+import { asset } from '../lib/site.ts';
+import { MAP_PLACES } from '../three/view.ts';
+interface Props { stage: string }
+const { stage } = Astro.props;
+const PHOTO: Record<string, (typeof MAP_PLACES)[number]> = { 0: 'home', 1: 'school', 2: 'lake', 3: 'bus' };
+const DRAWN: Record<string, string> = { 4: 'r-lab', 5: 'r-computer', 6: 'r-workshop', 7: 'r-robot', 8: 'r-world' };
+const photo = PHOTO[stage], file = (size: string) => asset(`village/place-${photo}-${size}.webp`);
+---
+<div class:list={['place-top', !photo && 'drawn']} aria-hidden="true" style={photo ? undefined : `--land-phone:url(${asset('village/land-phone.webp')});--land-wide:url(${asset('village/land-wide.webp')})`}>
+  {photo
+    ? <picture><source media="(min-width: 700px) and (min-height: 500px)" srcset={file('wide')} width="2400" height="700" /><img src={file('phone')} width="960" height="660" alt="" fetchpriority="high" /></picture>
+    : <Pic name={DRAWN[stage]} class="flies" />}
+</div>
+<style is:global>
+  /* The top buttons lie on the sky of the picture, like on Home. */
+  .placed { display: grid; grid-template: auto auto auto 1fr auto / minmax(0, 1fr); }
+  .placed .ribbon { grid-area: 1 / 1; } .placed .top { grid-area: 2 / 1; z-index: 1; } .placed .place-top { grid-area: 2 / 1 / 4 / 1; } .placed main { grid-area: 4 / 1; } .placed .foot { grid-area: 5 / 1; }
+  /* The picture ends in a soft hill. Without the picture there are still sky and grass. */
+  .place-top { position: relative; height: 248px; overflow: hidden; clip-path: ellipse(max(72%, 300px) 100% at 50% 0); background: linear-gradient(#8DCEF1, #C5E9F7 45%, #F6F6E6 62%, #8CC766 62%); }
+  .place-top::after { content: ''; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(rgb(190 228 246 / .85) 50%, transparent); } /* light haze, so the buttons can be read before trees too */
+  .place-top img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .place-top.drawn { display: grid; justify-items: center; align-items: end; padding-bottom: 14px; background: var(--land-phone) 50% 100% / max(100%, 560px) auto no-repeat, linear-gradient(#8DCEF1, #C5E9F7 45%, #F6F6E6 62%, #8CC766 62%); }
+  .place-top.drawn .pic { width: 168px; }
+  @media (min-width: 700px) {
+    .place-top { height: clamp(280px, 27vw, 520px); clip-path: ellipse(82% 100% at 50% 0); }
+    .place-top img { object-position: 50% 75%; }
+    .place-top.drawn { padding-bottom: 1.6vw; background: var(--land-wide) 50% 100% / max(100%, 1100px) auto no-repeat, linear-gradient(#8DCEF1, #C5E9F7 45%, #F6F6E6 62%, #8CC766 62%); }
+    .place-top.drawn .pic { width: clamp(210px, 21vw, 400px); }
+  }
+</style>

@@ -1,15 +1,19 @@
 :root {
   --sky: #DDF1FB; --ink: #14274A; --pink: #C4125F; --marigold: #FFB81C; --field: #1E7B45; --lake: #0B6E82; --white: #fff;
   --line: rgb(20 39 74 / .16);
+  /* The sky of the village on Home (still-*.webp begins with the same blue) */
+  --high: #8DCEF1;
+  /* How wide the content is, and the air at its sides. Phone, tablet (700px), computer (1000px). */
+  --page: 480px; --side: 16px;
 }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { background: var(--sky); -webkit-text-size-adjust: 100%; }
+html { background: linear-gradient(var(--high), #BFE6F7 190px, var(--sky) 460px) no-repeat var(--sky); -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0 auto; max-width: 480px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
-  background: var(--sky); color: var(--ink); font: 500 20px/1.5 "Noto Sans Gujarati", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  color: var(--ink); font: 500 20px/1.5 "Noto Sans Gujarati", system-ui, sans-serif; -webkit-tap-highlight-color: transparent;
 }
-main { flex: 1; display: flex; flex-direction: column; padding: 4px 16px 20px; }
+main { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: var(--page); margin: 0 auto; padding: 4px var(--side) 28px; }
 h1, h2, p, ul { margin: 0; padding: 0; }
 h1 { font-size: 28px; line-height: 1.35; font-weight: 800; }
 h2 { font-size: 24px; line-height: 1.35; font-weight: 800; }
@@ -21,7 +25,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ribbon { background: var(--marigold); font-size: 18px; line-height: 1.3; font-weight: 600; text-align: center; padding: 3px 8px; }
 
 /* Top row: four equal places, always in the same order */
-.top { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; padding: 8px 12px 4px; }
+.top { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; width: 100%; max-width: 480px; margin: 0 auto; padding: 8px 12px 4px; }
 .top-item { min-height: 68px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 18px; line-height: 1.25; font-weight: 700; }
 .top-item:active { background: var(--white); }
 .face { position: relative; display: block; width: 40px; height: 40px; }
@@ -30,10 +34,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .mini:empty { display: none; }
 .listen-face { background: var(--lake); border-radius: 50%; padding: 7px; }
 .reading { outline: 5px solid var(--marigold); outline-offset: 2px; border-radius: 16px; }
-.foot { padding: 8px 16px 20px; }
-.foot-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.foot-row a { display: flex; align-items: center; gap: 10px; min-height: 56px; font-size: 18px; font-weight: 700; padding: 0 8px; }
-.foot-row a .pic { width: 40px; }
+/* The name of the site: from a tablet on there is room for it beside the buttons */
+.brand { display: none; }
+/* The end of every page: the field round the village (scripts/models/land.py). Without the picture there is still grass. */
+.land { flex: none; display: flex; flex-direction: column; justify-content: flex-end; min-height: max(31vw, 116px); padding: 0 16px 14px; background: var(--land-phone) bottom center / 100% auto no-repeat, linear-gradient(transparent 68%, #A3D16C 68%); }
+.foot-row { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.foot-row a { color: var(--ink); display: flex; align-items: center; gap: 10px; min-height: 52px; font-size: 18px; font-weight: 700; padding: 0 18px 0 12px; background: var(--white); border-radius: 18px; border-bottom: 4px solid var(--line); }
+.foot-row a .pic { width: 36px; }
 
 /* Speaker */
 .say { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--lake); padding: 10px; }
@@ -63,7 +70,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .pair { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px; }
 .ask { display: flex; align-items: center; justify-content: center; gap: 12px; }
-.ask p, .ask h1, .ask h2 { font-size: 24px; line-height: 1.35; font-weight: 800; text-wrap: balance; }
+.ask p, .ask h2 { font-size: 24px; line-height: 1.35; font-weight: 800; text-wrap: balance; }
+.ask h1 { font-size: 28px; line-height: 1.3; text-wrap: balance; }
+/* The heading of a page, and the line under it */
+main > .ask:first-child { margin: 6px 0; }
+.sub { text-align: center; font-size: 20px; line-height: 1.4; font-weight: 600; margin: 0 0 14px; text-wrap: balance; }
 .lead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 22px 0 10px; }
 
 /* End of the day, and small questions */
@@ -81,7 +92,56 @@ dialog > [data-face] img { display: block; width: 100%; height: 100%; }
 .signs .pic { width: 28px; height: 28px; }
 .tile-age { font-size: 18px; line-height: 1.3; font-weight: 600; }
 .pending { background: var(--marigold); border-radius: 8px; padding: 0 8px; font-size: 18px; font-weight: 600; }
+
+/* ---- Tablet: one wide column, three buttons in a row */
+@media (min-width: 700px) {
+  :root { --page: 760px; --side: 28px; }
+  .top { justify-content: end; grid-auto-columns: minmax(104px, max-content); max-width: none; padding: 14px 28px 4px; }
+  .brand { position: absolute; left: 26px; top: 18px; min-height: 60px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 6px; font-size: 26px; line-height: 1.2; font-weight: 800; border-radius: 16px; }
+  .brand img { width: 44px; height: 44px; rotate: 10deg; }
+  .land { min-height: max(16.3vw, 192px); padding-bottom: 20px; background: var(--land-wide) bottom center / max(100%, 1180px) auto no-repeat, linear-gradient(transparent 68%, #A3D16C 68%); }
+  h2 { font-size: 27px; } .ask h1, h1 { font-size: 36px; } .ask p, .ask h2 { font-size: 27px; } .sub { font-size: 23px; margin-bottom: 20px; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .grid > :only-child { grid-column: 1 / span 2; }
+  .grid .tile-main { padding: 18px 10px 8px; gap: 10px; } .grid .tile-main > .pic { width: 84px; } .grid .tile { padding-bottom: 14px; }
+  .lead { margin: 34px 0 14px; justify-content: flex-start; }
+  dialog { width: 420px; padding: 32px 28px; }
+}
+/* ---- Computer: up to 1160px, headings on the left, four or five buttons in a row */
+@media (min-width: 1000px) {
+  :root { --page: 1240px; --side: 40px; }
+  html { overflow-y: scroll; } /* so nothing jumps to the side between a long page and a short one */
+  body { font-size: 21px; }
+  main { padding-block: 14px 48px; }
+  .brand { left: 32px; font-size: clamp(27px, 2.2vw, 32px); }
+  main > .ask:first-child { justify-content: flex-start; gap: 18px; margin: 14px 0 10px; }
+  .ask h1, h1 { font-size: clamp(40px, 3.3vw, 50px); line-height: 1.25; } h2 { font-size: 30px; }
+  .sub { text-align: left; font-size: 25px; margin-bottom: 28px; }
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .tile { border-radius: 24px; border-bottom-width: 6px; } .tile .word { font-size: 24px; }
+  .stack { gap: 16px; }
+  .btn { padding-inline: 28px; }
+  .say { width: 54px; height: 54px; padding: 12px; }
+}
+/* With a mouse: a button is a block of wood that lifts itself a little, so more of its edge can be seen */
+@media (hover: hover) and (pointer: fine) {
+  :is(.tile, .btn, .foot-row a, .numbers a, .squares button):hover { transform: translateY(-3px); box-shadow: 0 3px 0 var(--line); }
+  .btn.main:hover { box-shadow: 0 3px 0 #8E0A42; }
+  :is(.top-item, .brand):hover { background: rgb(255 255 255 / .5); }
+  .say:hover { background: #0D7F96; }
+  :is(.tile, .btn, .foot-row a, .numbers a, .squares button):active { transform: translateY(3px); box-shadow: none; }
+}
 @media (prefers-reduced-motion: no-preference) {
+  :is(.tile, .btn, .foot-row a, .numbers a, .squares button) { transition: transform .12s ease-out, box-shadow .12s ease-out; }
   .pop { animation: pop .35s ease-out; }
   @keyframes pop { from { transform: scale(.88); } 60% { transform: scale(1.06); } }
+}
+/* One page melts into the next in a quarter of a second. The top buttons stay where they are, the tapped picture flies to its place
+   (src/client/move.ts), and the village on Home becomes the picture on top of the stage page. An older browser just opens the page. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .top { view-transition-name: top; } .flies { view-transition-name: chosen; } .home .hero, .place-top { view-transition-name: place; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .25s; }
+  ::view-transition-group(*) { animation-timing-function: cubic-bezier(.3, .7, .2, 1); }
+  ::view-transition-group(top) { z-index: 1; } ::view-transition-group(chosen) { z-index: 2; }
+  ::view-transition-image-pair(place) { overflow: hidden; } ::view-transition-old(place), ::view-transition-new(place) { height: 100%; object-fit: cover; object-position: 50% 60%; }
 }

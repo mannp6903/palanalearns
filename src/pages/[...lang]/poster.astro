@@ -42,11 +42,13 @@ const [one, two] = t(lang, 'site.name').split(' ');
   <style is:global>
     .poster-page .tell { display: grid; gap: 12px; margin-bottom: 18px; } .poster-page .tell > p { font-size: 20px; }
     .poster-page .sheet { width: 100%; height: auto; box-shadow: 0 0 0 1px var(--line), 0 6px 0 var(--line); }
+    /* On a computer the poster lies beside what to do with it. Not on paper. */
+    @media screen and (min-width: 1000px) { .poster-page main { display: grid; grid-template-columns: minmax(0, 1fr) 470px; gap: 0 72px; align-items: start; } .poster-page .tell { gap: 22px; padding-top: 20px; } .poster-page .tell > p { font-size: 23px; } .poster-page .tell > :is(.ask, .pair) { justify-content: flex-start; } }
     @page { size: A4 portrait; margin: 0; }
     @media print {
       html, .poster-page { background: #fff; } .poster-page { display: block; max-width: none; min-height: 0; margin: 0; }
       .poster-page > :not(main), .poster-page .tell { display: none !important; }
-      .poster-page main { display: block; padding: 0; }
+      .poster-page main { display: block; padding: 0; max-width: none; margin: 0; }
       /* A hair shorter than the page, so that no printer starts a second, empty page. */
       .poster-page .sheet { display: block; width: 210mm; height: 296.5mm; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }

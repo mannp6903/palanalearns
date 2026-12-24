@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { ANIMALS } from '../../src/client/animals.ts';
-import { MAP_PLACES, project, roofs, VIEWS } from '../../src/three/view.ts';
+import { arrive, MAP_PLACES, project, roofs, VIEWS } from '../../src/three/view.ts';
 import { CAST, drawnAs, here, planted } from '../../src/three/cast.ts';
 import { read } from '../../src/three/glb.ts';
 import type { Shape } from '../../src/three/view.ts';
@@ -111,4 +111,26 @@ test('the page can read every file: points in the right size, places for plants,
   assert.equal(tall.places.neem!.length % 5, 0); assert.ok(tall.places.neem![4]! > 0.4 && tall.places.neem![4]! < 2, 'size of the first neem');
   things.meshes.kite!.computeBoundingBox(); assert.ok(Math.abs(things.meshes.kite!.boundingBox!.max.x - 0.5) < 0.01);
   assert.throws(() => read(file('tall.glb').slice(0, 5000)), /no whole 3D file/);
+});
+
+test('the flight to a place never ends in a tree, and nothing stands between the camera and the house', () => {
+  const thick: Record<string, number> = { banyan: 2.4, neem: 1.7, asopalav: 1.0, palm: 1.5, banana: 1.4 }, bad: string[] = []; // metres from the middle of the plant to its leaves
+  for (const shape of ['tall', 'wide'] as const) {
+    const at = read(file(`${shape}.glb`)).places;
+    for (const place of MAP_PLACES) {
+      const { eye, look } = arrive(shape, place), way = [look[0] - eye[0], look[2] - eye[2]] as const, far = Math.hypot(...way);
+      assert.ok(eye[1] > 2 && far > 5, `${shape} ${place}: the camera is too near`);
+      for (const [kind, leaves] of Object.entries(thick)) for (let i = 0; i < (at[kind]?.length ?? 0); i += 5) {
+        const [x, , z, size] = at[kind]!.slice(i, i + 5) as unknown as number[], dx = x! - eye[0], dz = z! - eye[2], ahead = (dx * way[0] + dz * way[1]) / far, aside = Math.abs(dx * way[1] - dz * way[0]) / far, r = leaves * size!;
+        if (Math.hypot(dx, dz) < r + 0.3) bad.push(`${shape} ${place}: the camera stands in a ${kind}`);
+        else if (ahead > 0 && ahead < 4.5 && aside < r + ahead * 0.35) bad.push(`${shape} ${place}: a ${kind} stands in front of the camera`);
+      }
+    }
+  }
+  assert.deepEqual(bad, []);
+});
+test('the pictures on top of the pages are there and light: the field, and the four places of Stages 0 to 3', () => {
+  const size = (f: string) => statSync(DIR + f).size / 1000;
+  assert.ok(size('land-phone.webp') < 26); assert.ok(size('land-wide.webp') < 80);
+  for (const p of MAP_PLACES) { assert.ok(size(`place-${p}-phone.webp`) < 42, `${p} phone`); assert.ok(size(`place-${p}-wide.webp`) < 150, `${p} wide`); }
 });
