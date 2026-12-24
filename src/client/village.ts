@@ -31,6 +31,8 @@ async function strongEnough(): Promise<boolean> {
 let village: Village | undefined, watching: (() => void) | undefined, dots = 1;
 /** Is 3D wanted now, and which of the two villages (for an upright or a wide window) is loading or running? */
 let wanted = false, shape: Shape | undefined;
+/** The next page is opening: nothing is drawn any more, so the phone has all its strength for that page. */
+let leaving = false, look = () => {};
 /** Counts every switch. A village that is still loading when the child taps again is thrown away, so there is never more than one. */
 let turn = 0;
 function buttons(on: boolean) {
@@ -68,7 +70,7 @@ async function to3d() {
   if (test) { hero.dataset.triangles = String(v.triangles); hero.dataset.shape = wish; frames.hidden = false; }
 
   // Draws only while the picture can be seen. Under 30 frames a second for 3 seconds: fewer dots first, then the still picture, and remember it.
-  // Very slow from the start (under 15 a second in the first 10 frames): back at once, so the phone is not kept busy.
+  // Very slow from the start (fewer than 10 frames in the first 0.66 seconds): back at once, so the phone is not kept busy.
   // A fast screen (90 or 120 a second) is drawn every second time, so the phone stays cool.
   let running = 0, since = 0, count = 0, seen = false, first = true, drawn = 0;
   const step = (now: number) => {
@@ -76,20 +78,21 @@ async function to3d() {
     drawn = now; v.draw(now); show();
     if (!since) { since = now; count = 0; return; }
     count++;
-    if (first && count === 10) { first = false; if (now - since > 660 && !keep) { set3d('slow'); to2d(); return; } }
+    if (first && now - since > 660) { first = false; if (count <= 10 && !keep) { set3d('slow'); to2d(); return; } }
     if (now - since < 3000) return;
     const rate = Math.round((count * 1000) / (now - since)); frames.textContent = String(rate); since = now; count = 0;
     if (rate >= 30 || keep) return;
     if (dots > 1) { dots = 1; size(); } else { set3d('slow'); to2d(); }
   };
   const check = () => {
-    const go = seen && !document.hidden;
+    const go = seen && !document.hidden && !leaving;
     if (go && !running) { since = 0; running = requestAnimationFrame(step); }
     if (!go && running) { cancelAnimationFrame(running); running = 0; }
   };
+  look = check;
   const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
   eye.observe(hero); document.addEventListener('visibilitychange', check);
-  watching = () => { eye.disconnect(); cancelAnimationFrame(running); running = 0; seen = false; document.removeEventListener('visibilitychange', check); };
+  watching = () => { look = () => {}; eye.disconnect(); cancelAnimationFrame(running); running = 0; seen = false; document.removeEventListener('visibilitychange', check); };
 }
 const size = () => village?.resize(hero.clientWidth, hero.clientHeight, dots);
 /** The phone is turned, or the window gets another size: also while the village is still loading. */
@@ -121,10 +124,11 @@ hero.addEventListener('click', (e) => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab: nothing to fly to
   e.preventDefault(); if (hero.classList.contains('flying')) return;
   hero.classList.add('flying');
-  void Promise.race([village.flyTo(a.closest<HTMLElement>('[data-spot]')!.dataset.spot as MapPlace), new Promise((ok) => { setTimeout(ok, 1100); })]).then(() => { location.href = a.href; });
+  void Promise.race([village.flyTo(a.closest<HTMLElement>('[data-spot]')!.dataset.spot as MapPlace), new Promise((ok) => { setTimeout(ok, 1100); })]).then(() => { leaving = true; look(); location.href = a.href; setTimeout(back, 8000); });
 });
-// Back from that page: the village stands as before.
-addEventListener('pageshow', () => { hero.classList.remove('flying'); village?.home(); });
+// Back from that page, or the page does not come for 8 seconds: the village stands as before.
+function back() { hero.classList.remove('flying'); village?.home(); leaving = false; look(); }
+addEventListener('pageshow', back);
 
 async function start() {
   if (!keep && !(await strongEnough())) return;

@@ -62,6 +62,12 @@ test('3D: a very slow phone is back in the simple village after about a second',
   await remember(page, 'mor', child); await page.goto('./'); await expect(page.locator('[data-map]')).toHaveClass(in3d);
   const start = Date.now(); await expect(page.locator('[data-map]')).not.toHaveClass(in3d); expect(Date.now() - start).toBeLessThan(2000); expect(await page.evaluate(() => localStorage.getItem('palana:3d'))).toBe('slow');
 });
+test('3D: a phone that manages only 4 pictures a second does not have to wait for 10 of them', async ({ page }) => {
+  await goodChip(page); await page.addInitScript(() => { window.requestAnimationFrame = (f) => window.setTimeout(() => f(performance.now()), 250); window.cancelAnimationFrame = (n) => clearTimeout(n); });
+  await page.addInitScript(() => { const w = window as unknown as { on?: number; off?: number }; new MutationObserver(() => { const is = !!document.querySelector('.hero.in-3d'); if (is) w.on ??= performance.now(); else if (w.on) w.off ??= performance.now(); }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] }); });
+  await remember(page, 'mor', child); await page.goto('./'); const took = () => page.evaluate(() => { const w = window as unknown as { on?: number; off?: number }; return w.off ? w.off - w.on! : 0; });
+  await expect.poll(took, { timeout: 9000 }).toBeGreaterThan(0); expect(await took()).toBeLessThan(1900); expect(await page.evaluate(() => localStorage.getItem('palana:3d'))).toBe('slow');
+});
 test('3D starts by itself on a phone that can do it, and never without a graphics chip', async ({ page, context }) => {
   await remember(page, 'mor', child); await page.goto('./'); await page.waitForTimeout(800); await expect(page.locator('[data-map]')).not.toHaveClass(in3d); await expect(page.locator('[data-switch-3d]')).toBeHidden();
   const other = await context.newPage(); await goodChip(other); await other.goto('./'); await expect(other.locator('[data-map]')).toHaveClass(in3d);
@@ -198,6 +204,22 @@ test('a tap on a place flies there and opens it. Back shows the whole village ag
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
   await page.locator('.at-school a').tap(); await expect(map(page)).toHaveClass(/flying/); await expect(page).toHaveURL(/stage\/1\/$/, { timeout: 3500 });
   await page.goBack(); await expect(map(page)).toHaveClass(in3d); await expect(map(page)).not.toHaveClass(/flying/); await expect(page.locator('.at-school .place-word')).toBeVisible(); await expect(page.locator('.at-school')).toHaveCSS('opacity', '1');
+});
+test('after the flight nothing is drawn any more, so the phone has all its strength for the next page. Back draws again', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { drawn: number }; w.drawn = 0; let last = 0; const p = WebGL2RenderingContext.prototype, one = p.drawElements; p.drawElements = function (...a) { w.drawn++; last = performance.now(); return one.apply(this, a); };
+    addEventListener('pagehide', () => { if (last) sessionStorage.setItem('quiet', String(performance.now() - last)); });
+  });
+  await page.route(/\/stage\/1\/$/, async (r) => { await new Promise((ok) => { setTimeout(ok, 1200); }); await r.continue(); }); // a slow connection
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); await page.locator('.at-school a').tap(); await expect(page).toHaveURL(/stage\/1\/$/, { timeout: 9000 });
+  expect(Number(await page.evaluate(() => sessionStorage.getItem('quiet')))).toBeGreaterThan(700);
+  await page.goBack(); await expect(map(page)).toHaveClass(in3d); const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn), n = await drawn(); await expect.poll(drawn).toBeGreaterThan(n);
+});
+test('when the next page does not come for a long time (weak signal), the village and its names come back', async ({ page }) => {
+  await page.addInitScript(() => addEventListener('pagehide', () => { const m = document.querySelector('[data-map]'); if (m && !sessionStorage.getItem('left')) sessionStorage.setItem('left', m.className); }));
+  await page.route(/\/stage\/1\/$/, async (r) => { await new Promise((ok) => { setTimeout(ok, 9500); }); await r.continue(); });
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); await page.locator('.at-school a').tap({ noWaitAfter: true }); await expect(page).toHaveURL(/stage\/1\/$/, { timeout: 20_000 });
+  const left = await page.evaluate(() => sessionStorage.getItem('left')); expect(left).toContain('in-3d'); expect(left).not.toContain('flying');
 });
 test('two quick taps open only the first place', async ({ page }) => {
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);

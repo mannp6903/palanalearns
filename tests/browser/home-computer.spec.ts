@@ -22,5 +22,6 @@ test('3D: a good computer draws the full village, under 150,000 triangles, and t
 });
 test('Ctrl and a click opens a place in a new tab, and the village stays', async ({ page, context }) => {
   await open(page, 1280, 800, './?3d=keep'); await expect(page.locator('[data-map]')).toHaveClass(/in-3d/, { timeout: 15_000 }); const other = context.waitForEvent('page'); await page.locator('.at-school a').click({ modifiers: ['Control'] });
-  await expect(await other).toHaveURL(/stage\/1\/$/); await expect(page.locator('[data-map]')).not.toHaveClass(/flying/);
+  // A test computer without a graphics chip draws the village with its processor, so the new tab gets as much time as the village itself.
+  await expect(await other).toHaveURL(/stage\/1\/$/, { timeout: 15_000 }); await expect(page.locator('[data-map]')).not.toHaveClass(/flying/);
 });
