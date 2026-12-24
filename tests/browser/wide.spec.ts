@@ -69,8 +69,9 @@ test('each page has its own layout on a computer', async ({ page }) => {
 });
 test('the road runs over one screen from left to right, near to far', async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', child);
-  for (const [width, height] of [[1366, 768], [820, 1180], [1920, 1080]] as const) {
+  for (const [width, height] of [[1366, 768], [820, 1180], [1920, 1080], [2560, 1300]] as const) {
     await page.setViewportSize({ width, height }); await page.goto('road/');
+    const road = await page.locator('.way-road path').first().boundingBox(); expect(road!.x, `${width}: the road comes from the edge`).toBeLessThanOrEqual(0); expect(road!.x + road!.width, `${width}: and goes on to the other edge`).toBeGreaterThanOrEqual(width);
     const b = await page.locator('.way .place').evaluateAll((l) => l.map((e) => { const r = e.querySelector('.place-word')!.getBoundingClientRect(), s = e.querySelector('.say')!.getBoundingClientRect(); return { n: +(e as HTMLElement).dataset.place!, x: r.left, low: s.bottom }; }));
     expect([...b].sort((p, q) => p.x - q.x).map((q) => q.n)).toEqual([4, 5, 6, 7, 8]); expect(Math.max(...b.map((q) => q.low))).toBeLessThan(height);
   }

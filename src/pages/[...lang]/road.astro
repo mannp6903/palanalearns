@@ -22,7 +22,7 @@ const places = [[8, 'world'], [7, 'robot'], [6, 'workshop'], [5, 'computer'], [4
       <path d="M0 120Q220 40 470 96T900 84 1200 60V470H0z" fill="#A9D8A2" /><path d="M0 214q260-70 560-10t640-40v306H0z" fill="#8CCB88" /><path d="M0 356q330-66 640-6t560-34v154H0z" fill="#6DBB74" />
     </svg>
     <svg class="way-road" viewBox="0 0 1160 470" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <g fill="none" stroke-linecap="round"><path d="M-260 462C-120 462 20 440 116 402S250 236 348 232 480 398 580 402 712 236 812 226 948 176 1044 158 1240 96 1420 92" stroke="#fff" stroke-width="40" /><path d="M-260 462C-120 462 20 440 116 402S250 236 348 232 480 398 580 402 712 236 812 226 948 176 1044 158 1240 96 1420 92" stroke="#8FA3B5" stroke-width="3.5" stroke-dasharray="12 14" /></g>
+      <g fill="none" stroke-linecap="round"><path d="M-1500 420C-1000 432 -600 448 -260 446S20 438 116 402S250 236 348 232 480 398 580 402 712 236 812 226 948 176 1044 158 1240 96 1420 92 2200 84 2700 60" stroke="#fff" stroke-width="40" /><path d="M-1500 420C-1000 432 -600 448 -260 446S20 438 116 402S250 236 348 232 480 398 580 402 712 236 812 226 948 176 1044 158 1240 96 1420 92 2200 84 2700 60" stroke="#8FA3B5" stroke-width="3.5" stroke-dasharray="12 14" /></g>
     </svg>
     <ol>{places.map(([stage, id], i) => <li class={`place ${i % 2 ? 'left' : 'right'}`} data-place={stage}>
       <a class="place-main" href={href(lang, `stage/${stage}/`)}><Pic name={`r-${id}`} class="place-pic" /><span class="place-cloud"><Pic name="i-clouds" /></span><span class="place-word">{t(lang, `road.${stage}`)}</span></a>
