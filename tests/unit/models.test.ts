@@ -1,0 +1,87 @@
+// The 3D files of the village: small enough for a cheap phone, and nothing in them that the page may not use.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { ANIMALS } from '../../src/client/animals.ts';
+import { CAST, here, planted } from '../../src/three/cast.ts';
+import { read } from '../../src/three/glb.ts';
+import type { Shape } from '../../src/three/view.ts';
+
+const DIR = 'public/village/';
+interface Gltf {
+  extensionsRequired?: string[]; images?: unknown[]; textures?: unknown[];
+  nodes: { name: string; mesh?: number }[];
+  meshes: { name: string; primitives: { mode?: number; indices?: number; attributes: { POSITION: number } }[] }[];
+  accessors: { count: number }[];
+}
+const file = (f: string) => { const b = readFileSync(DIR + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
+function header(file: string): Gltf {
+  const b = readFileSync(DIR + file);
+  assert.equal(b.toString('ascii', 0, 4), 'glTF', `${file} is no 3D file`);
+  assert.equal(b.readUInt32LE(8), b.length, `${file} is cut off`);
+  return JSON.parse(b.toString('utf8', 20, 20 + b.readUInt32LE(12))) as Gltf;
+}
+/** Triangles of each mesh by its name, and how many times each plant stands in the village ("at.neem"). */
+function parts(file: string): { triangles: Record<string, number>; places: Record<string, number> } {
+  const g = header(file), triangles: Record<string, number> = {}, places: Record<string, number> = {};
+  for (const m of g.meshes) for (const p of m.primitives) {
+    if (p.mode === 0) places[m.name.replace('at.', '')] = g.accessors[p.attributes.POSITION]!.count;
+    else triangles[m.name] = (triangles[m.name] ?? 0) + g.accessors[p.indices!]!.count / 3;
+  }
+  return { triangles, places };
+}
+const animals = ANIMALS.map((a) => `animal-${a}.glb`);
+const files = ['tall.glb', 'wide.glb', 'things.glb', 'more.glb', ...animals];
+
+test('all 3D files are there, also one for each animal a child can choose', () => {
+  for (const f of files) assert.ok(existsSync(DIR + f), `${f} is missing`);
+  assert.equal(animals.length, 8);
+});
+
+test('no 3D file is over 1 MB, and no picture of the village over 500 KB', () => {
+  for (const f of readdirSync(DIR)) assert.ok(statSync(DIR + f).size <= (/\.webp$/.test(f) ? 500_000 : 1_000_000), `${f} is ${statSync(DIR + f).size} bytes`);
+});
+
+test('the files need no program from outside: no packed data, no pictures inside', () => {
+  for (const f of files) {
+    const g = header(f);
+    assert.deepEqual((g.extensionsRequired ?? []).filter((e) => e !== 'KHR_mesh_quantization'), [], f);
+    assert.ok(!g.images?.length && !g.textures?.length, `${f} has a picture inside`);
+  }
+});
+
+test('every plant that stands in the village has a model', () => {
+  const have = parts('things.glb').triangles, more = parts('more.glb').triangles;
+  for (const s of ['tall.glb', 'wide.glb']) for (const k of Object.keys(parts(s).places)) assert.ok(have[k], `${k} in ${s} has no model`);
+  for (const k of Object.keys(more)) assert.ok(have[k], `${k} is only in more.glb`);
+});
+
+/** Everything the camera could draw at once: a cloud over each of the four places too, and the heaviest animal. */
+function all(shape: Shape, computer: boolean): number {
+  const scene = { ...parts(`${shape}.glb`), spots: read(file(`${shape}.glb`)).places }, cast = CAST[shape], t = { ...parts('things.glb').triangles, ...(computer ? parts('more.glb').triangles : {}) };
+  let n = Object.values(scene.triangles).reduce((a, b) => a + b, 0);
+  for (const k of Object.keys(scene.places)) n += t[k]! * planted(shape, k, scene.spots[k]!, computer).length;
+  n += t.busbody! + 4 * t.wheel! + t.buffalo! + t.buffalohead! + here(cast.ducks, computer).length * t.duck! + here(cast.hens, computer).length * t.hen! + cast.birds * t.bird!;
+  n += (here(cast.clouds, computer).length + 4) * t.cloud! + t.kite! + 3 * t.bow1! + 3 * t.bow2! + t.spool!;
+  for (const p of here(cast.people, computer)) n += t[p.who]!;
+  return n + Math.max(...animals.map((a) => Object.values(parts(a).triangles).reduce((x, y) => x + y, 0)));
+}
+
+test('a phone or tablet never draws more than 25,000 triangles', () => {
+  for (const s of ['tall', 'wide'] as const) assert.ok(all(s, false) < 24_500, `${s}: ${all(s, false)}`);
+});
+
+test('a computer never draws more than 150,000 triangles, and has more than a phone', () => {
+  assert.ok(all('wide', true) < 145_000, String(all('wide', true)));
+  assert.ok(all('wide', true) > 2 * all('wide', false));
+});
+
+test('the page can read every file: points in the right size, places for plants, colours for moving things', () => {
+  const tall = read(file('tall.glb')), things = read(file('things.glb'));
+  tall.meshes.town!.computeBoundingBox(); const { min, max } = tall.meshes.town!.boundingBox!;
+  assert.ok(min.x < -6 && min.x > -12 && max.x > 6 && max.y > 3 && max.y < 6, JSON.stringify({ min, max }));
+  assert.ok(tall.meshes.town!.getAttribute('uv') && things.meshes.kite!.getAttribute('color'));
+  assert.equal(tall.places.neem!.length % 5, 0); assert.ok(tall.places.neem![4]! > 0.4 && tall.places.neem![4]! < 2, 'size of the first neem');
+  things.meshes.kite!.computeBoundingBox(); assert.ok(Math.abs(things.meshes.kite!.boundingBox!.max.x - 0.5) < 0.01);
+  assert.throws(() => read(file('tall.glb').slice(0, 5000)), /no whole 3D file/);
+});

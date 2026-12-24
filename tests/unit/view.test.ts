@@ -41,3 +41,12 @@ test('the child stands in the middle, between the places', () => {
 test('narrow windows get the tall picture, wide windows the wide one', () => {
   assert.equal(shapeFor(360), 'tall'); assert.equal(shapeFor(WIDE_FROM - 1), 'tall'); assert.equal(shapeFor(WIDE_FROM), 'wide'); assert.equal(shapeFor(1920), 'wide');
 });
+
+test('the kite flies above the open field beside the child: not over the road, not over a roof', () => {
+  for (const shape of ['tall', 'wide'] as const) {
+    const { kite, child, home, school } = VIEWS[shape].spots;
+    assert.ok(Math.hypot(kite[0] - child[0], kite[2] - child[2]) < 1.5, `${shape}: the kite is not above the child`);
+    assert.ok(kite[1] > 8, `${shape}: the kite is too low`);
+    for (const roof of [home, school]) assert.ok(Math.abs(kite[0] - roof[0]) > 3, `${shape}: the kite is near a roof`);
+  }
+});
