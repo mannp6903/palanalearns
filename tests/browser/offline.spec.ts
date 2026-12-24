@@ -102,6 +102,9 @@ test.describe('a small site that changes', () => {
   const nap = async (context: BrowserContext, page: Page) => { const cdp = await context.newCDPSession(page); await cdp.send('ServiceWorker.enable'); await cdp.send('ServiceWorker.stopAllWorkers'); await cdp.detach(); };
   const inBox = (page: Page) => page.evaluate(async () => { const out: string[] = []; for (const n of await caches.keys()) for (const r of await (await caches.open(n)).keys()) out.push(`${n} ${new URL(r.url).pathname}${new URL(r.url).search}`); return out; });
 
+  /** The whole new version is on the phone: its own list is exactly the one that the server has now, and nothing waits any more. "Nothing waits" alone is also true before the phone has started. */
+  const upToDate = (page: Page) => page.evaluate(async () => { const c = await caches.open('palana:/palanalearns/:1'), now = await (await c.match('/palanalearns/~now'))?.text(); return !(await c.match('/palanalearns/~next')) && now === JSON.stringify(await (await fetch('/palanalearns/offline.json', { cache: 'no-store' })).json()); });
+
   test('a new version: with internet a changed page is new at once. Without internet the old page still works, until the new one is on the phone', async ({ page, context }) => {
     const site = await smallSite({ ...BASIC, 'gone/index.html': html('Taken away later'), 'same/index.html': html('Same') });
     try {
@@ -112,7 +115,7 @@ test.describe('a small site that changes', () => {
       expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).color)).toMatch(/rgb/); await page.goto(`${site.address}a/`); expect(await words(page)).toBe('Lesson 2 ');
       expect((await page.goto(`${site.address}gone/`))!.status(), 'a lesson that was taken away').toBe(404); site.asked.length = 0; await page.goto(`${site.address}same/`); expect(await words(page)).toBe('Same'); expect(site.asked, 'a page that did not change comes from the phone').toEqual([]);
       await context.setOffline(true); await page.goto(`${site.address}a/`); expect(await words(page)).toBe('Lesson 1'); expect(await allKept(page), 'every page is still there').toBe(true); await context.setOffline(false);
-      site.wrong.clear(); await nap(context, page); await page.goto(site.address); await save(page); await expect.poll(async () => (await inBox(page)).some((k) => k.endsWith('~next'))).toBe(false);
+      site.wrong.clear(); await nap(context, page); await page.goto(site.address); await save(page); await expect.poll(() => upToDate(page)).toBe(true);
       await context.setOffline(true); await page.goto(`${site.address}a/`); expect(await words(page)).toBe('Lesson 2'); expect(await page.locator('h1').evaluate((e) => getComputedStyle(e).color)).toBe('rgb(0, 0, 255)'); await page.goto(`${site.address}gone/`); expect(await words(page)).toBe('No internet');
       await context.setOffline(false); site.put({ 'index.html': html('Home 3') }); await nap(context, page); await page.goto(site.address); await save(page); await expect.poll(async () => { await page.goto(site.address); return words(page); }).toBe('Home 3');
       await expect.poll(async () => (await inBox(page)).filter((k) => /\/palanalearns\/\?v=/.test(k)).length, { message: 'only this version and the one before stay' }).toBe(2);
@@ -146,7 +149,7 @@ test.describe('a small site that changes', () => {
       const cdp = await context.newCDPSession(page), used = await page.evaluate(async () => (await navigator.storage.estimate()).usage!);
       await cdp.send('Storage.overrideQuotaForOrigin', { origin: site.root, quotaSize: Math.round(used + 1_000_000) });
       site.put(version(2)); await nap(context, page); await page.goto(site.address); await save(page);
-      await expect.poll(async () => { await save(page); return (await inBox(page)).some((k) => k.endsWith('~next')); }, { timeout: 30_000, intervals: [1000] }).toBe(false);
+      await expect.poll(async () => { await save(page); return upToDate(page); }, { timeout: 30_000, intervals: [1000] }).toBe(true);
       await context.setOffline(true); for (const n of [0, 5, 11]) { await page.goto(`${site.address}p${n}/`); expect(await words(page)).toBe(`Page ${n} version 2`); } expect(await allKept(page)).toBe(true);
     } finally { await site.close(); }
   });
