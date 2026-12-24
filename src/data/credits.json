@@ -1,0 +1,4 @@
+[
+ { "id": "three", "title": "Three.js", "maker": "three.js authors", "licence": "MIT", "address": "threejs.org", "licenceFile": "node_modules/three/LICENSE" },
+ { "id": "vite", "title": "Vite", "maker": "VoidZero Inc. and Vite contributors", "licence": "MIT", "address": "vite.dev", "licenceFile": "node_modules/vite/LICENSE.md" }
+]

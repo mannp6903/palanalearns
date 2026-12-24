@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test.ts';
 import { readFileSync } from 'node:fs';
 import { pretendVoices, said } from './helpers.ts';
 import { readHelperMessage } from '../../src/lib/helper-result.ts';
@@ -38,10 +38,26 @@ test('a phone clock set back does not keep an old link alive', async ({ page }) 
   await page.goto('stage/1/'); await expect(page.locator('[data-link]:visible')).toHaveCount(0);
 });
 
-test('when the status file cannot be read, the dates saved in the page still count', async ({ page }) => {
-  await page.route('**/status.json', (r) => r.abort());
-  await page.clock.setFixedTime('2026-12-24T10:00:00Z'); await page.goto('stage/1/'); await expect(page.locator(`[data-link=${STORY}]`)).toBeVisible();
-  await page.clock.setFixedTime('2027-02-20T10:00:00Z'); await page.goto('stage/1/'); await expect(page.locator('[data-link]:visible')).toHaveCount(0);
+for (const [how, stop] of [['no answer', 'abort'], ['an error', 503]] as const) test(`when the newest link results cannot be read (${how}), no outside link shows, only the app that is on the phone`, async ({ page }) => {
+  await pretendVoices(page); await page.route('**/status.json', (r) => (stop === 'abort' ? r.abort() : r.fulfill({ status: stop, body: 'busy' })));
+  await page.clock.setFixedTime('2026-12-24T10:00:00Z'); await page.goto('stage/1/'); await expect(page.locator('[data-link]:visible')).toHaveCount(1); await expect(page.locator('[data-link=read-along-by-google-app] [data-phone-note]')).toBeVisible();
+  await page.goto(`go/${STORY}/`); await expect(page.locator('[data-no-link]')).toBeVisible(); await expect(page.locator('[data-open]')).toBeHidden();
+  await page.clock.setFixedTime('2027-02-20T10:00:00Z'); await page.goto('stage/1/'); await page.waitForTimeout(300); await expect(page.locator('[data-link]:visible')).toHaveCount(0);
+});
+
+test('no link shows before the newest link results are here, so a page that was saved long ago never shows a dead link', async ({ page }) => {
+  let go = () => {}; const wait = new Promise<void>((done) => { go = done; });
+  await page.route('**/status.json', async (r) => { await wait; await r.fulfill({ json: { built: '2026-12-23', links: { ...Object.fromEntries(used.map((u) => [u.id, ['2026-12-23', 1]])), [STORY]: ['2026-12-23', 0] } } }); });
+  await page.clock.setFixedTime('2026-12-24T10:00:00Z'); await page.goto('stage/1/'); await page.waitForTimeout(500);
+  await expect(page.locator('[data-link]:visible')).toHaveCount(0); await expect(page.locator('[data-no-link]:visible')).toHaveCount(0);
+  go(); await expect(page.locator('[data-link=kakko-song-super-child]')).toBeVisible(); await expect(page.locator(`[data-link=${STORY}]`)).toBeHidden();
+});
+
+test('without internet the newest results this phone has seen decide about an app: opened again since then, or gone bad', async ({ page, context }) => {
+  const app = page.locator('[data-link=read-along-by-google-app]'); await page.clock.setFixedTime('2027-02-01T10:00:00Z');
+  await news(page, { 'read-along-by-google-app': ['2027-01-30', 1] }, '2027-01-30'); await page.goto('stage/1/'); await expect(app).toBeVisible(); await context.setOffline(true); await expect(app).toBeVisible(); await expect(app.locator('[data-phone-note]')).toBeVisible();
+  await context.setOffline(false); await page.unroute('**/status.json'); await news(page, { 'read-along-by-google-app': ['2027-01-30', 0] }, '2027-02-01'); await page.goto('stage/1/'); await expect(page.locator('[data-link]:visible')).toHaveCount(0);
+  await page.unroute('**/status.json'); await page.route('**/status.json', (r) => r.abort()); await page.goto('stage/1/'); await page.waitForTimeout(300); await expect(app).toBeHidden();
 });
 
 test('offline: outside links hide, our lessons stay, and a downloaded app says "open it from your phone"', async ({ page, context }) => {

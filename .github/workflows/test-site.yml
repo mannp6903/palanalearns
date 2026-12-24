@@ -1,8 +1,13 @@
 name: Links and test site
-# 1. Opens every link (when you press "Run workflow", or when the link list or the checker changed) and saves the result.
+# 1. Opens every link (every Monday, when you press "Run workflow", or when the link list or the checker changed) and saves the result.
 # 2. Builds the TEST site and puts it on the test address, but only after the owner has switched GitHub Pages on.
-# It never touches the real web address. The weekly timer comes in Phase 4.
+# So a link that moved or died disappears from the site by itself. It never touches the real web address.
+# If GitHub ever stops the timer (it may, when nobody works on a project for 60 days), the links hide themselves after 35 days.
 on:
+  schedule:
+    - cron: '17 1 * * 1' # every Monday, 01:17 UTC, which is 06:47 in Palana
+    - cron: '52 3 24 12 *' # one try on 24 December 2026, to see that the timer works
+    - cron: '4,16,28 4 24 12 *'
   push:
   workflow_dispatch:
 permissions:
@@ -13,7 +18,8 @@ concurrency:
 jobs:
   links:
     name: Open every link
-    if: github.ref_name == github.event.repository.default_branch
+    # The timer runs only on the main branch, and GitHub may tell it nothing about the project. So it is asked for by name.
+    if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -28,7 +34,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
           EVENT: ${{ github.event_name }}
         run: |
-          if [ "$EVENT" = workflow_dispatch ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
+          if [ "$EVENT" = schedule ] || [ "$EVENT" = workflow_dispatch ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null ||
              git diff --name-only "$BEFORE" HEAD | grep -qE '^(docs/palana-resources\.md|src/data/resources\.json|scripts/check-links\.ts|src/lib/link-(check|rules)\.ts)$'
           then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "No link or checker changed. Nothing to do."; fi
       - if: steps.need.outputs.yes
@@ -55,7 +61,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      PALANA_BASE: /${{ github.event.repository.name }}/
     steps:
       - uses: actions/checkout@v5
         with: { ref: '${{ github.ref_name }}', fetch-depth: 0 }
@@ -68,7 +73,7 @@ jobs:
           # The site itself says which version it is, also when it is an older one that was published again.
           address=$(gh api "repos/$REPO/pages" --jq '.html_url // empty' 2>/dev/null || true)
           [ -z "$address" ] || LAST_GOOD=$(curl -fsS --max-time 20 "${address%/}/status.json" | jq -r '.version // empty' || true)
-          export LAST_GOOD
+          export LAST_GOOD PALANA_BASE="/${REPO#*/}/"
           bash scripts/build-or-last-good.sh
       - id: pages
         name: Has the owner switched the test address on?

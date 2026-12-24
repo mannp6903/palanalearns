@@ -55,6 +55,10 @@ export function clear(animal: string) {
   memory.delete(`a:${animal}`);
   try { localStorage.removeItem(`palana:a:${animal}`); } catch { /* blocked */ }
 }
+/** The newest link results this phone has seen. Without internet they decide which app buttons may stay (SPEC section 12). */
+export interface LinkNews { built: string; links: Record<string, [opened: string | null, good: 0 | 1]>; /** The day this phone read them. */ seen?: string }
+export const lastNews = (): LinkNews | null => { try { const v = JSON.parse(get('links') ?? 'null'); return v?.links ? v : null; } catch { return null; } };
+export const setNews = (n: LinkNews) => set('links', JSON.stringify({ built: n.built, links: n.links, seen: localDay() } satisfies LinkNews));
 /** The 3D village: null = when the phone can do it, "off" = the child chose 2D, "slow" = it ran too slowly here. */
 export const get3d = (): string | null => get('3d') || null;
 export const set3d = (v: 'off' | 'slow' | null) => set('3d', v ?? '');

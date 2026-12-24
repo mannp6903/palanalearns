@@ -1,5 +1,5 @@
 // The pages of Phase 3: the road to the world, "What do you love?", Explore, and every maker, step by step, in both languages.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test.ts';
 import { readFileSync } from 'node:fs';
 import { problemsOn } from './controls.ts';
 import { card, playGame, pretendVoices, remember, said, saved, sketch, solve, teach } from './helpers.ts';
@@ -33,17 +33,17 @@ test('each of Stages 4 to 8 ends with something to make, and making it is rememb
   await page.goto('stage/4/#made'); await page.locator('[data-made-it=experiment]').click(); await expect(page.locator('[data-made-note]')).not.toBeEmpty(); expect((await saved(page, 'mor')).done).toEqual(['experiment']);
 });
 
-test('What do you love? The answer is kept, brings fitting projects, and moves them up on the Make page', async ({ page }) => {
+test('What do you love? The answer is kept, brings fitting projects, and moves them up on the Make page', async ({ page, noInternet }) => {
   await pretendVoices(page); await at(page); await remember(page, 'mor', big(['tune'])); await page.goto('make/'); await page.locator('.project a').click(); await expect(page).toHaveURL(/love\/$/);
   await expect(page.locator('[data-part-of]:visible')).toHaveCount(0); await expect(page.locator('[data-love]')).toHaveCount(LOVES.length);
   await page.locator('[data-love=music]').click(); await expect.poll(async () => (await said(page)).map((s) => s.text)).toContain('સંગીત');
-  await expect(page.locator('[data-part-of=music]')).toBeVisible(); await expect(page.locator('[data-part-of=music] [data-project=tune]')).toHaveClass(/made/); await expect(page.locator('[data-part-of=music] [data-link=chrome-music-lab]')).toBeVisible();
+  await expect(page.locator('[data-part-of=music]')).toBeVisible(); await expect(page.locator('[data-part-of=music] [data-project=tune]')).toHaveClass(/made/); await expect(page.locator('[data-part-of=music] [data-link=chrome-music-lab]')).toBeVisible({ visible: !noInternet });
   await page.locator('[data-love=machines]').click(); await page.locator('[data-love=music]').click(); await expect(page.locator('[data-part-of]:visible')).toHaveCount(1);
   await page.reload(); await expect(page.locator('[data-love=machines]')).toHaveAttribute('aria-pressed', 'true'); expect((await saved(page, 'mor')).love).toEqual(['machines']);
   await page.goto('make/'); await expect(page.locator('[data-projects] [data-project]')).toHaveCount(PROJECTS.length); await expect(page.locator('[data-projects] [data-project]').first()).toHaveAttribute('data-project', 'toy');
   await expect(page.locator('main')).not.toContainText(/[0-9૦-૯]/);
 });
-test('every project of "What do you love?" opens, and a link for bigger children or with an adult is behind its door', async ({ page }) => {
+test('every project of "What do you love?" opens, and a link for bigger children or with an adult is behind its door @online', async ({ page }) => {
   await pretendVoices(page); await at(page); await remember(page, 'mor', big([], { love: LOVES.map((l) => l.id) })); await page.goto('love/');
   const paths = await page.locator('[data-part-of] [data-project] a').evaluateAll((l) => l.map((a) => a.getAttribute('href')!)); expect(paths.length).toBeGreaterThanOrEqual(LOVES.length);
   for (const l of LOVES) for (const id of l.links) { const r = resources.find((x) => x.id === id)!, link = page.locator(`[data-part-of=${l.id}] [data-link=${id}]`); await expect(link).toBeVisible({ visible: !adultFirst(r) && (lowestAge(r) ?? 0) <= 6 }); }
@@ -51,7 +51,7 @@ test('every project of "What do you love?" opens, and a link for bigger children
   for (const p of paths) { const r = await page.goto(p); expect(r!.status(), p).toBe(200); }
 });
 
-test('Explore: picture topics, at most 6 links in each, bigger ones behind a door, and our own project first', async ({ page }) => {
+test('Explore: picture topics, at most 6 links in each, bigger ones behind a door, and our own project first @online', async ({ page }) => {
   await pretendVoices(page); await at(page); await page.goto('explore/');
   const topics = await page.locator('.grid a').evaluateAll((l) => l.map((a) => a.getAttribute('href')!.split('/').at(-2)!)); expect(topics).toEqual(TOPICS.map(([id]) => id));
   for (const id of topics) {
@@ -62,7 +62,7 @@ test('Explore: picture topics, at most 6 links in each, bigger ones behind a doo
     const n = await page.locator('[data-link]:visible').count(); expect(n, id).toBeGreaterThan(0); expect(n, id).toBeLessThanOrEqual(6);
   }
 });
-test('Explore: with no link to show, or no internet, it says so kindly and still offers something to make', async ({ page, context }) => {
+test('Explore: with no link to show, or no internet, it says so kindly and still offers something to make @online', async ({ page, context }) => {
   await pretendVoices(page); await at(page, '2027-03-01T10:00:00Z'); await page.goto('explore/science/');
   await expect(page.locator('[data-no-link] [data-when=online]')).toBeVisible(); await expect(page.locator('[data-link]:visible')).toHaveCount(0); await expect(page.locator('[data-project]')).toBeVisible();
   await context.setOffline(true); await expect(page.locator('[data-no-link] [data-when=offline]')).toBeVisible(); await expect(page.locator('[data-no-link] [data-when=online]')).toBeHidden();
@@ -178,7 +178,7 @@ for (const lang of ['', 'en/']) {
     test.setTimeout(60_000); const { problems, look } = watch(page); await pretendVoices(page); await at(page); await remember(page, 'mor', big(['kite'], { love: LOVES.map((l) => l.id), letterText: 'cat' }));
     await page.goto(`${lang}make/letter/`); await look('letter, to'); await pickThen(page, 1); await look('letter, write'); await page.locator('[data-on]').click(); await look('letter, ready');
     for (const [p, steps] of [['film', [1, 3]], ['plan', [1, 1, 2, 1, 1]]] as const) { await page.goto(`${lang}make/${p}/`); for (const n of steps) { await look(p); await pickThen(page, n); } await look(`${p}, ready`); }
-    for (const p of ['love/', 'explore/stories/', 'explore/ai/', 'stage/4/', 'stage/6/', 'stage/7/', 'stage/8/']) { await page.goto(`${lang}${p}`); for (const d of await page.locator('[data-door]').all()) await d.click(); await look(`${p}, all doors open`); }
+    for (const p of ['love/', 'explore/stories/', 'explore/ai/', 'stage/4/', 'stage/6/', 'stage/7/', 'stage/8/']) { await page.goto(`${lang}${p}`); for (const d of await page.locator('[data-door]:visible').all()) await d.click(); await look(`${p}, all doors open`); }
     expect(problems).toEqual([]);
   });
 }

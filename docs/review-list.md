@@ -1,6 +1,6 @@
 # Review list for the owner
 
-Updated at the end of every phase. Last update: Phase 3, 24 December 2026.
+Updated at the end of every phase. Last update: Phase 4, 24 December 2026.
 Use initials only, because this project is public.
 
 **The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
@@ -15,7 +15,9 @@ Use initials only, because this project is public.
 - [ ] **Send the test address to the helper in Palana.** They open the page `check/`, part 1, and send you the result. The 14 India-only links come first, then the others that a computer cannot check.
 - [ ] **Find a teacher or health worker** for the five safety lessons (section 6). **New in Phase 3:** "Spot a fake message". Without one, those lessons stay off the live site. Everything else works without them.
 - [ ] **Ask a Std 1 teacher about the order of the letters** (section 6). Claude found no official list, so the order after the first ten is Claude's own draft.
-- [ ] **Before 27 January 2027:** every link must have been opened again, or the site hides it. The automatic check starts running every week in Phase 4. Until then, press "Run workflow" once a month (GitHub, Actions, "Links and test site").
+- [ ] **Before 27 January 2027:** the helper in Palana must open the links that a computer cannot open (section 5), or the site hides them. All other links are now opened by a computer every Monday (new).
+- [ ] **Look if the weekly check runs (new).** The first one is on Monday 28 December 2026. After that look once a month. GitHub, Actions, "Links and test site": the newest line should be from this week, with a green tick. GitHub may stop it when nobody works on the project for 60 days. Then press "Enable workflow". Under the tick you also find the list "These links hide themselves soon".
+- [ ] **Do not print the poster and do not share by WhatsApp yet (new).** Both carry only `palanalearns.com`. First you must own this address and the live site must be open there (Phase 5). If somebody else buys the address, the poster would send children to a stranger. So please check soon that it is still free.
 - [ ] **Three links have moved.** Please open each one, and if the page is right, change the address in `docs/palana-resources.md`. Until then they stay hidden. None of them is used on the site yet.
   - Gujarati Wikipedia: now goes to its own start page, `https://gu.wikipedia.org/wiki/મુખપૃષ્ઠ`
   - Gujarati Wikisource: now goes to its own start page, `https://gu.wikisource.org/wiki/મુખપૃષ્ઠ`
@@ -49,7 +51,10 @@ A computer cannot check these. Please write yes or no.
 | **Typing (new):** can the child find the Gujarati keyboard on this phone? The lesson says: tap the sign that looks like the Earth | |
 | **Cricket score (new):** use it in a real game outside. Can you see it in the sun? | |
 | **Turmeric, shadow, floating, paper bridge (new):** try each experiment once at home with a child. Does it work as the lesson says? | |
-| Switch the internet off. Do the outside links go away, and does the Read Along button say "open it from your phone"? | |
+| **Without internet (new).** Open the test site once with internet, wait until the Parents page says that everything is saved, then switch the internet off and close the browser. Open the site again. Do Home, a lesson and Help open? Do the outside links go away, and does the Read Along button say "open it from your phone"? | |
+| **Kite on the phone's screen (new).** Open the Parents page and follow "Keep it on this phone" (આ ફોનમાં રાખો). Does the kite come to the screen, and does the site open from it? On the test site its name says TEST | |
+| **The words in the phone's own menu (new).** Our three pictures say how to find "Add to Home screen" in Chrome. Which words does this phone show, in Gujarati or in English? Please send them to Claude, so our page says exactly the same | |
+| **Poster (new), only when the live site is open:** print one page. Can a cheap phone read the square from about one metre away? | |
 
 **If a video does not go away at the end, tell Claude.** Then the videos leave the children's pages.
 
@@ -283,7 +288,7 @@ If one word or picture changes later, they must approve that lesson again.
 Tick them on the page `check/`. If a line is wrong, send Claude the better line. These lists are made automatically, so do not write in them.
 
 <!-- lines: made by npm run audio-script -->
-1301 lines.
+1348 lines.
 
 **Name of the site**
 
@@ -1919,6 +1924,78 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | દરેક વેબસાઇટની જેમ, તેને ચલાવતી કંપની ફોનનું ટેકનિકલ સરનામું જોઈ શકે છે. | Like every website, the company that runs its computers can see a phone's technical address. |
 | બહારની વેબસાઇટના પોતાના નિયમો હોય છે. | Outside websites have their own rules. |
 
+**Parents page: keep it on this phone**
+
+| Gujarati | Meaning |
+|---|---|
+| આ ફોનમાં રાખો | Keep it on this phone |
+| પતંગ ફોનની સ્ક્રીન પર આવશે. પછી બાળક એક જ વાર અડીને શીખવા લાગશે. | The kite will sit on the phone's screen. Then your child starts with one tap. |
+| ફોનની સ્ક્રીન પર મૂકો | Put it on the screen |
+| ઉપર ત્રણ ટપકાંને અડો. | Tap the three dots at the top. |
+| “હોમ સ્ક્રીન” અથવા “Add to Home screen” લખેલી લીટીને અડો. પછી હા કહો. | Tap the line “Add to Home screen”. Then say yes. |
+| પતંગ હવે તમારા ફોનમાં છે. | The kite is now on your phone. |
+| પતંગ આ ફોનની સ્ક્રીન પર છે. | The kite is on this phone's screen. |
+| ઇન્ટરનેટ વગર પણ શીખો | Learn without internet too |
+| પાઠ આ ફોનમાં સચવાઈ રહ્યા છે. ઇન્ટરનેટ ચાલુ રાખો અને આ પાનું થોડી વાર ખુલ્લું રાખો. | The lessons are being saved on this phone. Keep the internet on, and keep this page open for a little while. |
+| બધા પાઠ આ ફોનમાં સચવાઈ ગયા છે. ઇન્ટરનેટ વગર પણ ચાલશે. | All lessons are saved on this phone. They work without internet too. |
+| આ ફોન બધા પાઠ સાચવી શકતો નથી. ઇન્ટરનેટ સાથે બધું ચાલશે. | This phone cannot save all the lessons. With internet, everything works. |
+| પહેલી વાર લગભગ 3 MB ડેટા વપરાય છે, એક નાના વિડિયો જેટલો. પછી નવું આવે ત્યારે થોડો. | The first time, this uses about 3 MB of data, like one short video. Later a little more, when something is new. |
+| ફોનમાં ડેટા સેવર ચાલુ છે. એટલે પાઠ રોજ થોડા થોડા સચવાય છે. | Data saver is on. So a few lessons are saved every day. |
+| બધા પાઠ આ ફોનમાં સચવાઈ ગયા છે. અવાજ રોજ થોડા થોડા આવે છે, દિવસમાં વધુમાં વધુ 3 MB. | All lessons are saved on this phone. The voices come little by little, at most about 3 MB a day. |
+
+**Parents page: give it to others**
+
+| Gujarati | Meaning |
+|---|---|
+| બીજાં બાળકોને પણ આપો | Give it to other children too |
+| આ વેબસાઇટ મફત છે. ખાતું નથી, જાહેરાત નથી. | This website is free. No account, no ads. |
+| વૉટ્સએપ પર મોકલો | Send on WhatsApp |
+| ગામ માટે પોસ્ટર | Poster for the village |
+| પલાણા શીખે: બાળકો રમતાં રમતાં શીખે એવી વેબસાઇટ. મફત, ગુજરાતીમાં. | Palana Learns: a website where children learn by playing. Free, in Gujarati and English. |
+
+**Poster page**
+
+| Gujarati | Meaning |
+|---|---|
+| ગામ માટે પોસ્ટર | Poster for the village |
+| A4 કાગળ પર છાપો. પૂછીને શાળા, દુકાન કે ડેરી પાસે લગાવો. | Print it on A4 paper. Ask first, then put it up near the school, a shop or the dairy. |
+| છાપો | Print |
+| પ્રિન્ટર ન હોય તો “PDF” તરીકે સાચવો અને દુકાનમાં છપાવો. | No printer? Save it as a “PDF” and print it at a shop. |
+| પોસ્ટરનું ચિત્ર: ફોનના કૅમેરાથી આ ચોરસ જોવાથી પલાણા શીખે ખૂલે છે. | A picture of the poster: the phone's camera reads the square and opens Palana Learns. |
+| રમો અને શીખો | Play and learn |
+| મફત. ખાતું નહીં. જાહેરાત નહીં. | Free. No account. No ads. |
+| ફોનના કૅમેરાથી આ ચોરસ જુઓ | Point the phone's camera at this square |
+| પછી જે સરનામું દેખાય તેને અડો | Then tap the address that appears |
+| અથવા આ લખો | Or type this |
+| પહેલી વાર ઇન્ટરનેટ જોઈએ. પછી પાઠ ઇન્ટરનેટ વગર પણ ચાલે. | The first time needs internet. After that, the lessons work without it. |
+
+**Thanks page**
+
+| Gujarati | Meaning |
+|---|---|
+| આભાર | Thanks |
+| બધા પાઠ, ચિત્રો અને રમતો પલાણાનાં બાળકો માટે જ બનાવ્યાં છે. | All lessons, pictures and games were made just for the children of Palana. |
+| અત્યાર સુધી બીજી વેબસાઇટમાંથી કોઈ પાઠ, ચિત્ર કે ફાઇલ લીધી નથી. | So far, no lesson, picture or file was taken from another website. |
+| બીજી વેબસાઇટનાં નામ તેમના માલિકોનાં છે. અમે ફક્ત ત્યાં જવાનો રસ્તો બતાવીએ છીએ. | The names of other websites belong to their owners. We only show the way there. |
+| આ કામ અમે વાપર્યું છે | We use this work |
+| કોણે બનાવ્યું | Made by |
+| પરવાનગી | Licence |
+| સરનામું | Address |
+| અમે શું બદલ્યું | What we changed |
+| આખી પરવાનગી અંગ્રેજીમાં | The full licence |
+| ઘરનું 3D ગામ દોરે છે | Draws the 3D village on Home |
+| કંઈ નહીં | Nothing |
+| 3D ગામ ફોનમાં લાવવામાં મદદ કરે છે | Helps to load the 3D village |
+| કંઈ નહીં | Nothing |
+
+**Page when there is no internet**
+
+| Gujarati | Meaning |
+|---|---|
+| હમણાં ઇન્ટરનેટ નથી | No internet right now |
+| આ પાના માટે ઇન્ટરનેટ જોઈએ. ચાલો, ઘરે જઈને બીજું શીખીએ. | This page needs the internet. Let's go home and learn something else. |
+| ફરી જુઓ | Try again |
+
 **Parents page. Record only after a school confirms it**
 
 | Gujarati | Meaning |
@@ -1934,8 +2011,8 @@ The full list, with the exact file name for each line, is in `docs/audio-script.
 - **First list: 285 lines.** Home, all letters, words and numbers. A child who cannot read needs these. The live site cannot open to children without them, unless their phone speaks Gujarati.
 - **Second list: 249 lines.** The map, today, Stages 0, 2 and 3, and Help with school.
 - **Third list: 412 lines.** Stages 4 to 8 and their projects. These are for children who can already read, so they can wait.
-- **Fourth list: 227 lines.** Parents, Help, Explore, links and signs, and the kite game.
-- In all 1173 lines, about 56 minutes of speaking. One afternoon is enough for five or six of these minutes, so plan about 11 afternoons.
+- **Fourth list: 262 lines.** Parents, Help, Explore, links and signs, and the kite game.
+- In all 1208 lines, about 58 minutes of speaking. One afternoon is enough for five or six of these minutes, so plan about 11 afternoons.
 <!-- end of audio -->
 - **Safety lessons:** record them only after the teacher or health worker has approved them.
 - The two scholarship lines wait until a school confirms the amounts.

@@ -97,6 +97,12 @@ const shots: Shot[] = [
   { name: '83-go-camera', path: 'go/teachable-machine/', whole: true },
   { name: '84-go-soar', path: 'go/skill-india-digital-hub-soar-ai-courses/', whole: true },
   { name: '85-school-10', path: 'school/10/', act: (p) => p.locator('[data-door]').click(), whole: true },
+  // Phase 4
+  { name: '90-poster', path: 'poster/', whole: true },
+  { name: '91-credits', path: 'credits/', whole: true },
+  { name: '92-offline', path: 'offline/' },
+  { name: '93-parents-saved', path: 'parents/', act: async (p) => { await p.locator('[data-saved=saved]').waitFor({ timeout: 40_000 }); }, whole: true },
+  { name: '94-parents-offline', path: 'parents/', act: async (p) => { await p.context().setOffline(true); await p.waitForTimeout(200); }, whole: true },
   // Every card of every kind of new lesson
   ...['me-ask', 'safe-body', 'safe-sad', 'chha', 'nna', 'words-5', 'bara-i', 'bara-all', 'num-1', 'num-4', 'num-5', 'num-6', 'num-7', 'story-1', 'story-3', 'en-1', 'en-2', 'en-5', 'en-8', ...ALL_LESSONS.filter((id) => Number(stageOf(id)) >= 4)].flatMap((id) => lesson(id).cards.map((c, i): Shot => ({
     name: `L-${id}-${i + 1}-${c.type}`, path: `lesson/${id}/`, record: child(ALL_LESSONS.slice(0, ALL_LESSONS.indexOf(id))),

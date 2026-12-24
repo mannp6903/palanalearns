@@ -2,7 +2,7 @@
 // It runs on GitHub's computers, because this project's coding machine cannot open most of these sites.
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Resource } from '../src/lib/resource-file.ts';
-import { applyCheck, clearChanged, isOpenable, type Status } from '../src/lib/link-rules.ts';
+import { applyCheck, clearChanged, daysLeft, type Status } from '../src/lib/link-rules.ts';
 import { believeNames, judge, judgeYouTube, titleOf, type Verdict } from '../src/lib/link-check.ts';
 
 const write = process.argv.includes('--write');
@@ -53,7 +53,9 @@ async function check(r: Resource): Promise<Verdict> {
   } catch (e) { return broken(e); }
 }
 
-const rows: string[] = []; const counts: Record<string, number> = {}; const answers: Verdict[] = [];
+/** The weekly check comes again after 7 days. A link with less than 3 weeks left was missed twice, so a person has to open it. */
+const SOON = 21;
+const rows: string[] = [], soon: [number, string][] = []; const counts: Record<string, number> = {}; const answers: Verdict[] = [];
 async function round(queue: [number, Resource][], together: number) {
   await Promise.all(Array.from({ length: together }, async () => { for (let q = queue.shift(); q; q = queue.shift()) answers[q[0]] = await check(q[1]); }));
 }
@@ -69,11 +71,13 @@ for (const [i, v] of believeNames(answers).entries()) {
   status[r.id] = after;
   const said = after.result ?? v.result;
   counts[said] = (counts[said] ?? 0) + 1;
-  const shown = isOpenable(r.url, after, today) ? '' : 'HIDDEN';
+  const left = daysLeft(r.url, after, today), shown = left === null ? 'HIDDEN' : '';
+  if (left !== null && left < SOON) soon.push([left, `${String(left).padStart(3)} days left  ${r.id.padEnd(46)}${r.openFromIndia ? 'only the helper in Palana can open it' : 'a computer cannot open it now, please ask the helper'}`]);
   rows.push(`${said.padEnd(16)}${shown.padEnd(8)}${r.id.padEnd(46)}${r.openFromIndia ? 'India only, helper in Palana. ' : ''}${after.note || after.title || ''}`);
 }
-rows.sort();
+rows.sort(); soon.sort((a, b) => a[0] - b[0]);
+const people = soon.length ? `These links hide themselves soon, if nobody in Palana opens them (page check/, part 1):\n${soon.map((x) => x[1]).join('\n')}` : 'No link hides itself in the next 3 weeks.';
 const summary = `${list.length} links on ${today}: ${['ok', 'moved', 'changed', 'dead', 'not-opened', 'could-not-check'].map((k) => `${counts[k] ?? 0} ${k.replaceAll('-', ' ')}`).join(', ')}`;
-console.log(`${rows.join('\n')}\n\n${summary}\n"Could not check" is never OK: the old date stays and runs out after 35 days.`);
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n\n\`\`\`\n${rows.join('\n')}\n\`\`\`\n`);
+console.log(`${rows.join('\n')}\n\n${summary}\n"Could not check" is never OK: the old date stays and runs out after 35 days.\n\n${people}`);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n\n\`\`\`\n${people}\n\n${rows.join('\n')}\n\`\`\`\n`);
 if (write) { writeFileSync('src/data/link-status.json', JSON.stringify(status, null, 1) + '\n'); console.log('Saved in src/data/link-status.json'); }

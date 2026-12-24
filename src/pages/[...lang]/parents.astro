@@ -4,7 +4,9 @@ import Pic from '../../components/Pic.astro';
 import Say from '../../components/Say.astro';
 import LinkTile from '../../components/LinkTile.astro';
 import Helplines from '../../components/Helplines.astro';
-import { bothLanguages, factsFor, langOf, linksFor, t } from '../../lib/site.ts';
+import Tile from '../../components/Tile.astro';
+import { bothLanguages, factsFor, href, langOf, linksFor, MODE, t } from '../../lib/site.ts';
+import { shareAddress, STEPS_TO_KEEP } from '../../lib/share.ts';
 export const getStaticPaths = bothLanguages;
 const lang = langOf(Astro.params.lang);
 const links = linksFor('parents');
@@ -20,6 +22,24 @@ const privacy = ['parents.private1', 'parents.private2', 'parents.private3'];
   <h1>{t(lang, 'parents.title')}</h1>
   {parts.map((p) => <section><div class="part-head"><Pic name={p.pic} /><h2>{t(lang, p.title)}</h2><Say lang={lang} keys={[p.title, ...p.lines]} /></div>{p.lines.map((l) => <p>{t(lang, l)}</p>)}</section>)}
   <section>
+    <div class="part-head"><Pic name="keep3" /><h2>{t(lang, 'keep.title')}</h2><Say lang={lang} keys={['keep.title', 'keep.why']} /></div>
+    <p>{t(lang, 'keep.why')}</p>
+    <div class="line" data-put="there" hidden><p>{t(lang, 'keep.there')}</p><Say lang={lang} keys={['keep.there']} /></div>
+    <div data-put="button" hidden><Tile lang={lang} pic="keep3" word="keep.button" attrs={{ 'data-put-now': '' }} /></div>
+    <ol class="steps" data-put="steps">{STEPS_TO_KEEP.map((pic, i) => <li><Pic name={pic} /><p>{t(lang, `keep.step${i + 1}`)}</p><Say lang={lang} keys={[`keep.step${i + 1}`]} /></li>)}</ol>
+    <div class="part-head"><Pic name="i-offline" /><h2>{t(lang, 'keep.offline')}</h2><Say lang={lang} keys={['keep.offline', 'keep.data']} /></div>
+    <p>{t(lang, 'keep.data')}</p>
+    {(['busy', 'little', 'saved', 'voices', 'none'] as const).map((s) => <div class="line" role="status" data-saved={s} hidden={s !== 'busy'}><p>{t(lang, `keep.${s}`)}</p><Say lang={lang} keys={[`keep.${s}`]} /></div>)}
+  </section>
+  <section>
+    <div class="part-head"><Pic name="friends" /><h2>{t(lang, 'give.title')}</h2><Say lang={lang} keys={['give.title', 'give.why']} /></div>
+    <p>{t(lang, 'give.why')}</p>
+    <div class="stack">
+      <Tile lang={lang} pic="sendKite" word="give.whatsapp" href={shareAddress(t(lang, 'give.message'))} attrs={{ 'data-when': 'online', 'data-share': '' }}>{MODE === 'test' && <span class="pending">{t(lang, 'test.notopen')}</span>}</Tile>
+      <Tile lang={lang} pic="posterPaper" word="give.poster" href={href(lang, 'poster/')} />
+    </div>
+  </section>
+  <section>
     <div class="part-head"><Pic name="i-money" /><h2>{t(lang, 'parents.money')}</h2><Say lang={lang} keys={['parents.money', 'parents.money1']} /></div>
     <p>{t(lang, 'parents.money1')}</p>
     {links.length > 0 && <div class="stack" data-links hidden>{links.map((link) => <LinkTile lang={lang} link={link} />)}</div>}
@@ -27,7 +47,12 @@ const privacy = ['parents.private1', 'parents.private2', 'parents.private3'];
   </section>
   <section><div class="part-head"><Pic name="i-help" /><h2>{t(lang, 'parents.phones')}</h2><Say lang={lang} keys={['parents.phones']} /></div><Helplines lang={lang} all /></section>
   <section><div class="part-head"><Pic name="i-shield" /><h2>{t(lang, 'parents.private')}</h2><Say lang={lang} keys={['parents.private', ...privacy]} /></div>{privacy.map((l) => <p>{t(lang, l)}</p>)}</section>
+  <section><Tile lang={lang} pic="s-heart" word="credit.title" href={href(lang, 'credits/')} /></section>
   <style>
+    .steps + .part-head, [data-put] + .part-head { margin-top: 22px; } .line { display: flex; align-items: center; gap: 10px; } .line p { flex: 1; font-weight: 700; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .steps li { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 20px; border-bottom: 5px solid var(--line); padding: 10px 12px; }
+    .steps li > :global(.pic) { width: 84px; flex: none; } .steps li p { flex: 1; min-width: 0; font-size: 20px; line-height: 1.4; font-weight: 600; }
     section { margin-top: 26px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
     .part-head { display: flex; align-items: center; gap: 12px; }
     .part-head > :global(.pic) { width: 52px; flex: none; }
@@ -35,4 +60,5 @@ const privacy = ['parents.private1', 'parents.private2', 'parents.private3'];
     .fact { display: flex; align-items: center; gap: 10px; border-left: 6px solid var(--marigold); padding-left: 12px; }
     .fact p { flex: 1; } .fact .pending { display: table; margin-top: 4px; }
   </style>
+  <script>import '../../client/parents.ts';</script>
 </Page>

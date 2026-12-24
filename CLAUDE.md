@@ -63,4 +63,5 @@ This project is public on GitHub. Never put real names, email addresses, phone n
 - Phase 1 (first working version): done. The owner still has to switch on the test address and approve links and lines (`docs/review-list.md`).
 - Phase 2 (3D village, Stages 0, 2 and 3, all letters, barakhadi, numbers, daily plan, Help with school): done. The owner still has to approve links and lines, and find a teacher or health worker for the safety lessons.
 - Phase 3 (Stages 4 to 8, "What do you love?", projects, Explore): done. The owner still has to approve links, the Explore picks and lines, and find a teacher or health worker for the safety lessons (now also "Spot a fake message").
-- Phase 4: not started. Waiting for "go".
+- Phase 4 (offline, home screen, WhatsApp share, poster, Thanks page, weekly link check): done. The owner still has to approve links and lines, and must own palanalearns.com before anybody prints the poster or shares the address.
+- Phase 5: not started. Waiting for "go".

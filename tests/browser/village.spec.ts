@@ -1,5 +1,5 @@
 // The 3D village on Home (SPEC section 18). Here the computer draws 3D. Everywhere else in the tests 3D is off.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { CHIP, DRAW_3D, goodChip, pretendVoices, remember } from './helpers.ts';
 

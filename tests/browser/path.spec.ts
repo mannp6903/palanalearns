@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { card, finishLesson, paint, pretendVoices, remember, said, saved } from './helpers.ts';
 import { ALL_LESSONS, LESSONS, LETTERS, nextStep, stepsFor } from '../../src/lib/path.ts';
@@ -26,7 +26,7 @@ test('two taps to the first lesson, it speaks by itself, and a child can finish 
   await expect(page.locator('[data-main]')).toHaveAttribute('href', '/lesson/ma/');
 });
 
-test('the first card is ready within 10 seconds on a slow connection', async ({ page }) => {
+test('the first card is ready within 10 seconds on a slow connection @online', async ({ page }) => {
   await pretendVoices(page);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.enable');

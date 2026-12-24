@@ -87,3 +87,14 @@ export function checkApprovalsShape(a: Approvals): string[] {
 export function checkCodeForWords(files: { name: string; text: string }[]): string[] {
   return files.filter((f) => hasGujarati(f.text)).map((f) => `Gujarati words outside the two word files: ${f.name}`);
 }
+
+export interface Credit { id: string; title: string; maker: string; licence: string; address: string; licenceFile: string }
+/** Everything we took from others needs its maker, its licence and its address. The address is plain text, never a link. */
+export function checkCredits(list: Credit[], words: WordFile, there: (file: string) => boolean): string[] {
+  return list.flatMap((c) => [
+    ...(['title', 'maker', 'licence', 'address', 'licenceFile'] as const).filter((k) => !c[k]?.trim()).map((k) => `credits.json: ${c.id} has no ${k}`),
+    ...(/\/\/|^www\./.test(c.address ?? '') ? [`credits.json: the address of ${c.id} must be plain text, like example.org`] : []),
+    ...(c.licenceFile && !there(c.licenceFile) ? [`credits.json: the licence of ${c.id} is not in ${c.licenceFile}`] : []),
+    ...['what', 'changed'].filter((k) => !words[`credit.${c.id}.${k}`]).map((k) => `No words for credit.${c.id}.${k}`),
+  ]);
+}

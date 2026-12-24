@@ -1,14 +1,14 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { doCard, pretendVoices, remember } from './helpers.ts';
 import { ALL_LESSONS } from '../../src/lib/path.ts';
 import { CHILD_PAGES, PAGES } from './pages.ts';
 
 const child = { start: 'ga', done: ['ga', 'ma', 'na'], traces: { ga: [[10, 10, 90, 90]] } };
-// The pages are shared out over a few tests, so they run side by side.
+// The pages are shared out over a few tests, so they run side by side. Without internet, offline.spec.ts looks at every page.
 const share = <T>(list: T[], n: number) => Array.from({ length: n }, (_, i) => list.filter((_, j) => j % n === i));
 
-share(PAGES, 12).forEach((pages, i) => test(`no cookies and no other website, on every page (${i + 1} of 12)`, async ({ page, context }) => {
+share(PAGES, 12).forEach((pages, i) => test(`no cookies and no other website, on every page (${i + 1} of 12) @online`, async ({ page, context }) => {
   test.setTimeout(60_000); // it waits on each page until nothing more is asked for
   const outside: string[] = [], errors: string[] = [];
   page.on('request', (r) => { if (!/^(http:\/\/localhost:4322\/|data:|blob:)/.test(r.url())) outside.push(`${page.url()} -> ${r.url()}`); });
@@ -20,7 +20,7 @@ share(PAGES, 12).forEach((pages, i) => test(`no cookies and no other website, on
   expect(await page.evaluate(() => document.cookie)).toBe('');
 }));
 
-share(CHILD_PAGES, 8).forEach((pages, i) => test(`buttons, text and Help, on every page (${i + 1} of 8)`, async ({ page }) => {
+share(CHILD_PAGES, 8).forEach((pages, i) => test(`buttons, text and Help, on every page (${i + 1} of 8) @online`, async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', child);
   const problems: string[] = [];
   for (const p of pages) { await page.goto(p); await page.waitForTimeout(80); problems.push(...(await problemsOn(page, p))); }
@@ -28,7 +28,7 @@ share(CHILD_PAGES, 8).forEach((pages, i) => test(`buttons, text and Help, on eve
 }));
 
 // Many phones show only about 640px of a page. Nothing on a card may be out of sight, because a small child does not know how to scroll.
-share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).forEach((pages, i) => test(`every card fits on the screen, with Next in sight, on a short phone too (${i + 1} of 4)`, async ({ page }) => {
+share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).forEach((pages, i) => test(`every card fits on the screen, with Next in sight, on a short phone too (${i + 1} of 4) @online`, async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} });
   const problems: string[] = [];
   for (const p of pages) {
@@ -51,7 +51,7 @@ share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).for
 for (const lang of ['', 'en/']) {
   // Lessons that together have every kind of card, before and after the child has answered.
   for (const ids of [['ja', 'words-2', 'nna', 'bara-i'], ['bara-all', 'num-4', 'num-5', 'num-6'], ['num-7', 'story-3', 'en-2', 'en-5', 'en-8'], ['me-ask', 'me-again', 'safe-body', 'safe-phone', 'safe-tease', 'safe-sad'],
-    ['sci-1', 'sci-4', 'tool-1', 'tool-2', 'safe-fake'], ['code-1', 'code-2', 'code-4', 'code-6'], ['ai-3', 'ai-4', 'next-4', 'next-5']]) test(`buttons and speakers on every card of ${ids.join(', ')} (${lang || 'gu/'})`, async ({ page }) => {
+    ['sci-1', 'sci-4', 'tool-1', 'tool-2', 'safe-fake'], ['code-1', 'code-2', 'code-4', 'code-6'], ['ai-3', 'ai-4', 'next-4', 'next-5']]) test(`@online buttons and speakers on every card of ${ids.join(', ')} (${lang || 'gu/'})`, async ({ page }) => {
     test.setTimeout(60_000);
     await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: [...ALL_LESSONS], traces: {} });
     const problems: string[] = [];
@@ -65,7 +65,7 @@ for (const lang of ['', 'en/']) {
     }
     expect(problems).toEqual([]);
   });
-  test(`buttons and speakers in questions, the starting game, the poster and a video (${lang || 'gu/'})`, async ({ page }) => {
+  test(`buttons and speakers in questions, the starting game, the poster and a video (${lang || 'gu/'}) @online`, async ({ page }) => {
     test.setTimeout(60_000);
     const problems: string[] = []; const look = async (where: string) => { problems.push(...(await problemsOn(page, lang + where))); };
     await pretendVoices(page); await page.route(/^https?:\/\/(?!localhost)/, (r) => r.fulfill({ contentType: 'text/html', body: 'player' }));
@@ -99,7 +99,7 @@ for (const lang of ['', 'en/']) {
   });
 }
 
-share(CHILD_PAGES.filter((p) => !p.startsWith('en/')), 8).forEach((pages, i) => test(`the language switch works on every page, both ways (${i + 1} of 8)`, async ({ page }) => {
+share(CHILD_PAGES.filter((p) => !p.startsWith('en/')), 8).forEach((pages, i) => test(`the language switch works on every page, both ways (${i + 1} of 8) @online`, async ({ page }) => {
   await remember(page, 'mor', child);
   for (const p of pages) {
     await page.goto(p); await expect(page.locator('html')).toHaveAttribute('lang', 'gu');

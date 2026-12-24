@@ -45,6 +45,11 @@ export function isOpenable(url: string, status: Status | undefined, today: strin
   return !!status && status.checkedUrl === url && !isBad(status.result) && !Object.keys(badMarks(status)).length && isFresh(status.lastOpened, today);
 }
 
+/** Shown now, but hidden in the next days if nobody opens it again. The number of days that are left, or null. */
+export function daysLeft(url: string, status: Status | undefined, today: string): number | null {
+  return isOpenable(url, status, today) ? MAX_DAYS - daysBetween(status!.lastOpened!, today) : null;
+}
+
 /** Point 4: the owner approved this exact address. Videos must also have been watched. */
 export function isApproved(link: { url: string; kind: string }, approval: LinkApproval | undefined): boolean {
   if (!approval || !approval.approvedBy?.trim() || !isDate(approval.approvedOn) || approval.approvedUrl !== link.url) return false;

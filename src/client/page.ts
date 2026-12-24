@@ -1,6 +1,7 @@
 // Runs on every page.
 import { startSound, onVoices, canSay, read, say, type Sound } from './sound.ts';
 import { startDay } from './day.ts';
+import { startKeeping } from './keep.ts';
 import { startLinks } from './links.ts';
 import { lastAnimal, setLang } from './store.ts';
 
@@ -21,6 +22,7 @@ if (animal) {
 startSound();
 startDay();
 startLinks();
+startKeeping();
 
 document.querySelector<HTMLAnchorElement>('[data-switch]')?.addEventListener('click', (e) => {
   const a = e.currentTarget as HTMLAnchorElement;
@@ -40,3 +42,5 @@ if (all) {
     say(list, (i) => { off(); els[i].classList.add('reading'); }).finally(off);
   });
 }
+// Some browsers offer to put the site on the home screen. Ours never asks by itself: only the button on the Parents page does (src/client/parents.ts).
+addEventListener('beforeinstallprompt', (e) => e.preventDefault());

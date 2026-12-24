@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
 import { DAY, everythingApproved, everythingOpened, nothingApproved, PLAYLIST, save } from '../fixtures/pretend.ts';
+import type { SavedList } from '../../src/lib/offline.ts';
 
 const made: string[] = [];
 // The link checker found three videos in the playlist. The second one is gone.
@@ -38,6 +39,12 @@ test('live builds', { concurrency: 2 }, async (t) => {
       assert.ok(existsSync(`${r.dir}/go/${STORY}/index.html`));
       assert.match(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000/);
       assert.match(r.text, /Gujarati recordings approved for the live site: 0 of \d+/);
+      // Poster, WhatsApp and home screen: the live address, and no word of the test site.
+      for (const l of ['', 'en/']) { const poster = readFileSync(`${r.dir}/${l}poster/index.html`, 'utf8'), parents = readFileSync(`${r.dir}/${l}parents/index.html`, 'utf8'); assert.match(poster, /palanalearns\.com/); assert.doesNotMatch(poster + parents, /not open yet|હજી ખૂલ્યું નથી|localhost|github\.io/); assert.match(parents, /https:\/\/wa\.me\/\?text=[^"]*https%3A%2F%2Fpalanalearns\.com%2F"/); }
+      assert.equal(JSON.parse(readFileSync(`${r.dir}/manifest.webmanifest`, 'utf8')).name, 'પલાણા શીખે');
+      // What a phone saves is exactly what is there, without the pages before an outside link.
+      const saved = JSON.parse(readFileSync(`${r.dir}/offline.json`, 'utf8')) as SavedList;
+      assert.deepEqual([...Object.keys(saved.gu), ...Object.keys(saved.en)].map((p) => `${r.dir}/${p}index.html`).sort(), all.map((x) => x.f).filter((f) => !/\/go\/|\/404\.html$/.test(f)).sort());
       // Only the exact videos somebody watched. Number 3 was swapped for another video after that, and nobody watched number 4.
       const list = readFileSync(`${r.dir}/go/${PLAYLIST}/index.html`, 'utf8');
       assert.deepEqual([...list.matchAll(/data-video="([^"]+)"/g)].map((m) => m[1]), ['https://www.youtube-nocookie.com/embed/aaaaaaaaaaa']);
@@ -50,6 +57,10 @@ test('live builds', { concurrency: 2 }, async (t) => {
         assert.equal(existsSync(`${r.dir}/go/${id}`), false, id);
         for (const { f, html } of pages(r.dir)) assert.ok(!html.includes(id), `${f} still has ${id}`);
       }
+      // A page that was saved on a phone earlier may still have the link. The small file with the link results tells it to hide it.
+      const news = JSON.parse(readFileSync(`${r.dir}/status.json`, 'utf8')) as { links: Record<string, [string, 0 | 1]> };
+      for (const id of [STORY, 'read-along-by-google-app', 'indian-sign-language-centre']) assert.equal(news.links[id]?.[1] ?? 0, 0, id);
+      assert.equal(news.links.scratch[1], 1);
       // A topic whose only link is not approved is not there at all.
       assert.equal(existsSync(`${r.dir}/explore/signs`), false); assert.ok(existsSync(`${r.dir}/explore/stories/index.html`)); assert.doesNotMatch(readFileSync(`${r.dir}/explore/index.html`, 'utf8'), /explore\/signs/);
       assert.doesNotMatch(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000|25,000/);
@@ -63,6 +74,7 @@ test('live builds', { concurrency: 2 }, async (t) => {
       for (const id of ['safe-body', 'safe-phone', 'safe-tease']) {
         assert.equal(existsSync(`${r.dir}/lesson/${id}`), false, id);
         for (const { f, html } of pages(r.dir)) assert.ok(!html.includes(id), `${f} still has ${id}`);
+        assert.ok(!readFileSync(`${r.dir}/offline.json`, 'utf8').includes(id), `a phone would save ${id}`);
       }
       assert.ok(existsSync(`${r.dir}/lesson/safe-sad/index.html`)); assert.ok(existsSync(`${r.dir}/lesson/me-ask/index.html`));
     }),

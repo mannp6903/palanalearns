@@ -6,7 +6,7 @@ Made automatically by `npm run audio-script`. Do not edit by hand.
 
 How: a quiet room, one person, a warm and slow voice, phone about 20 cm from the mouth. One file for each line, saved with the exact file name below, in `public/audio/`.
 
-There are 1173 Gujarati lines, about 56 minutes of speaking in all. **Record them in this order.** The first list (285 lines) is for Home and all letters, words and numbers: a child who cannot read needs it most. The second (249) is for the map, today, Stages 0, 2 and 3 and Help with school. The third (412) is for Stages 4 to 8 and their projects, for children who can already read. The fourth (227) is for parents, help, Explore, links and the kite game. Record safety lessons (names that start with "safe.") only after a teacher or health worker has approved them.
+There are 1208 Gujarati lines, about 58 minutes of speaking in all. **Record them in this order.** The first list (285 lines) is for Home and all letters, words and numbers: a child who cannot read needs it most. The second (249) is for the map, today, Stages 0, 2 and 3 and Help with school. The third (412) is for Stages 4 to 8 and their projects, for children who can already read. The fourth (262) is for parents, help, Explore, links and the kite game. Record safety lessons (names that start with "safe.") only after a teacher or health worker has approved them.
 
 ## Gujarati, first: Home, letters, words, numbers
 
@@ -1198,8 +1198,43 @@ There are 1173 Gujarati lines, about 56 minutes of speaking in all. **Record the
 | 1169 | `gu/parents.private1.m4a` | આ વેબસાઇટ બાળકની કોઈ માહિતી લેતી નથી. બધું આ ફોનમાં જ રહે છે. | Parents page | no |
 | 1170 | `gu/parents.private2.m4a` | દરેક વેબસાઇટની જેમ, તેને ચલાવતી કંપની ફોનનું ટેકનિકલ સરનામું જોઈ શકે છે. | Parents page | no |
 | 1171 | `gu/parents.private3.m4a` | બહારની વેબસાઇટના પોતાના નિયમો હોય છે. | Parents page | no |
-| 1172 | `gu/fact.namo-lakshmi.text.m4a` | નમો લક્ષ્મી: ધોરણ 9 થી 12 ની દીકરીઓને 50,000 રૂપિયા સુધી. શાળામાં 80% હાજરી જોઈએ. શાળામાં પૂછો. | Parents page. Record only after a school confirms it | no |
-| 1173 | `gu/fact.namo-saraswati.text.m4a` | નમો સરસ્વતી: ધોરણ 11 અને 12 વિજ્ઞાન માટે 25,000 રૂપિયા. શાળામાં પૂછો. | Parents page. Record only after a school confirms it | no |
+| 1172 | `gu/keep.title.m4a` | આ ફોનમાં રાખો | Parents page: keep it on this phone | no |
+| 1173 | `gu/keep.why.m4a` | પતંગ ફોનની સ્ક્રીન પર આવશે. પછી બાળક એક જ વાર અડીને શીખવા લાગશે. | Parents page: keep it on this phone | no |
+| 1174 | `gu/keep.button.m4a` | ફોનની સ્ક્રીન પર મૂકો | Parents page: keep it on this phone | no |
+| 1175 | `gu/keep.step1.m4a` | ઉપર ત્રણ ટપકાંને અડો. | Parents page: keep it on this phone | no |
+| 1176 | `gu/keep.step2.m4a` | “હોમ સ્ક્રીન” અથવા “Add to Home screen” લખેલી લીટીને અડો. પછી હા કહો. | Parents page: keep it on this phone | no |
+| 1177 | `gu/keep.step3.m4a` | પતંગ હવે તમારા ફોનમાં છે. | Parents page: keep it on this phone | no |
+| 1178 | `gu/keep.there.m4a` | પતંગ આ ફોનની સ્ક્રીન પર છે. | Parents page: keep it on this phone | no |
+| 1179 | `gu/keep.offline.m4a` | ઇન્ટરનેટ વગર પણ શીખો | Parents page: keep it on this phone | no |
+| 1180 | `gu/keep.busy.m4a` | પાઠ આ ફોનમાં સચવાઈ રહ્યા છે. ઇન્ટરનેટ ચાલુ રાખો અને આ પાનું થોડી વાર ખુલ્લું રાખો. | Parents page: keep it on this phone | no |
+| 1181 | `gu/keep.saved.m4a` | બધા પાઠ આ ફોનમાં સચવાઈ ગયા છે. ઇન્ટરનેટ વગર પણ ચાલશે. | Parents page: keep it on this phone | no |
+| 1182 | `gu/keep.none.m4a` | આ ફોન બધા પાઠ સાચવી શકતો નથી. ઇન્ટરનેટ સાથે બધું ચાલશે. | Parents page: keep it on this phone | no |
+| 1183 | `gu/keep.data.m4a` | પહેલી વાર લગભગ 3 MB ડેટા વપરાય છે, એક નાના વિડિયો જેટલો. પછી નવું આવે ત્યારે થોડો. | Parents page: keep it on this phone | no |
+| 1184 | `gu/keep.little.m4a` | ફોનમાં ડેટા સેવર ચાલુ છે. એટલે પાઠ રોજ થોડા થોડા સચવાય છે. | Parents page: keep it on this phone | no |
+| 1185 | `gu/keep.voices.m4a` | બધા પાઠ આ ફોનમાં સચવાઈ ગયા છે. અવાજ રોજ થોડા થોડા આવે છે, દિવસમાં વધુમાં વધુ 3 MB. | Parents page: keep it on this phone | no |
+| 1186 | `gu/give.title.m4a` | બીજાં બાળકોને પણ આપો | Parents page: give it to others | no |
+| 1187 | `gu/give.why.m4a` | આ વેબસાઇટ મફત છે. ખાતું નથી, જાહેરાત નથી. | Parents page: give it to others | no |
+| 1188 | `gu/give.whatsapp.m4a` | વૉટ્સએપ પર મોકલો | Parents page: give it to others | no |
+| 1189 | `gu/give.poster.m4a` | ગામ માટે પોસ્ટર | Parents page: give it to others | no |
+| 1190 | `gu/poster.title.m4a` | ગામ માટે પોસ્ટર | Poster page | no |
+| 1191 | `gu/poster.how.m4a` | A4 કાગળ પર છાપો. પૂછીને શાળા, દુકાન કે ડેરી પાસે લગાવો. | Poster page | no |
+| 1192 | `gu/poster.print.m4a` | છાપો | Poster page | no |
+| 1193 | `gu/poster.shop.m4a` | પ્રિન્ટર ન હોય તો “PDF” તરીકે સાચવો અને દુકાનમાં છપાવો. | Poster page | no |
+| 1194 | `gu/poster.picture.m4a` | પોસ્ટરનું ચિત્ર: ફોનના કૅમેરાથી આ ચોરસ જોવાથી પલાણા શીખે ખૂલે છે. | Poster page | no |
+| 1195 | `gu/credit.title.m4a` | આભાર | Thanks page | no |
+| 1196 | `gu/credit.own.m4a` | બધા પાઠ, ચિત્રો અને રમતો પલાણાનાં બાળકો માટે જ બનાવ્યાં છે. | Thanks page | no |
+| 1197 | `gu/credit.none.m4a` | અત્યાર સુધી બીજી વેબસાઇટમાંથી કોઈ પાઠ, ચિત્ર કે ફાઇલ લીધી નથી. | Thanks page | no |
+| 1198 | `gu/credit.names.m4a` | બીજી વેબસાઇટનાં નામ તેમના માલિકોનાં છે. અમે ફક્ત ત્યાં જવાનો રસ્તો બતાવીએ છીએ. | Thanks page | no |
+| 1199 | `gu/credit.uses.m4a` | આ કામ અમે વાપર્યું છે | Thanks page | no |
+| 1200 | `gu/credit.three.what.m4a` | ઘરનું 3D ગામ દોરે છે | Thanks page | no |
+| 1201 | `gu/credit.three.changed.m4a` | કંઈ નહીં | Thanks page | no |
+| 1202 | `gu/credit.vite.what.m4a` | 3D ગામ ફોનમાં લાવવામાં મદદ કરે છે | Thanks page | no |
+| 1203 | `gu/credit.vite.changed.m4a` | કંઈ નહીં | Thanks page | no |
+| 1204 | `gu/off.title.m4a` | હમણાં ઇન્ટરનેટ નથી | Page when there is no internet | no |
+| 1205 | `gu/off.text.m4a` | આ પાના માટે ઇન્ટરનેટ જોઈએ. ચાલો, ઘરે જઈને બીજું શીખીએ. | Page when there is no internet | no |
+| 1206 | `gu/off.again.m4a` | ફરી જુઓ | Page when there is no internet | no |
+| 1207 | `gu/fact.namo-lakshmi.text.m4a` | નમો લક્ષ્મી: ધોરણ 9 થી 12 ની દીકરીઓને 50,000 રૂપિયા સુધી. શાળામાં 80% હાજરી જોઈએ. શાળામાં પૂછો. | Parents page. Record only after a school confirms it | no |
+| 1208 | `gu/fact.namo-saraswati.text.m4a` | નમો સરસ્વતી: ધોરણ 11 અને 12 વિજ્ઞાન માટે 25,000 રૂપિયા. શાળામાં પૂછો. | Parents page. Record only after a school confirms it | no |
 
 ## English words and sentences inside Gujarati lessons
 
@@ -1207,56 +1242,56 @@ The phone's own English voice reads these if there is no recording.
 
 | No. | File name | Line | Where it is used | Recorded |
 |---|---|---|---|---|
-| 1174 | `en/ui.switch.m4a` | English | Buttons on every page | no |
-| 1175 | `en/en.ball.m4a` | ball | English words and sentences | no |
-| 1176 | `en/en.duckWater.m4a` | The duck is on the water | English words and sentences | no |
-| 1177 | `en/en.hello.m4a` | Hello! | English words and sentences | no |
-| 1178 | `en/en.howAre.m4a` | How are you? | English words and sentences | no |
-| 1179 | `en/en.iAmFine.m4a` | I am fine. | English words and sentences | no |
-| 1180 | `en/en.thankYou.m4a` | Thank you! | English words and sentences | no |
-| 1181 | `en/en.cat.m4a` | cat | English words and sentences | no |
-| 1182 | `en/en.dog.m4a` | dog | English words and sentences | no |
-| 1183 | `en/en.duck.m4a` | duck | English words and sentences | no |
-| 1184 | `en/en.lion.m4a` | lion | English words and sentences | no |
-| 1185 | `en/en.book.m4a` | book | English words and sentences | no |
-| 1186 | `en/en.water.m4a` | water | English words and sentences | no |
-| 1187 | `en/en.milk.m4a` | milk | English words and sentences | no |
-| 1188 | `en/en.red.m4a` | red | English words and sentences | no |
-| 1189 | `en/en.yellow.m4a` | yellow | English words and sentences | no |
-| 1190 | `en/en.blue.m4a` | blue | English words and sentences | no |
-| 1191 | `en/en.three.m4a` | three | English words and sentences | no |
-| 1192 | `en/en.run.m4a` | run | English words and sentences | no |
-| 1193 | `en/en.jump.m4a` | jump | English words and sentences | no |
-| 1194 | `en/en.read.m4a` | read | English words and sentences | no |
-| 1195 | `en/en.thisCat.m4a` | This is a cat. | English words and sentences | no |
-| 1196 | `en/en.thisDog.m4a` | This is a dog. | English words and sentences | no |
-| 1197 | `en/en.thisBall.m4a` | This is a ball. | English words and sentences | no |
-| 1198 | `en/en.iLikeMangoes.m4a` | I like mangoes. | English words and sentences | no |
-| 1199 | `en/en.iLikeMilk.m4a` | I like milk. | English words and sentences | no |
-| 1200 | `en/en.iCanJump.m4a` | I can jump. | English words and sentences | no |
-| 1201 | `en/en.iCanRun.m4a` | I can run. | English words and sentences | no |
-| 1202 | `en/en.whatLike.m4a` | What do you like? | English words and sentences | no |
-| 1203 | `en/en.canYouJump.m4a` | Can you jump? | English words and sentences | no |
-| 1204 | `en/en.yesICan.m4a` | Yes, I can. | English words and sentences | no |
-| 1205 | `en/en.iLiveVillage.m4a` | I live in a village. | English words and sentences | no |
-| 1206 | `en/en.talk.hello.m4a` | Hello, everyone! | English words and sentences | no |
-| 1207 | `en/en.talk.happy.m4a` | I am happy to talk to you. | English words and sentences | no |
-| 1208 | `en/en.talk.village.m4a` | I live in a village in Gujarat. | English words and sentences | no |
-| 1209 | `en/en.like.kites.m4a` | I like kites. | English words and sentences | no |
-| 1210 | `en/en.like.stories.m4a` | I like stories. | English words and sentences | no |
-| 1211 | `en/en.like.cricket.m4a` | I like cricket. | English words and sentences | no |
-| 1212 | `en/en.like.animals.m4a` | I like animals. | English words and sentences | no |
-| 1213 | `en/en.like.games.m4a` | I like games. | English words and sentences | no |
-| 1214 | `en/en.can.read.m4a` | I can read. | English words and sentences | no |
-| 1215 | `en/en.can.draw.m4a` | I can draw. | English words and sentences | no |
-| 1216 | `en/en.can.cook.m4a` | I can help at home. | English words and sentences | no |
-| 1217 | `en/en.learn.english.m4a` | I want to learn English. | English words and sentences | no |
-| 1218 | `en/en.learn.science.m4a` | I want to learn science. | English words and sentences | no |
-| 1219 | `en/en.learn.computers.m4a` | I want to learn computers. | English words and sentences | no |
-| 1220 | `en/en.talk.thanks.m4a` | Thank you for listening! | English words and sentences | no |
-| 1221 | `en/en.move.m4a` | move | English words and sentences | no |
-| 1222 | `en/en.repeat.m4a` | repeat | English words and sentences | no |
-| 1223 | `en/en.if.m4a` | if | English words and sentences | no |
-| 1224 | `en/en.work.team.m4a` | I can work in a team. | English words and sentences | no |
+| 1209 | `en/ui.switch.m4a` | English | Buttons on every page | no |
+| 1210 | `en/en.ball.m4a` | ball | English words and sentences | no |
+| 1211 | `en/en.duckWater.m4a` | The duck is on the water | English words and sentences | no |
+| 1212 | `en/en.hello.m4a` | Hello! | English words and sentences | no |
+| 1213 | `en/en.howAre.m4a` | How are you? | English words and sentences | no |
+| 1214 | `en/en.iAmFine.m4a` | I am fine. | English words and sentences | no |
+| 1215 | `en/en.thankYou.m4a` | Thank you! | English words and sentences | no |
+| 1216 | `en/en.cat.m4a` | cat | English words and sentences | no |
+| 1217 | `en/en.dog.m4a` | dog | English words and sentences | no |
+| 1218 | `en/en.duck.m4a` | duck | English words and sentences | no |
+| 1219 | `en/en.lion.m4a` | lion | English words and sentences | no |
+| 1220 | `en/en.book.m4a` | book | English words and sentences | no |
+| 1221 | `en/en.water.m4a` | water | English words and sentences | no |
+| 1222 | `en/en.milk.m4a` | milk | English words and sentences | no |
+| 1223 | `en/en.red.m4a` | red | English words and sentences | no |
+| 1224 | `en/en.yellow.m4a` | yellow | English words and sentences | no |
+| 1225 | `en/en.blue.m4a` | blue | English words and sentences | no |
+| 1226 | `en/en.three.m4a` | three | English words and sentences | no |
+| 1227 | `en/en.run.m4a` | run | English words and sentences | no |
+| 1228 | `en/en.jump.m4a` | jump | English words and sentences | no |
+| 1229 | `en/en.read.m4a` | read | English words and sentences | no |
+| 1230 | `en/en.thisCat.m4a` | This is a cat. | English words and sentences | no |
+| 1231 | `en/en.thisDog.m4a` | This is a dog. | English words and sentences | no |
+| 1232 | `en/en.thisBall.m4a` | This is a ball. | English words and sentences | no |
+| 1233 | `en/en.iLikeMangoes.m4a` | I like mangoes. | English words and sentences | no |
+| 1234 | `en/en.iLikeMilk.m4a` | I like milk. | English words and sentences | no |
+| 1235 | `en/en.iCanJump.m4a` | I can jump. | English words and sentences | no |
+| 1236 | `en/en.iCanRun.m4a` | I can run. | English words and sentences | no |
+| 1237 | `en/en.whatLike.m4a` | What do you like? | English words and sentences | no |
+| 1238 | `en/en.canYouJump.m4a` | Can you jump? | English words and sentences | no |
+| 1239 | `en/en.yesICan.m4a` | Yes, I can. | English words and sentences | no |
+| 1240 | `en/en.iLiveVillage.m4a` | I live in a village. | English words and sentences | no |
+| 1241 | `en/en.talk.hello.m4a` | Hello, everyone! | English words and sentences | no |
+| 1242 | `en/en.talk.happy.m4a` | I am happy to talk to you. | English words and sentences | no |
+| 1243 | `en/en.talk.village.m4a` | I live in a village in Gujarat. | English words and sentences | no |
+| 1244 | `en/en.like.kites.m4a` | I like kites. | English words and sentences | no |
+| 1245 | `en/en.like.stories.m4a` | I like stories. | English words and sentences | no |
+| 1246 | `en/en.like.cricket.m4a` | I like cricket. | English words and sentences | no |
+| 1247 | `en/en.like.animals.m4a` | I like animals. | English words and sentences | no |
+| 1248 | `en/en.like.games.m4a` | I like games. | English words and sentences | no |
+| 1249 | `en/en.can.read.m4a` | I can read. | English words and sentences | no |
+| 1250 | `en/en.can.draw.m4a` | I can draw. | English words and sentences | no |
+| 1251 | `en/en.can.cook.m4a` | I can help at home. | English words and sentences | no |
+| 1252 | `en/en.learn.english.m4a` | I want to learn English. | English words and sentences | no |
+| 1253 | `en/en.learn.science.m4a` | I want to learn science. | English words and sentences | no |
+| 1254 | `en/en.learn.computers.m4a` | I want to learn computers. | English words and sentences | no |
+| 1255 | `en/en.talk.thanks.m4a` | Thank you for listening! | English words and sentences | no |
+| 1256 | `en/en.move.m4a` | move | English words and sentences | no |
+| 1257 | `en/en.repeat.m4a` | repeat | English words and sentences | no |
+| 1258 | `en/en.if.m4a` | if | English words and sentences | no |
+| 1259 | `en/en.work.team.m4a` | I can work in a team. | English words and sentences | no |
 
 The English pages use the same Gujarati recordings for the letters and words, and the phone's English voice for the rest.

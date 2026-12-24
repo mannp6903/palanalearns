@@ -131,8 +131,9 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 | Help with school | `/school/`, `/school/<std>/` | 2 | Section 10 |
 | What do you love? | `/love/` | 3 | 8 pictures |
 | Explore | `/explore/`, `/explore/<topic>/` | 3 | 10 picture topics, at most 6 items each. See section 9b |
-| Credits | `/credits/` | 4 | Everything we copied, with credit. If anything reusable is used earlier, this page comes in that phase |
-| QR poster | `/poster/` | 4 | A4, print |
+| Thanks (Credits) | `/credits/` | 4 | Everything we copied, with credit (section 19). The way to it is at the end of the Parents page |
+| Poster for the village | `/poster/` | 4 | One A4 page with our kite, a QR code of the live address, and the address in letters. A button prints it. The way to it is on the Parents page |
+| No internet right now | `/offline/` | 4 | What a child sees when a page needs the internet and there is none: one kind line, a button Home, and "try again" |
 
 **On every page:** language switch, Help button, current animal, Home button. The bottom of the page links to Parents.
 
@@ -381,7 +382,7 @@ The 106 links that were in the file on 23 December 2026 start with `lastOpened: 
 3. It is not marked "moved", "changed", "dead" or "not opened".
 4. The owner has approved **this exact address** (`approvedUrl`). If the address changes, the approval is gone. YouTube items also need the owner's note that a person watched them.
 
-The live build leaves out anything that fails, including its `/go/` page. Pages are sent with every outside link hidden, and the phone shows a link only after checking it, so if anything goes wrong no link shows. **The phone checks points 2 and 3 again** on every page with links and on `/go/` pages: when online it reads a small status file from our own site, and when that is not possible it uses the dates saved in the page. For "today" it uses the later of the phone's date and the build date, so a phone clock set back cannot keep old links alive. When the phone is offline, outside links are hidden, except apps marked "works offline". Those stay on our page and say "open it from your phone". A video that is already open keeps its Close button when the signal drops.
+The live build leaves out anything that fails, including its `/go/` page. Pages are sent with every outside link hidden, and the phone shows a link only after checking it, so if anything goes wrong no link shows. **The phone checks points 2 and 3 again** on every page with links and on `/go/` pages: when online it reads a small status file from our own site, and **until that answer is here no outside link shows**, because a page that was saved on the phone cannot know that a link has died. If the answer does not come, it is the same as without internet. For "today" it uses the latest of the phone's date, the build date and the date of the status file, so neither a phone clock set back nor a page that was saved long ago can keep old links alive. The status file also says when a link is not approved any more. When the phone is offline, outside links are hidden, except apps marked "works offline". Those stay on our page and say "open it from your phone", as long as the newest status file this phone has seen, or the page if it is newer, says that they are fine. A video that is already open keeps its Close button when the signal drops.
 
 **Every link check also rebuilds and republishes the site**, so a moved or dead link disappears for everyone at once, not at the next change. If the newest version cannot be built, the last good version is published again with the newest link results, links that the owner took out are hidden there too, and the job ends red so that somebody looks. The status file says which version is online. Before launch this applies only to the test site. Switching it on for the live site is one of the owner's own launch steps in Phase 5, and the live host must support it.
 
@@ -404,7 +405,7 @@ If a stage has no links left, its links area disappears and our own lessons carr
 - YouTube answers normally even for removed videos, so those use YouTube's own oEmbed answer.
 - **India-only sites:** the 13 marked "Opened from India" and Infosys Springboard ("Opens only in some countries, India included"), 14 in all. A failed automatic check of these is always "could not check", never "dead", "moved" or "changed", because the file warns that a check from abroad may be wrong. Only the helper in Palana can mark them opened or not opened.
 - **The helper's result:** each mark has its own day and the address that was opened. A mark from last week counts for last week, never for today, and a mark for an older address does not count at all. "Opened" sets `lastOpened` to that day with `openedBy: palana`. "Not opened" hides the link at once. The owner pastes the helper's message into a Claude session. A script reads it, refuses anything it does not understand, and shows what changed. This is a check result, not an approval, so Claude may save it.
-- The checker runs on GitHub's computers, because the coding machine cannot open most of these sites. From Phase 4 it runs weekly. GitHub runs weekly jobs only from the main branch, and may pause them in a quiet project. If it stops, links hide themselves, which is the safe result.
+- The checker runs on GitHub's computers, because the coding machine cannot open most of these sites. From Phase 4 it runs every Monday at about 6:47 in the morning in Palana. GitHub runs weekly jobs only from the main branch, and may pause them in a quiet project. If it stops, links hide themselves, which is the safe result. The report also lists every link that hides itself in the next 3 weeks unless a person opens it.
 
 ### YouTube
 - Playable inside our site: 2 kakko songs, the matra playlist and Sameer's playlist. Use `youtube-nocookie.com`, load only after a tap, never autoplay.
@@ -475,7 +476,7 @@ With audio for every part:
 
 ## 16. Saved on the phone
 
-`localStorage`, with names starting `palana:` because the free test address is shared with other projects. For each animal: starting place, finished lessons, poster drawings, kite game settings, active minutes today, which parts of today's plan are done, the four-picture story, the chosen lines of the talk, what the child loves, the letter, the plan, the film lines, the child's own game, the cricket score, and the small drawings that the phone learned from. Also the last animal, the language, and whether this phone uses the simple village. A "start again" button on the animal page clears one animal, after asking. If storage is full or blocked, the site still works and just does not remember.
+`localStorage`, with names starting `palana:` because the free test address is shared with other projects. For each animal: starting place, finished lessons, poster drawings, kite game settings, active minutes today, which parts of today's plan are done, the four-picture story, the chosen lines of the talk, what the child loves, the letter, the plan, the film lines, the child's own game, the cricket score, and the small drawings that the phone learned from. Also the last animal, the language, and whether this phone uses the simple village. From Phase 4 our own pages and lessons are saved too (section 18), and the last status file of the links with its day (`palana:links`, section 12). They hold nothing about the child. A "start again" button on the animal page clears one animal, after asking. If storage is full or blocked, the site still works and just does not remember.
 
 ## 17. Children's privacy and safety
 
@@ -492,13 +493,24 @@ With audio for every part:
 - Every page carries a strict safety rule in its own code (Content-Security-Policy): our own scripts, pictures and sounds only. No code inside a page, except one short line on Home that is allowed by its exact text: it looks if a child was here before, so the right Home shows at once and nothing jumps. Only video pages may hold a `youtube-nocookie.com` frame. So even a mistake in our code cannot contact another website.
 - `npm audit` may list a build tool (`svgo` inside Astro). It only reads our own pictures while building and never reaches a phone. Do not "fix" it by going back to an old Astro.
 - Pin Playwright to the version that matches the installed browser on the coding machine (1.63.0 on 23 December 2026).
-- **Offline (Phase 4):** a small service worker of our own. It saves our own pages and lessons only, never outside content.
+- **Offline (Phase 4):** a small service worker of our own (`src/client/sw.ts`). It saves our own pages and lessons only, never outside content.
+  - It starts by itself 4 seconds after the first page is ready, so it never slows down the page the child is waiting for. The code and the small pictures are saved first (about 190 KB), so a saved page never opens without its buttons and speakers. Then comes what the child can open next. Both languages together are about 3 MB, once. The build stops above 3.4 MB. The Parents page says this openly and shows when everything is saved.
+  - Recordings: at most about 3 MB more a day, in the order of the lessons. Until a recording is saved, the phone's own voice speaks, and if it has no Gujarati voice, the speaker button hides without internet. With data saver on, pages and recordings each get about 300 KB a day. The Parents page always says how it is: being saved, a little every day, all saved, voices still coming, or no room on this phone.
+  - The 3D village is saved only on a phone that has shown it.
+  - **Never saved:** the page before an outside link (`/go/`) and the check desk. The service worker never answers for the status file of the links, so that is always the newest one. So a saved page can never lead a child to a link that has gone bad.
+  - **A new version:** each page opens in its newest saved form. A page that has changed, but is not saved yet, comes from the internet first, so a corrected lesson is seen at once, and a lesson that was taken away is gone. Without internet the older copy still opens. The older version is thrown away only when all of the new one is on the phone.
+  - **A full phone:** what is needed least makes room: old files first, then the last recordings, then the older copy of the same page. No lesson gets lost on the way. The dates of the weekly link check do not count as a new version, so nobody loads the same lessons again.
+  - Saved pages open at once. For a changed page, the saved one opens after 4 slow seconds, or when the server is in trouble, or when a public Wi-Fi shows its own page.
+  - The free test address is shared with other projects, so everything saved carries our own folder in its name, and nothing of others is touched.
+  - The live host must send our files exactly as they are. If it adds anything to a page, that page is not saved.
+- **Home screen (Phase 4):** the phone can put our kite on its screen, and the site then opens like an app. Our pages never ask by themselves: only the Parents page has a button, or three pictures that show the way. On the test site the name says TEST.
+- **WhatsApp and poster (Phase 4):** both carry only `https://palanalearns.com/`, written once in `src/lib/share.ts`. The build allows exactly these two WhatsApp addresses (Gujarati and English) and no other. On the test site both say "this address is not open yet". The QR code is drawn while the site is built, so no phone loads the QR library. A quarter of the code may be dirty and it still works.
 
 ```
 SPEC.md  CLAUDE.md
 .claude/         settings.json (blocks edits to approvals.json)
 docs/            palana-resources.md  review-list.md  audio-script.md
-src/data/        resources.json  link-status.json  approvals.json
+src/data/        resources.json  link-status.json  approvals.json  credits.json
 src/i18n/        gu.json  en.json
 src/lib/         progress, audio, link rules, starting game, day timer
 src/lessons/     card types, lesson content, scenes
@@ -506,7 +518,8 @@ src/components/  button with picture and speaker, signs, header
 src/three/       village
 src/pages/       pages for both languages
 public/audio/    gu/ and en/ recordings
-scripts/         build rules, link checker, audio list
+public/icons/    our kite for the phone's home screen
+scripts/         build rules, link checker, audio list, list of what is saved offline
 tests/           unit, build (live rules), browser, fixtures (pretend data)
 .github/workflows/  checks, link check, test site
 ```
@@ -533,7 +546,7 @@ tests/           unit, build (live rules), browser, fixtures (pretend data)
 | Link only, never copy text, pictures or files | Textbooks, NCERT, G-Shala, Read Along, BBC, British Council, company academies, and anything else marked ARR |
 | YouTube | Play inside with `youtube-nocookie.com`, or link |
 
-Phase 1 copies nothing from others. All lessons, art and models are our own. Each copied thing later gets a credit: title, maker, licence, address as plain text, and what we changed.
+Up to Phase 4 nothing is copied from any learning website. All lessons, art and models are our own. The only work of others that reaches a phone is Three.js (MIT) and a small helper from Vite (MIT), the tool that packs our code. Both stand on the Thanks page with their full licence. Each copied thing gets a credit in `src/data/credits.json`: title, maker, licence, address as plain text, and what we changed. The build stops if a part is missing, and a test compares the list with the packages that reach the phone.
 
 ## 20. Checks after every phase
 
@@ -552,7 +565,8 @@ Fix the cause of any failure, repeat until they pass, and show the output.
    - Help on every page with the right numbers.
    - Every lesson card fits on the screen, also on a short phone (360 by 640), with Next in sight, because a small child does not know how to scroll.
    - Nothing a child types, draws or chooses leaves the phone, and no page asks for the camera.
-   - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline.
+   - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline, on a phone that saved our pages and then lost the internet. Left out there are outside links, loading over the internet and the check desk, because they need the internet, and the tests of where things stand on the screen (every card fits, the speakers of every card), because it is the same page both ways. One more test opens every page of ours without internet and looks at its pictures, speakers, Help and language switch.
+   - From Phase 4: a test reads the QR code from the colours on the screen and on paper, and the poster is exactly one A4 page.
 4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D. Home is measured twice: as a new child sees it, and as a child who was here before sees it (map and daily plan).
 5. **Screenshots** of every page at 360px, in both languages. Look at them, compare with sections 5 and 6, list the differences, fix them.
 6. **A subagent** reviews the work against this file and the hard rules. It reports only gaps in correctness, child safety or requirements, not style.

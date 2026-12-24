@@ -1,5 +1,5 @@
 // The pages of Phase 2: the map, today, the stages, Help with school, the story maker and the talk maker.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './test.ts';
 import { readFileSync } from 'node:fs';
 import { card, pretendVoices, remember, said, saved } from './helpers.ts';
 import { ALL_LESSONS, ALL_LETTERS, LESSONS, STAGE_2 } from '../../src/lib/path.ts';
@@ -55,7 +55,7 @@ test('after three lessons a child meets Stage 0 once, then goes on with the lett
   await page.evaluate(() => localStorage.setItem('palana:a:mor', JSON.stringify({ start: 'ga', done: ['ga', 'ma', 'na', 'me-ask'], traces: {} }))); await page.reload(); await expect(page.locator('[data-main]')).toHaveAttribute('href', '/lesson/ja/');
 });
 
-test('the door: items for bigger children are behind it, it says the age aloud, and nothing older is outside', async ({ page }) => {
+test('the door: items for bigger children are behind it, it says the age aloud, and nothing older is outside @online', async ({ page }) => {
   await pretendVoices(page); await at(page);
   for (const [stage, limit] of [[0, 4], [3, 6], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10]] as const) {
     await page.goto(`stage/${stage}/`); await expect(page.locator('[data-links]').first()).toBeVisible();
@@ -69,7 +69,7 @@ test('the door: items for bigger children are behind it, it says the age aloud, 
   }
 });
 
-test('Help with school: choose the class, see only what fits, and a tip on how to find the class', async ({ page }) => {
+test('Help with school: choose the class, see only what fits, and a tip on how to find the class @online', async ({ page }) => {
   await pretendVoices(page); await at(page); await remember(page, 'mor', { start: 'stage-4', done: ['sci-1'], traces: {} });
   await page.goto('./'); await page.locator('[data-main]').click(); await expect(page).toHaveURL(/school\/$/); await expect(page.getByText('રોજ શાળાએ જાઓ.')).toBeVisible();
   await expect(page.locator('.numbers a')).toHaveCount(12);
@@ -81,7 +81,7 @@ test('Help with school: choose the class, see only what fits, and a tip on how t
   await expect(page.locator('[data-door-panel]')).toBeHidden(); await page.locator('[data-link=gujarati-textbooks-std-9-to-12] a').click();
   await expect(page.locator('[data-tip]:visible')).toHaveCount(1); await expect(page.locator('[data-tip]:visible')).toContainText('9');
 });
-test('Help with school: when no link can be shown, it says so kindly', async ({ page, context }) => {
+test('Help with school: when no link can be shown, it says so kindly @online', async ({ page, context }) => {
   await pretendVoices(page); await at(page); await page.goto('school/3/'); await context.setOffline(true); await expect(page.locator('[data-no-link] [data-when=offline]')).toBeVisible(); await expect(page.locator('[data-link]:visible')).toHaveCount(0);
 });
 
@@ -129,7 +129,7 @@ test('every lesson is on exactly one stage page', async ({ page }) => {
   const seen: string[] = []; for (const n of [0, 1, 2, 3, 4, 5, 6, 7, 8]) { await page.goto(`stage/${n}/`); seen.push(...(await page.locator('[data-lesson-id]').evaluateAll((l) => l.map((x) => (x as HTMLElement).dataset.lessonId!)))); }
   expect(new Set(seen).size).toBe(seen.length); expect([...seen].sort()).toEqual([...ALL_LESSONS].sort());
 });
-test('check desk: a safety lesson needs the initials and the work of a teacher or health worker', async ({ page, context }) => {
+test('check desk: a safety lesson needs the initials and the work of a teacher or health worker @online', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']); await page.goto('en/check/'); await page.locator('[data-who]').fill('AB'); await page.locator('[data-when]').fill('2026-12-30');
   await page.locator('[data-paste]').fill('{"links":{},"lines":{},"safety":{},"recordings":{},"facts":{},"helplines":{}}'); await page.locator('[data-tick=safety][data-id=safe-body]').check();
   await page.locator('[data-copy]').click(); await expect(page.locator('[data-message]')).toContainText('teacher or health worker'); await expect(page.locator('[data-out]')).toBeHidden();

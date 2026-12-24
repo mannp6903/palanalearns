@@ -6,10 +6,13 @@ import { relative, resolve } from 'node:path';
 import { helplineNumbers, RESOURCE_FILE, sourceProblems } from './check-rules.ts';
 import { checkPage, folderProblem } from '../src/lib/built-pages.ts';
 import { watchedVideos, type Status } from '../src/lib/link-rules.ts';
-import { neededLive, shownLinks, type Approvals } from '../src/lib/rules.ts';
+import { neededLive, shownLinks, type Approvals, type Credit } from '../src/lib/rules.ts';
 import type { Resource } from '../src/lib/resource-file.ts';
 import { fingerprint, gujaratiLines, recordingApproved } from '../src/lib/words.ts';
+import { licenceParts } from '../src/lib/credits.ts';
+import { shareAddress } from '../src/lib/share.ts';
 import { SILENT } from './audio-script.ts';
+import { writeOffline } from './offline-list.ts';
 
 const mode = process.argv[2] === 'live' ? 'live' : 'test';
 const out = relative('.', resolve(process.env.PALANA_OUT ?? 'dist'));
@@ -31,6 +34,8 @@ if (run.status !== 0) { console.error(run.stdout, run.stderr); stop('Astro could
 const read = <T>(f: string): T => JSON.parse(readFileSync(f, 'utf8')) as T;
 const list = read<Resource[]>('src/data/resources.json'), status = read<Record<string, Status>>(statusFile), approvals = read<Approvals>(approvalsFile);
 const shown = shownLinks(list, status, approvals, today, mode);
+/** Everything that a phone saves by itself, without the recordings. The Parents page says "about 3 MB" (keep.data). */
+const MOST_SAVED = 3.4;
 const EMBED = 'https://www.youtube-nocookie.com/embed/';
 const urls = new Set<string>();
 for (const r of list.filter((x) => shown.has(x.id))) {
@@ -43,24 +48,30 @@ for (const r of list.filter((x) => shown.has(x.id))) {
     if (!status[r.id].videos && mode === 'test') for (let i = 1; i <= 60; i++) urls.add(`${EMBED}videoseries?list=${q.get('list')}&index=${i}`);
   }
 }
-const words = new Set([...Object.values(read<Record<string, string>>('src/i18n/gu.json')), ...Object.values(read<Record<string, string>>('src/i18n/en.json'))]);
+const both = [read<Record<string, string>>('src/i18n/gu.json'), read<Record<string, string>>('src/i18n/en.json')];
+const words = new Set(both.flatMap((w) => Object.values(w)));
+// The WhatsApp button: exactly our message with the live address, in each language. Nothing else of WhatsApp is allowed.
+for (const w of both) urls.add(shareAddress(w['give.message']));
+// Names on the Thanks page belong to other people, so they are not in our word files. They come from the list of credits.
+for (const c of read<Credit[]>('src/data/credits.json')) for (const x of [c.title, c.maker, c.licence, c.address, ...licenceParts(c.licenceFile)]) words.add(x);
 const bad: string[] = [];
+if (mode === 'live') for (const f of globSync(`${out}/audio/**/*.m4a`)) {
+  const id = relative(`${out}/audio`, f).replace(/\.m4a$/, '');
+  if (approvals.recordings[id]?.approvedFile !== fingerprint(readFileSync(f))) rmSync(f); // a recording nobody approved is not published
+}
+const saved = writeOffline(out); // after everything else is in its place
 const pages = globSync(`${out}/**/*.html`);
 for (const file of pages) {
   const name = relative(out, file);
   const desk = /^(en\/)?check\//.test(name);
   bad.push(...checkPage(name, readFileSync(file, 'utf8'), { urls: desk ? new Set(list.map((r) => r.url)) : urls, numbers: helplineNumbers(readFileSync(RESOURCE_FILE, 'utf8')), words }));
 }
-for (const file of globSync(`${out}/**/*.{js,css,json,svg}`)) bad.push(...checkPage(relative(out, file), readFileSync(file, 'utf8').replace(/>[^<]*</g, '><'), { urls, numbers: new Set(), words }));
+for (const file of globSync(`${out}/**/*.{js,css,json,svg,webmanifest}`)) bad.push(...checkPage(relative(out, file), readFileSync(file, 'utf8').replace(/>[^<]*</g, '><'), { urls, numbers: new Set(), words }));
 // The 3D village must stay light: no file over 1 MB (SPEC section 18).
 for (const f of globSync(`${out}/**/*.{js,glb,gltf,bin}`)) if (statSync(f).size > 1024 * 1024) bad.push(`${relative(out, f)}: ${(statSync(f).size / 1024 / 1024).toFixed(2)} MB, the limit for one file is 1 MB`);
 if (mode === 'live') {
   for (const f of pages) if (/not approved|class="pending"|class="ribbon"/i.test(readFileSync(f, 'utf8'))) bad.push(`${relative(out, f)}: shows a test label on the live site`);
   if (existsSync(`${out}/check`)) bad.push('The check desk is on the live site');
-  for (const f of globSync(`${out}/audio/**/*.m4a`)) {
-    const id = relative(`${out}/audio`, f).replace(/\.m4a$/, '');
-    if (approvals.recordings[id]?.approvedFile !== fingerprint(readFileSync(f))) rmSync(f); // a recording nobody approved is not published
-  }
 }
 if (bad.length) stop(`${bad.length} problems in the finished pages`, [...new Set(bad)].slice(0, 60));
 
@@ -73,6 +84,8 @@ const kb = [`${out}/index.html`, ...new Set([...parts, ...follow])].reduce((s, f
 console.log(`Finished pages: ${pages.length} checked, all addresses, numbers and words allowed`);
 console.log(`Links shown: ${shown.size} of ${list.filter((r) => r.places.length).length} used in this phase`);
 console.log(`Home: ${kb.toFixed(1)} KB sent to the phone (limit 200 KB)`);
+console.log(`Without internet: ${saved.files} files are saved on the phone, ${(saved.bytes / 1024 / 1024).toFixed(1)} MB sent once (limit ${MOST_SAVED} MB)`);
+if (saved.bytes > MOST_SAVED * 1024 * 1024) stop('Too much to save on a phone', [`${(saved.bytes / 1024 / 1024).toFixed(1)} MB`]);
 if (kb > 200) stop('Home is too heavy', [`${kb.toFixed(1)} KB`]);
 if (mode === 'live') {
   const need = gujaratiLines(read('src/i18n/gu.json'), read('src/i18n/en.json')).filter(([k]) => !SILENT.test(k) && neededLive(k, shown, approvals));

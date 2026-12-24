@@ -1,0 +1,20 @@
+---
+// What a child sees when a page needs the internet and there is none. The service worker shows it at the address of that page.
+import Page from '../../layouts/Page.astro';
+import Pic from '../../components/Pic.astro';
+import Say from '../../components/Say.astro';
+import { bothLanguages, href, langOf, t } from '../../lib/site.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+---
+<Page lang={lang} title="off.title" path="offline/">
+  <div class="off">
+    <Pic name="i-clouds" />
+    <div class="ask"><h1>{t(lang, 'off.title')}</h1><Say lang={lang} keys={['off.title', 'off.text']} /></div>
+    <p>{t(lang, 'off.text')}</p>
+    <div class="pair"><a class="btn main" href={href(lang)}><Pic name="i-home" /><span>{t(lang, 'ui.home')}</span></a><Say lang={lang} keys={['ui.home']} /></div>
+    <div class="pair"><button type="button" class="btn" data-again><Pic name="i-again" /><span>{t(lang, 'off.again')}</span></button><Say lang={lang} keys={['off.again']} /></div>
+  </div>
+  <style>.off { display: grid; gap: 18px; text-align: center; margin-top: 12px; } .off > :global(.pic) { width: 180px; margin: auto; } .off > p { font-size: 22px; font-weight: 600; } .off .pair:first-of-type .btn { min-height: 110px; font-size: 28px; flex: 1; }</style>
+  <script>import '../../client/again.ts';</script>
+</Page>

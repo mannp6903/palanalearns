@@ -10,9 +10,10 @@ const USE: Record<string, string> = {
   sci: 'Stage 4: science by doing', tool: 'Stage 5: phone and computer as tools', type: 'Stage 5: words to type', code: 'Stage 6: make games and apps', ai: 'Stage 7: AI basics', next: 'Stage 8: my way ahead',
   road: 'The road to the world (second map)', love: 'What do you love?', post: 'Letter maker', game: 'My own game', teach: 'Teach the phone', bat: 'Cricket score', film: 'A one-minute film', paper: 'Projects with paper and water', future: 'My plan',
   explore: 'Explore', warn: 'What to know before an outside website',
-  made: 'I made this', day: 'End of the day', go: 'Before an outside website', sign: 'Signs on links', video: 'Videos', link: 'Names of links', make: 'Make something', kite: 'Kite game', help: 'Help page', parents: 'Parents page', fact: 'Parents page. Record only after a school confirms it',
+  made: 'I made this', day: 'End of the day', go: 'Before an outside website', sign: 'Signs on links', video: 'Videos', link: 'Names of links', make: 'Make something', kite: 'Kite game', help: 'Help page', parents: 'Parents page', keep: 'Parents page: keep it on this phone', give: 'Parents page: give it to others', poster: 'Poster page', credit: 'Thanks page', off: 'Page when there is no internet', fact: 'Parents page. Record only after a school confirms it',
 };
-export const SILENT = /^(desk|test|pic|digit)\.|^site\.about$/;
+/** Never spoken: owner's tools, names of pictures, the text inside the WhatsApp message, and the words printed on the poster. */
+export const SILENT = /^(desk|test|pic|digit)\.|^site\.about$|^give\.(message|address)$|^poster\.(line|free|scan|tap|type|offline)$|^credit\.(maker|licence|address|changed|full)$/;
 /** The lines to record, in four lists. What a child who cannot read needs comes first. */
 function toRecord(gu: WordFile, en: WordFile) {
   const g = gujaratiLines(gu, en).filter(([k]) => !SILENT.test(k));

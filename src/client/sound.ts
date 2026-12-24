@@ -13,14 +13,26 @@ export function voiceFor(lang: 'gu' | 'en'): SpeechSynthesisVoice | undefined {
   if (lang === 'gu') return voices.find((v) => langOf(v).startsWith('gu'));
   return voices.find((v) => langOf(v) === 'en-in') ?? voices.find((v) => langOf(v).startsWith('en'));
 }
-export const canSay = (list: Sound[]) => list.length > 0 && list.every(([, , voice, file]) => file || voiceFor(voice));
+/** Without internet only the recordings that are saved on this phone can play. Null: there is internet, so all of them can. */
+let here: Set<string> | null = null;
+export const canSay = (list: Sound[]) => list.length > 0 && list.every(([, , voice, file]) => (file && (!here || here.has(file))) || voiceFor(voice));
+async function lookHere(then: () => void) {
+  here = navigator.onLine ? null : new Set(); then();
+  if (!here || !('caches' in window)) return;
+  const mine = `palana:${document.documentElement.dataset.base}:`, found = new Set<string>();
+  try { for (const n of await caches.keys()) if (n.startsWith(mine)) for (const r of await (await caches.open(n)).keys()) { const p = new URL(r.url).pathname; if (p.includes('/audio/')) found.add(p); } } catch { /* the phone cannot save */ }
+  if (found.size && !navigator.onLine) { here = found; then(); }
+}
 
-function one([, text, voice, file]: Sound): Promise<void> {
+function one([key, text, voice, file]: Sound): Promise<void> {
   return new Promise((done) => {
+    // Without internet a recording may not be on the phone yet. Then the phone's own voice says it, if it has one.
     if (file) {
-      player = new Audio(file);
-      player.onended = player.onerror = () => done();
-      player.play().catch(() => done());
+      const mine = turn, a = player = new Audio(file);
+      let once = false;
+      const phone = () => { if (once) return; once = true; if (mine === turn) one([key, text, voice, '']).then(done); else done(); };
+      a.onended = () => done(); a.onerror = phone;
+      a.play().catch(phone);
       return;
     }
     const v = voiceFor(voice);
@@ -61,7 +73,8 @@ export function startSound() {
     for (const b of document.querySelectorAll<HTMLElement>('[data-say]')) b.hidden = !canSay(read(b));
     listeners.forEach((f) => f());
   };
-  refresh();
+  lookHere(refresh);
+  for (const e of ['online', 'offline']) addEventListener(e, () => lookHere(refresh));
   synth?.addEventListener?.('voiceschanged', refresh);
   document.addEventListener('click', (e) => {
     const b = (e.target as Element).closest?.<HTMLElement>('[data-say]');

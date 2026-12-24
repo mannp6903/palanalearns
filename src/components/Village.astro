@@ -2,8 +2,10 @@
 // Palana on a kite day: school, lake and big tree, fields and milk dairy, bus stand. Open sky, no wires.
 // The child stands in the big open field in the middle. No road is drawn near it.
 // Phase 2 turns the places into map buttons and adds the 3D village.
+interface Props { /** Its place inside another picture. */ at?: { x: number; y: number; width: number; height: number; viewBox?: string } }
+const { viewBox = '0 0 360 170', ...at } = Astro.props.at ?? {};
 ---
-<svg class="village" viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+<svg class="village" viewBox={viewBox} preserveAspectRatio="xMidYMax slice" {...at} aria-hidden="true" focusable="false">
   <path d="M0 62Q70 34 150 54T300 44 360 54V170H0z" fill="#A9D8A2"/>
   <path d="M0 88Q110 58 220 82T360 78V170H0z" fill="#6DBB6B"/>
   <g stroke="#4F9F55" stroke-width="3" fill="none"><path d="M214 92q50-12 146-6M206 102q60-14 154-6M200 113q70-14 160-5"/></g>
