@@ -1038,10 +1038,10 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | સાચો | Real |
 | ઇનામ, ઉતાવળ, બીક કે કોડ? મેસેજ ખોટો હોઈ શકે! | A prize, a hurry, fear or a code? It may be fake! |
 | આવો મેસેજ આવે તો શું કરશો? | What will you do when this message comes? |
-| તમારું બૅન્ક ખાતું બંધ થશે. ફોનમાં આવેલો કોડ મોકલો. | Your bank account will close. Send the code that came on your phone. |
+| તમારું બૅન્ક ખાતું બંધ થશે. ફોનમાં આવેલો કોડ મોકલો. | Your bank account will close. Send us the code! |
 | મોટાને બતાવીશ | I will show an adult |
 | કોડ મોકલીશ | I will send the code |
-| બૅન્ક કે પોલીસ ક્યારેય મેસેજમાં કોડ કે પાસવર્ડ માંગતા નથી. | A bank or the police never ask for a code or password in a message. |
+| બૅન્ક કે પોલીસ ક્યારેય મેસેજમાં કોડ કે પાસવર્ડ માંગતા નથી. | Banks and police never ask for codes or passwords. |
 | આ મેસેજનું શું કરશો? | What will you do with this message? |
 | આ મેસેજ દસ લોકોને મોકલો, નહીં તો ખરાબ થશે! | Send this message to ten people, or something bad will happen! |
 | કોઈને નહીં મોકલું | I will not send it to anyone |
@@ -1153,7 +1153,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | જે જોયું તે લખીશ | I will write what I saw |
 | ફરી કરીને જોઈશ | I will do it again and look |
 | ખોટું લખીશ | I will write something untrue |
-| સરસ! જુદું થાય ત્યારે નવું શીખવા મળે છે. | Good! When it comes out different, we learn something new. |
+| સરસ! જુદું થાય ત્યારે નવું શીખવા મળે છે. | Good! A surprise teaches us something new. |
 | મેં ધાર્યું હતું કે પાન તરશે. મેં જોયું કે પાન તર્યું. | I guessed the leaf would float. I saw it float. |
 | શાળાની ચોપડીમાંથી એક પ્રયોગ પસંદ કરો. શિક્ષકને પૂછો કે તે ઘરે થઈ શકે? | Choose an experiment from your school book. Ask your teacher if you can do it at home. |
 | આગ, વીજળી કે દવા સાથે ક્યારેય એકલા પ્રયોગ ન કરો. | Never experiment alone with fire, electricity or medicine. |

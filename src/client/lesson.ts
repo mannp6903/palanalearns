@@ -24,7 +24,8 @@ let praise = 0;
 for (const o of box.querySelectorAll<HTMLElement>('[data-options]')) for (const b of [...o.children].sort(() => Math.random() - 0.5)) o.append(b);
 
 const cheer = (): Sound => line(`yes.${(praise++ % 3) + 1}`);
-const note = (card: HTMLElement, words: string) => { const n = card.querySelector('[data-note]'); if (n) n.textContent = words; };
+/** The card has room for the hint. On a phone with very big letters it may not, and then the hint comes into sight by itself. */
+const note = (card: HTMLElement, words: string) => { const n = card.querySelector('[data-note]'); if (!n) return; n.textContent = words; if (words) n.scrollIntoView({ block: 'nearest' }); };
 const ready = () => next.classList.add('ready');
 
 function show(card: HTMLElement, speak = true) {

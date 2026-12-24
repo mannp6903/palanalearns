@@ -147,7 +147,8 @@ html:has(.lesson) { height: 100%; }
   .order { gap: 4px; }
   .paper canvas { width: 226px; } .how .pic { width: 60px; } .act-line { font-size: 23px; line-height: 1.35; margin: 2px 0; }
   .order-pic { width: 76px; } .mid-say { width: 52px; height: 52px; padding: 11px; } .line { min-height: 46px; font-size: 26px; } .word-button { min-height: 52px; }
-  .safe { gap: 6px; } .safe ul { gap: 5px; } .safe li { padding-block: 4px; }
+  .safe { gap: 6px; } .safe .scene { width: 62%; } .safe ul { gap: 5px; } .safe li { padding-block: 4px; }
+  .answers .tile-main { min-height: 64px; }
   .sum { gap: 2px; } .heap { padding-block: 4px; } .written { font-size: 42px; line-height: 1.2; }
   .card .message p { font-size: 20px; line-height: 1.35; padding: 8px 14px; } .card-arrows { gap: 4px; } .card-arrows .note { font-size: 20px; line-height: 1.35; }
   .things.lots { gap: 4px; } .things.lots > span { min-height: 56px; } .things.lots .pic { max-width: 48px; }

@@ -87,6 +87,14 @@ share(ALL_LESSONS.flatMap((id) => [`lesson/${id}/`, `en/lesson/${id}/`]), 4).for
   expect(problems).toEqual([]);
 }));
 
+test('very big letters: a card may be too tall then, but the hint comes into sight by itself @online', async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} }); await page.setViewportSize({ width: 360, height: 640 }); await page.goto('en/lesson/ai-3/');
+  await page.addStyleTag({ content: '.cards * { font-size: 30px !important }' }); await page.locator('[data-next]').click(); const card = page.locator('.card:not([hidden])');
+  expect(await page.locator('.cards').evaluate((b) => b.scrollHeight - b.clientHeight), 'this card must be too tall for this test').toBeGreaterThan(40);
+  await card.locator('[data-option]:not([data-right])').first().click();
+  await expect.poll(() => card.locator('[data-note]').evaluate((n) => Math.round(n.getBoundingClientRect().bottom - n.closest('.cards')!.getBoundingClientRect().bottom))).toBeLessThanOrEqual(1);
+});
+
 // The same rules on everything that opens later: each lesson card, each question, each step of the kite game, a video.
 for (const lang of ['', 'en/']) {
   // Lessons that together have every kind of card, before and after the child has answered.
