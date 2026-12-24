@@ -31,3 +31,8 @@ export function checkPage(name: string, html: string, allowed: Allowed): string[
   }
   return out;
 }
+/** Our own addresses in a page that lead to nothing. `there` says if a file is in the finished site. */
+export function missingPages(name: string, html: string, base: string, there: (file: string) => boolean): string[] {
+  const own = [...html.matchAll(/\s(?:href|src|poster)="(\/[^"]*)"/g)].map((m) => decode(m[1]).replace(/[?#].*$/, ''));
+  return [...new Set(own)].filter((a) => !a.startsWith(base) || !there(decodeURIComponent(a.slice(base.length)).replace(/(^|\/)$/, '$1index.html'))).map((a) => `${name}: leads to a page or file that is not there: ${a}`);
+}

@@ -3,7 +3,9 @@ import { isApproved, isOpenable } from '../lib/link-rules.ts';
 import { approvals, MODE, resources, status, TODAY } from '../lib/site.ts';
 export const GET = () => new Response(JSON.stringify({
   built: TODAY,
-  // Which version of the project this is. The test-site workflow uses it to find the last good one.
+  /** test or live. */
+  site: MODE,
+  // Which version of the project this is. The workflow uses it to find the last good one.
   version: process.env.PALANA_VERSION ?? '',
   links: Object.fromEntries(resources.filter((r) => r.places.length).map((r) => {
     const s = status[r.id];

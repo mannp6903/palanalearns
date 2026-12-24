@@ -1,6 +1,6 @@
 # Review list for the owner
 
-Updated at the end of every phase. Last update: Phase 4, 24 December 2026.
+Updated at the end of every phase. Last update: Phase 5, 24 December 2026.
 Use initials only, because this project is public.
 
 **The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
@@ -10,25 +10,30 @@ Use initials only, because this project is public.
 3. Press "Copy the block".
 4. On GitHub, press the pencil, paste the block over everything, and press "Commit changes".
 
+**New in Phase 5:**
+- **The launch checklist** is in `docs/launch-checklist.md`: every step from here to the day the children get the site.
+- **"Ready to launch?"** On GitHub, open **Actions**, **Links and test site**, the newest line. The page shows what is still missing, counted from your approvals.
+- There are no new links and no new lines for children in this phase. Two lines on your own check desk are new: they say that nobody makes a test call to 112.
+
 ## 1. Do these first
 - [ ] **Switch the test address on** (GitHub, Settings, Pages, Source: GitHub Actions).
 - [ ] **Send the test address to the helper in Palana.** They open the page `check/`, part 1, and send you the result. The 14 India-only links come first, then the others that a computer cannot check.
 - [ ] **Find a teacher or health worker** for the five safety lessons (section 6). **New in Phase 3:** "Spot a fake message". Without one, those lessons stay off the live site. Everything else works without them.
 - [ ] **Ask a Std 1 teacher about the order of the letters** (section 6). Claude found no official list, so the order after the first ten is Claude's own draft.
-- [ ] **Before 27 January 2027:** the helper in Palana must open the links that a computer cannot open (section 5), or the site hides them. All other links are set to be opened by a computer every Monday (new, see the next line).
-- [ ] **On Monday 28 December 2026: look if the weekly check has run by itself (new).** Nobody has seen its timer start yet. Claude set it to run several times on 24 December and waited about two hours, but GitHub did not start it once. The check itself works: it ran on GitHub that day, after a save. GitHub can start timers hours late, so look on Monday evening. GitHub, Actions, "Links and test site": there should be a line from Monday that says "Scheduled", with a green tick.
+- [ ] **Before 27 January 2027:** the helper in Palana must open the links that a computer cannot open (section 5), or the site hides them. All other links are set to be opened by a computer every Monday (see the next line).
+- [ ] **On Monday 28 December 2026: look if the weekly check has run by itself.** Nobody has seen its timer start yet. Claude set it to run several times on 24 December and waited about two hours, but GitHub did not start it once. The check itself works: it ran on GitHub that day, after a save. GitHub can start timers hours late, so look on Monday evening. GitHub, Actions, "Links and test site": there should be a line from Monday that says "Scheduled", with a green tick.
   - **If it is there:** look again once a month. Under the tick you also find the list "These links hide themselves soon". GitHub may stop the timer when nobody works on the project for 60 days. Then press "Enable workflow".
   - **If it is not there:** press "Run workflow" on the same page. This opens all links at once. Do it once a month, and tell Claude. If nobody does anything, no dead link stays for long: every link hides itself 35 days after it was last opened.
-- [ ] **Do not print the poster and do not share by WhatsApp yet (new).** Both carry only `palanalearns.com`. First you must own this address and the live site must be open there (Phase 5). If somebody else buys the address, the poster would send children to a stranger. So please check soon that it is still free.
+- [ ] **Do not print the poster and do not share by WhatsApp yet.** Both carry only `palanalearns.com`. First you must own this address and the live site must be open there (`docs/launch-checklist.md`, parts B to D). If somebody else buys the address, the poster would send children to a stranger. So please check soon that it is still free.
 - [ ] **Three links have moved.** Please open each one, and if the page is right, change the address in `docs/palana-resources.md`. Until then they stay hidden. None of them is used on the site yet.
   - Gujarati Wikipedia: now goes to its own start page, `https://gu.wikipedia.org/wiki/મુખપૃષ્ઠ`
   - Gujarati Wikisource: now goes to its own start page, `https://gu.wikisource.org/wiki/મુખપૃષ્ઠ`
   - NCPCR: now `https://ncpcr.gov.in/public/`
 - [ ] **Question for you: StoryWeaver in English.** Your learning path uses StoryWeaver for English (Stage 3), but the resource file has only its Gujarati and Hindi pages. Please open the English story page yourself and add it to `docs/palana-resources.md`, or tell Claude to leave it out. Until then it is left out of Stage 3.
 
-- [ ] **Look at the picks for Explore (new, section 5b)** and say which ones you want to change, before they are final.
-- [ ] **Please agree: small changes to your button rule (new).** Your rule is a picture, a word and a speaker on every button. On a few new screens there is no room, so some buttons speak when they are tapped instead: the choices in "What do you love?", "My own game" and "Teach the phone", the puzzle arrows, and the runs in the cricket score. The squares of the field and the three answers in the cricket sum rely on the speaker of the line above them. The list is in `SPEC.md`, section 5. Yes, or change them?
-- [ ] **Please agree: our own projects come first (new).** Your plan had a Scratch game, a ScratchJr cartoon and a Chrome Music Lab tune as the projects for games, drawing and music. Now the site has its own project for each of these, which needs no other website, and Scratch, ScratchJr and Chrome Music Lab are the next step after it. The table is in `SPEC.md`, section 9. Yes, or change it?
+- [ ] **Look at the picks for Explore (section 5b)** and say which ones you want to change, before they are final.
+- [ ] **Please agree: small changes to your button rule.** Your rule is a picture, a word and a speaker on every button. On a few new screens there is no room, so some buttons speak when they are tapped instead: the choices in "What do you love?", "My own game" and "Teach the phone", the puzzle arrows, and the runs in the cricket score. The squares of the field and the three answers in the cricket sum rely on the speaker of the line above them. The list is in `SPEC.md`, section 5. Yes, or change them?
+- [ ] **Please agree: our own projects come first.** Your plan had a Scratch game, a ScratchJr cartoon and a Chrome Music Lab tune as the projects for games, drawing and music. Now the site has its own project for each of these, which needs no other website, and Scratch, ScratchJr and Chrome Music Lab are the next step after it. The table is in `SPEC.md`, section 9. Yes, or change it?
 - [ ] **Question for you: joined letters.** No lesson teaches joined letters yet (such as સ્ત or ક્ય). The four stories are written without them. Do you want a few short lessons on joined letters? Say yes, and Claude plans them.
 
 ## 2. Try these on a real phone in Palana
@@ -39,29 +44,29 @@ A computer cannot check these. Please write yes or no.
 | Does the phone speak Gujarati? The top of the page `check/` says so. If not, children need your recordings | |
 | Does a child of about 5 find the first lesson alone and finish it? | |
 | Is painting the letter with a finger easy? | |
-| **3D village (new).** Finish one lesson, then go Home. Does the village turn 3D by itself after a moment? What number is in the corner of the map? It should be 30 or more. If it is slow, the simple village comes back by itself | |
+| **3D village.** Finish one lesson, then go Home. Does the village turn 3D by itself after a moment? What number is in the corner of the map? It should be 30 or more. If it is slow, the simple village comes back by itself | |
 | Tap "Simple village" and then "3D village". Do both look right? | |
 | Does the phone get warm, or does the battery drop fast, with the 3D village open for 5 minutes? | |
 | **Kakko song:** play it to the very end. Does the player go away and show "Well done", with no suggested videos? Tap the video title and the YouTube logo: do you stay on our page? | |
 | **Matra videos and Sameer's playlist:** the same with number 1 and number 9. Does the next video stay off? | |
 | Is the kite game smooth? | |
-| **My own story (new):** make a story. Does "Keep on the phone" save the picture? | |
-| **My English talk (new):** does an older child understand it without help, and speak for two minutes? | |
-| **Teach the phone (new):** draw two things as the page asks. Does the phone learn them? Does a child of about 10 understand what to do? | |
-| **My own game (new):** can a child of about 10 build a game and let a friend play it? | |
-| **Arrow puzzles (new, lesson "Steps in order"):** are the arrows easy to tap? | |
-| **Typing (new):** can the child find the Gujarati keyboard on this phone? The lesson says: tap the sign that looks like the Earth | |
-| **Cricket score (new):** use it in a real game outside. Can you see it in the sun? | |
-| **Turmeric, shadow, floating, paper bridge (new):** try each experiment once at home with a child. Does it work as the lesson says? | |
-| **Without internet (new).** Open the test site once with internet, wait until the Parents page says that everything is saved, then switch the internet off and close the browser. Open the site again. Do Home, a lesson and Help open? Do the outside links go away, and does the Read Along button say "open it from your phone"? | |
-| **Kite on the phone's screen (new).** Open the Parents page and follow "Keep it on this phone" (આ ફોનમાં રાખો). Does the kite come to the screen, and does the site open from it? On the test site its name says TEST | |
-| **The words in the phone's own menu (new).** Our three pictures say how to find "Add to Home screen" in Chrome. Which words does this phone show, in Gujarati or in English? Please send them to Claude, so our page says exactly the same | |
-| **Poster (new), only when the live site is open:** print one page. Can a cheap phone read the square from about one metre away? | |
+| **My own story:** make a story. Does "Keep on the phone" save the picture? | |
+| **My English talk:** does an older child understand it without help, and speak for two minutes? | |
+| **Teach the phone:** draw two things as the page asks. Does the phone learn them? Does a child of about 10 understand what to do? | |
+| **My own game:** can a child of about 10 build a game and let a friend play it? | |
+| **Arrow puzzles (lesson "Steps in order"):** are the arrows easy to tap? | |
+| **Typing:** can the child find the Gujarati keyboard on this phone? The lesson says: tap the sign that looks like the Earth | |
+| **Cricket score:** use it in a real game outside. Can you see it in the sun? | |
+| **Turmeric, shadow, floating, paper bridge:** try each experiment once at home with a child. Does it work as the lesson says? | |
+| **Without internet.** Open the test site once with internet, wait until the Parents page says that everything is saved, then switch the internet off and close the browser. Open the site again. Do Home, a lesson and Help open? Do the outside links go away, and does the Read Along button say "open it from your phone"? | |
+| **Kite on the phone's screen.** Open the Parents page and follow "Keep it on this phone" (આ ફોનમાં રાખો). Does the kite come to the screen, and does the site open from it? On the test site its name says TEST | |
+| **The words in the phone's own menu.** Our three pictures say how to find "Add to Home screen" in Chrome. Which words does this phone show, in Gujarati or in English? Please send them to Claude, so our page says exactly the same | |
+| **Poster, only when the live site is open:** print one page. Can a cheap phone read the square from about one metre away? | |
 
 **If a video does not go away at the end, tell Claude.** Then the videos leave the children's pages.
 
 ## 3. Phone calls from Palana, before launch
-Call from a phone in Palana, and write the date when it is answered.
+Call from a phone in Palana, and write the date when it is answered. Then tick it at the end of the page `check/`, so that "Ready to launch?" counts it.
 
 | Number | For | Answered on |
 |---|---|---|
@@ -265,7 +270,7 @@ Reading words: મગ, જગ, વન, રમ, રસ, નવ, દસ, મગર
 New reading words: અજગર (python), પગ (foot), વડ (banyan tree), છત (roof), પવન (wind), લસણ (garlic), બટન (button), નખ (nail), ઘર (house), મધ (honey), હરણ (deer), કમળ (lotus), જળ (water drop), ફળ (fruit), થડ (tree trunk), પાન (leaf), રિક્ષા (rickshaw), બિલાડી (cat), ગુલાબ (rose), દૂધ (milk), ખેતર (field), પૈસા (money), મોર (peacock), ચૌદ (fourteen), રંગ (colours), સૂરજ (sun), પાણી (water).
 
 ### Safety lessons: a teacher or health worker AND a Gujarati speaker
-Five lessons: **my body, my phone, teasing, when I am sad, and (new) spot a fake message.** On the page `check/`, part "Safety lessons", every line is shown in Gujarati and English, with a button to see the lesson with its pictures. The teacher or health worker types their own initials there and chooses "teacher" or "health worker". Please ask them:
+Five lessons: **my body, my phone, teasing, when I am sad, and spot a fake message.** On the page `check/`, part "Safety lessons", every line is shown in Gujarati and English, with a button to see the lesson with its pictures. The teacher or health worker types their own initials there and chooses "teacher" or "health worker". Please ask them:
 - [ ] Is each piece of advice right for a small child in Palana? Is any line frightening?
 - [ ] Is "Tell an adult you trust. If one adult does not listen, tell another" right for this village?
 - [ ] Is "Do not go to meet someone you met on the phone. Tell an adult." the right rule for all ages here?
@@ -274,12 +279,12 @@ Five lessons: **my body, my phone, teasing, when I am sad, and (new) spot a fake
 
 If one word or picture changes later, they must approve that lesson again.
 
-**Please also ask them about these (new).** They are not safety lessons, but they are about safety:
+**Please also ask them about these.** They are not safety lessons, but they are about safety:
 - [ ] **Balloon rocket** (Stage 4): "Do this with an adult. Keep balloons and broken pieces away from small children." Is that enough?
 - [ ] **Paper helicopter** (Make): "Ask an adult to help with the scissors." Is that enough?
 - [ ] **Shadows** (Stage 4): the child measures a shadow in the morning, at noon and in the evening, and then comes into the shade. Is this safe in the hot months, or should noon be left out?
 
-### Words in Phase 3 that need a careful look (new)
+### Words in Phase 3 that need a careful look
 - [ ] **For a science teacher:** are the short facts in the six science lessons right for a child, and well said in Gujarati? For example: turmeric turns red with soap and stays yellow with lemon; a base and an acid (બેઇઝ, ઍસિડ).
 - [ ] **For a teacher of Std 9 to 12:** are the three ways after Std 10 (Std 11 and 12, ITI, diploma) and the word for each one right for Gujarat today?
 - [ ] **Words from English:** Claude writes એઆઈ, ડેટા, પ્રોગ્રામ, મેસેજ, લિંક, કોડ, કીબોર્ડ in Gujarati letters, because people say them this way. Is that how people in Palana say them?

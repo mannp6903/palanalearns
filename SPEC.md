@@ -384,7 +384,7 @@ The 106 links that were in the file on 23 December 2026 start with `lastOpened: 
 
 The live build leaves out anything that fails, including its `/go/` page. Pages are sent with every outside link hidden, and the phone shows a link only after checking it, so if anything goes wrong no link shows. **The phone checks points 2 and 3 again** on every page with links and on `/go/` pages: when online it reads a small status file from our own site, and **until that answer is here no outside link shows**, because a page that was saved on the phone cannot know that a link has died. If the answer does not come, it is the same as without internet. For "today" it uses the latest of the phone's date, the build date and the date of the status file, so neither a phone clock set back nor a page that was saved long ago can keep old links alive. The status file also says when a link is not approved any more. When the phone is offline, outside links are hidden, except apps marked "works offline". Those stay on our page and say "open it from your phone", as long as the newest status file this phone has seen, or the page if it is newer, says that they are fine. A video that is already open keeps its Close button when the signal drops.
 
-**Every link check also rebuilds and republishes the site**, so a moved or dead link disappears for everyone at once, not at the next change. If the newest version cannot be built, the last good version is published again with the newest link results, links that the owner took out are hidden there too, and the job ends red so that somebody looks. The status file says which version is online. Before launch this applies only to the test site. Switching it on for the live site is one of the owner's own launch steps in Phase 5, and the live host must support it.
+**Every link check also rebuilds and republishes the site**, so a moved or dead link disappears for everyone at once, not at the next change. If the newest version cannot be built, the last good version is published again with the newest link results, links that the owner took out are hidden there too, and the job ends red so that somebody looks. The status file says which version is online, and if it is the test or the live site. Before launch this applies only to the test site. The same steps publish the live site as soon as the owner switches it on (section 18b). There, a link that the owner does not approve any more is hidden in an older version too.
 
 If a stage has no links left, its links area disappears and our own lessons carry on. The test build may show links that fail only point 4, with a "not approved yet" label. The check desk (test build only, never for children) also lists hidden links, so the helper can open them again.
 
@@ -405,7 +405,7 @@ If a stage has no links left, its links area disappears and our own lessons carr
 - YouTube answers normally even for removed videos, so those use YouTube's own oEmbed answer.
 - **India-only sites:** the 13 marked "Opened from India" and Infosys Springboard ("Opens only in some countries, India included"), 14 in all. A failed automatic check of these is always "could not check", never "dead", "moved" or "changed", because the file warns that a check from abroad may be wrong. Only the helper in Palana can mark them opened or not opened.
 - **The helper's result:** each mark has its own day and the address that was opened. A mark from last week counts for last week, never for today, and a mark for an older address does not count at all. "Opened" sets `lastOpened` to that day with `openedBy: palana`. "Not opened" hides the link at once. The owner pastes the helper's message into a Claude session. A script reads it, refuses anything it does not understand, and shows what changed. This is a check result, not an approval, so Claude may save it.
-- The checker runs on GitHub's computers, because the coding machine cannot open most of these sites. From Phase 4 it runs every Monday at about 6:47 in the morning in Palana. GitHub runs weekly jobs only from the main branch, and may pause them in a quiet project. On 24 December 2026 GitHub did not start a test of this timer within two hours, so it is not proven yet: **Phase 5 starts by looking if the run of Monday 28 December is there.** Until it is, the owner can press "Run workflow". If it stops, links hide themselves, which is the safe result. The report also lists every link that hides itself in the next 3 weeks unless a person opens it.
+- The checker runs on GitHub's computers, because the coding machine cannot open most of these sites. From Phase 4 it runs every Monday at about 6:47 in the morning in Palana. GitHub runs weekly jobs only from the main branch, and may pause them in a quiet project. On 24 December 2026 GitHub did not start a test of this timer within two hours, so it is not proven yet: Phase 5 was built on that same day, before the first Monday, so **the owner looks on Monday 28 December** (`docs/launch-checklist.md`, A10). Until a "Scheduled" run is there, the owner can press "Run workflow". If it stops, links hide themselves, which is the safe result. The report also lists every link that hides itself in the next 3 weeks unless a person opens it.
 
 ### YouTube
 - Playable inside our site: 2 kakko songs, the matra playlist and Sameer's playlist. Use `youtube-nocookie.com`, load only after a tap, never autoplay.
@@ -482,7 +482,7 @@ With audio for every part:
 
 - India's DPDP Act 2023 and Rules 2025: under 18 is a child, and tracking or targeted ads aimed at children are banned. A parent's checked consent is needed before using any child's data. The child rules take effect on 13 May 2027. So a later idea that needs any child's data is a "no" unless the owner decides otherwise with proper advice.
 - **We collect nothing.** No accounts, forms, cookies, ads, analytics or trackers. No name, age, phone number, photo, voice or location. No microphone or camera on our pages.
-- Like every website, the hosting company sees technical addresses of visitors. The site says this plainly on the Parents page. In Phase 5 we check that the live host adds no cookies.
+- Like every website, the hosting company sees technical addresses of visitors. The site says this plainly on the Parents page. After every publishing, a check opens every file on the host and looks for cookies and for anything that was added (section 18b).
 - No page contacts another website until the child taps something. No outside fonts, scripts, pictures or early connections.
 - Safety lessons tell the child: it is not your fault, tell an adult you trust, call 1098. They are written with a teacher or health worker.
 
@@ -509,7 +509,7 @@ With audio for every part:
 ```
 SPEC.md  CLAUDE.md
 .claude/         settings.json (blocks edits to approvals.json)
-docs/            palana-resources.md  review-list.md  audio-script.md
+docs/            palana-resources.md  review-list.md  audio-script.md  launch-checklist.md  test-copy.yml
 src/data/        resources.json  link-status.json  approvals.json  credits.json
 src/i18n/        gu.json  en.json
 src/lib/         progress, audio, link rules, starting game, day timer
@@ -519,9 +519,9 @@ src/three/       village
 src/pages/       pages for both languages
 public/audio/    gu/ and en/ recordings
 public/icons/    our kite for the phone's home screen
-scripts/         build rules, link checker, audio list, list of what is saved offline
+scripts/         build rules, link checker, audio list, list of what is saved offline, launch and host checks
 tests/           unit, build (live rules), browser, fixtures (pretend data)
-.github/workflows/  checks, link check, test site
+.github/workflows/  checks, link check, publishing
 ```
 
 **Room for later:** content is grouped by audience (`children` today). A new audience can be added as a new folder and map area without changing the children's pages.
@@ -536,6 +536,22 @@ tests/           unit, build (live rules), browser, fixtures (pretend data)
 - On the test site the number in the corner of the map is the frame speed, and `?3d=keep` at the end of the address shows 3D even when it is slow.
 - 3D stops drawing when it is not on the screen.
 - The map buttons are normal page buttons over the picture, so they work the same with and without 3D.
+
+## 18b. Launch (Phase 5)
+
+The steps for the owner are in `docs/launch-checklist.md`. Claude never deploys, publishes or buys.
+
+- **Live host: GitHub Pages**, the same as the test address. It is free, sends our files as they are, and publishes again after every link check, so a dead link is gone for everybody within minutes. A host or a "proxy" that adds counters, cookies or its own code to pages is not allowed.
+- **One switch, only for the owner:** the GitHub variable `PALANA_SITE`, with the word `test` or `live` (`src/lib/launch.ts`).
+  - No word: the test site on the free test address, as before.
+  - `live` is accepted only when `palanalearns.com` is the custom domain of the project, because the poster and the WhatsApp message lead there.
+  - With our own address and no word, **nothing is published**. So drafts can never replace the live site because a setting got lost. The word `test` is refused too while the live site is online.
+  - The live site is built only when every needed line is approved (section 13). If a newer version cannot be built, the last good live version stays, with the newest link results.
+- **After the launch the test site moves** to a second small project of the owner (`docs/test-copy.yml`). GitHub gives one address to each project, and drafts and the check desk must not stand on the live address.
+- **Changes after the launch:** everything on the main branch goes online by itself. So Claude works on a separate branch, the owner looks at it on the test copy (it can build any branch), and the owner merges it. New Gujarati lines still need approval first.
+- **"Ready to launch?"** (`scripts/launch-ready.ts`): a list on the page of every run on GitHub, counted from the real approvals. It says what must be done (every Gujarati line, no mistakes in the files, calls to 1098, 14416 and 1930, 112 confirmed at the police station) and what stays away without an approval (links, safety lessons, recordings, facts). It only reads.
+- **Host check** (`scripts/check-host.ts`): the build writes `files.json` with the fingerprint of every file. After every publishing the check opens every file on the address. It is red if one is missing or changed, if the host sets a cookie or adds a header that reports to somebody, if a lost address does not show our own page, or if http or www do not lead straight to the right address.
+- `files.json` is never saved on a phone.
 
 ## 19. Reuse and credits
 
@@ -567,6 +583,7 @@ Fix the cause of any failure, repeat until they pass, and show the output.
    - Nothing a child types, draws or chooses leaves the phone, and no page asks for the camera.
    - From Phase 2: all of it again with 3D off. From Phase 4: all of it again offline, on a phone that saved our pages and then lost the internet. Left out there are outside links, loading over the internet and the check desk, because they need the internet, and the tests of where things stand on the screen (every card fits, the speakers of every card), because it is the same page both ways. One more test opens every page of ours without internet and looks at its pictures, speakers, Help and language switch.
    - From Phase 4: a test reads the QR code from the colours on the screen and on paper, and the poster is exactly one A4 page.
+   - From Phase 5: the live site, built with pretend approvals: first lesson in 2 taps, every page opens with no mistake, no cookies, no other website and no sign of the test site, and it works without internet. The build stops if a button leads to a page that is not there. The host check is tried against pretend hosts that set a cookie, add a counter, lose a page or send the wrong one.
 4. **Lighthouse mobile, slow connection:** performance 90+, accessibility 95+. Home under 200 KB before 3D. Home is measured twice: as a new child sees it, and as a child who was here before sees it (map and daily plan).
 5. **Screenshots** of every page at 360px, in both languages. Look at them, compare with sections 5 and 6, list the differences, fix them.
 6. **A subagent** reviews the work against this file and the hard rules. It reports only gaps in correctness, child safety or requirements, not style.
@@ -600,4 +617,7 @@ Say in simple English what works and what does not yet. Update `docs/review-list
 | Phone date is wrong | Set forward: links may hide, lessons still work. Set back: the build date is used instead |
 | Many sites block automatic checks | They go on the helper's list. If the list is too long, the owner chooses which to keep |
 | A good site turns bad | The 35-day limit, the title-change warning, and easy removal in one file |
+| The web address runs out, and a stranger buys it | Automatic renewal, pay for several years, the address is verified on GitHub. The checklist asks every year |
+| The host adds cookies or its own code | The host check after every publishing goes red. The checklist says how to take the site down at once |
+| GitHub retires a tool that the workflow uses | It happened in September 2026 with Node 20, before our publishing steps had ever run. They now use the newer versions. If a run is red, the last version stays online |
 | GitHub cannot serve the test address | The owner can still open it on a computer on the same Wi-Fi |

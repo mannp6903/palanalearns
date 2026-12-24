@@ -15,7 +15,7 @@ const BIG = 200 * 1024;
  * so an old copy can never send a child to a link that has gone bad. The link results must always be new.
  */
 export function groupOf(file: string, size: number): keyof SavedList | null {
-  if (/^(status\.json|offline\.json|sw\.js|404\.html)$/.test(file) || /^(en\/)?(go|check)\//.test(file)) return null;
+  if (/^(status\.json|offline\.json|files\.json|sw\.js|404\.html)$/.test(file) || /^(en\/)?(go|check)\//.test(file)) return null;
   if (file.startsWith('audio/')) return /\.m4a$/.test(file) ? 'sound' : null;
   if (file.endsWith('.html')) return file.startsWith('en/') ? 'en' : 'gu';
   return size > BIG ? 'use' : 'shared';

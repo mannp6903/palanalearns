@@ -4,14 +4,15 @@ import { existsSync, globSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { relative, resolve } from 'node:path';
 import { helplineNumbers, RESOURCE_FILE, sourceProblems } from './check-rules.ts';
-import { checkPage, folderProblem } from '../src/lib/built-pages.ts';
+import { checkPage, folderProblem, missingPages } from '../src/lib/built-pages.ts';
 import { watchedVideos, type Status } from '../src/lib/link-rules.ts';
-import { neededLive, shownLinks, type Approvals, type Credit } from '../src/lib/rules.ts';
+import { shownLinks, type Approvals, type Credit } from '../src/lib/rules.ts';
 import type { Resource } from '../src/lib/resource-file.ts';
-import { fingerprint, gujaratiLines, recordingApproved } from '../src/lib/words.ts';
+import { fingerprint } from '../src/lib/words.ts';
 import { licenceParts } from '../src/lib/credits.ts';
 import { shareAddress } from '../src/lib/share.ts';
-import { SILENT } from './audio-script.ts';
+import { writeFileList } from './file-list.ts';
+import { recordings } from './launch-ready.ts';
 import { writeOffline } from './offline-list.ts';
 
 const mode = process.argv[2] === 'live' ? 'live' : 'test';
@@ -67,6 +68,9 @@ for (const file of pages) {
   bad.push(...checkPage(name, readFileSync(file, 'utf8'), { urls: desk ? new Set(list.map((r) => r.url)) : urls, numbers: helplineNumbers(readFileSync(RESOURCE_FILE, 'utf8')), words }));
 }
 for (const file of globSync(`${out}/**/*.{js,css,json,svg,webmanifest}`)) bad.push(...checkPage(relative(out, file), readFileSync(file, 'utf8').replace(/>[^<]*</g, '><'), { urls, numbers: new Set(), words }));
+// Every button of ours leads to a page that is really there. On the live site many things may be left out.
+const base = process.env.PALANA_BASE ?? '/';
+for (const f of pages) bad.push(...missingPages(relative(out, f), readFileSync(f, 'utf8'), base, (p) => existsSync(`${out}/${p}`)));
 // The 3D village must stay light: no file over 1 MB (SPEC section 18).
 for (const f of globSync(`${out}/**/*.{js,glb,gltf,bin}`)) if (statSync(f).size > 1024 * 1024) bad.push(`${relative(out, f)}: ${(statSync(f).size / 1024 / 1024).toFixed(2)} MB, the limit for one file is 1 MB`);
 if (mode === 'live') {
@@ -77,7 +81,6 @@ if (bad.length) stop(`${bad.length} problems in the finished pages`, [...new Set
 
 const zip = (f: string) => gzipSync(readFileSync(f)).length;
 const home = readFileSync(`${out}/index.html`, 'utf8');
-const base = process.env.PALANA_BASE ?? '/';
 const parts = [...new Set([...home.matchAll(/(?:src|href)="([^"]+\.(?:js|css|svg))"/g)].map((m) => `${out}/${m[1].slice(base.length)}`))].filter(existsSync);
 const follow = parts.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/from"\.\/([^"]+\.js)"|import"\.\/([^"]+\.js)"/g)].map((m) => f.replace(/[^/]+$/, '') + (m[1] ?? m[2])));
 const kb = [`${out}/index.html`, ...new Set([...parts, ...follow])].reduce((s, f) => s + zip(f), 0) / 1024;
@@ -88,8 +91,8 @@ console.log(`Without internet: ${saved.files} files are saved on the phone, ${(s
 if (saved.bytes > MOST_SAVED * 1024 * 1024) stop('Too much to save on a phone', [`${(saved.bytes / 1024 / 1024).toFixed(1)} MB`]);
 if (kb > 200) stop('Home is too heavy', [`${kb.toFixed(1)} KB`]);
 if (mode === 'live') {
-  const need = gujaratiLines(read('src/i18n/gu.json'), read('src/i18n/en.json')).filter(([k]) => !SILENT.test(k) && neededLive(k, shown, approvals));
-  const have = need.filter(([k, text]) => existsSync(`public/audio/gu/${k}.m4a`) && recordingApproved(approvals.recordings[`gu/${k}`], text, fingerprint(readFileSync(`public/audio/gu/${k}.m4a`))));
-  console.log(`Gujarati recordings approved for the live site: ${have.length} of ${need.length}. Without them, a phone with no Gujarati voice stays silent`);
+  const rec = recordings(both[0], both[1], shown, approvals);
+  console.log(`Gujarati recordings approved for the live site: ${rec.have} of ${rec.of}. Without them, a phone with no Gujarati voice stays silent`);
 }
+writeFileList(out, mode); // the last file of all: with it, scripts/check-host.ts sees if a host changes anything
 console.log(`Ready in ${out}/ (${(globSync(`${out}/**/*`).filter((f) => statSync(f).isFile()).reduce((s, f) => s + statSync(f).size, 0) / 1024 / 1024).toFixed(2)} MB)`);

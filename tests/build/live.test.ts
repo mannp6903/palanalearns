@@ -37,6 +37,9 @@ test('live builds', { concurrency: 2 }, async (t) => {
       const all = pages(r.dir); assert.ok(all.length > 60);
       for (const { f, html } of all) { assert.doesNotMatch(html, /class="ribbon"|class="pending"|noindex/, f); }
       assert.ok(existsSync(`${r.dir}/go/${STORY}/index.html`));
+      // The list for the host check says that this is the live site, and holds every file.
+      const files = JSON.parse(readFileSync(`${r.dir}/files.json`, 'utf8')) as { site: string; files: Record<string, string> }; assert.equal(files.site, 'live'); assert.ok(files.files['sw.js'] && files.files['offline.json'] && files.files['en/index.html']);
+      assert.equal(JSON.parse(readFileSync(`${r.dir}/status.json`, 'utf8')).site, 'live');
       assert.match(readFileSync(`${r.dir}/parents/index.html`, 'utf8'), /50,000/);
       assert.match(r.text, /Gujarati recordings approved for the live site: 0 of \d+/);
       // Poster, WhatsApp and home screen: the live address, and no word of the test site.
@@ -50,7 +53,7 @@ test('live builds', { concurrency: 2 }, async (t) => {
       assert.deepEqual([...list.matchAll(/data-video="([^"]+)"/g)].map((m) => m[1]), ['https://www.youtube-nocookie.com/embed/aaaaaaaaaaa']);
     }),
     t.test('a link the owner did not approve, or approved with another address, is nowhere on the live site', async () => {
-      const a = everythingApproved(); delete a.links[STORY]; delete a.links['indian-sign-language-centre']; a.links['read-along-by-google-app'].approvedUrl = 'https://old.example/'; a.facts = {};
+      const a = everythingApproved(); delete a.links[STORY]; delete a.links['indian-sign-language-centre']; a.links['read-along-by-google-app'].approvedUrl = `x${a.links['read-along-by-google-app'].approvedUrl}`; a.facts = {}; // the quick way in docs/launch-checklist.md
       const r = await build('some', { PALANA_APPROVALS: save(a) });
       assert.equal(r.code, 0, r.text);
       for (const id of [STORY, 'read-along-by-google-app']) {

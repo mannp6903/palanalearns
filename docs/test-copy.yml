@@ -1,0 +1,43 @@
+# The TEST site on an address of its own, after the live site has taken the address of the main project.
+# This file does nothing here. The owner copies it into a second, empty project on GitHub:
+# docs/launch-checklist.md, step B5, says how.
+# It takes the newest version of the main project (or of one branch, to try a change before the children get it), builds the TEST site (with the check desk) and publishes it.
+# It has no timer: press "Run workflow" before the helper in Palana starts the monthly check.
+name: Test site
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Leave this empty. Or type the name of a branch, to try a change first
+        required: false
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: test-site
+jobs:
+  build:
+    name: Build the test site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { repository: '${{ github.repository_owner }}/palanalearns', ref: '${{ inputs.branch }}' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci
+      - env:
+          PALANA_BASE: /${{ github.event.repository.name }}/
+        run: PALANA_VERSION="$(git rev-parse HEAD)" npm run build:test
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+  publish:
+    name: Put it on the test address
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -49,7 +49,7 @@ const recordings = (['gu', 'en'] as const).flatMap((l) => (existsSync(`public/au
   <h3>{t(lang, 'desk.facts')}</h3>
   <ul class="list">{factIds.map((id) => <li><label class="tick"><input type="checkbox" data-tick="facts" data-id={id} data-value="{}" /><span>{t(lang, `fact.${id}.text`)}</span></label></li>)}</ul>
   <h3>{t(lang, 'desk.calls')}</h3>
-  <ul class="list">{HELPLINES.map((h) => <li><label class="tick"><input type="checkbox" data-tick="helplines" data-id={h.number} data-value="{}" /><span><b>{h.number}</b> {t(lang, h.key)}</span></label></li>)}</ul>
+  <ul class="list">{HELPLINES.map((h) => <li><label class="tick"><input type="checkbox" data-tick="helplines" data-id={h.number} data-value="{}" /><span><b>{h.number}</b> {t(lang, h.key)}{h.number === '112' && <span class="small">{t(lang, 'desk.police')}</span>}</span></label></li>)}</ul>
   <h3>{t(lang, 'desk.recordings')}</h3>
   {recordings.length ? <ul class="list">{recordings.map((r) => <li><label class="tick"><input type="checkbox" data-tick="recordings" data-id={r.id} data-value={JSON.stringify({ approvedText: r.text, approvedFile: r.file })} /><span>{r.id}: {r.text}</span></label></li>)}</ul> : <p>{t(lang, 'desk.none')}</p>}
   <h3>{t(lang, 'desk.safety')}</h3><p>{t(lang, 'desk.safety.how')}</p>

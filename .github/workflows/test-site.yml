@@ -1,7 +1,10 @@
 name: Links and test site
 # 1. Opens every link (every Monday, when you press "Run workflow", or when the link list or the checker changed) and saves the result.
-# 2. Builds the TEST site and puts it on the test address, but only after the owner has switched GitHub Pages on.
-# So a link that moved or died disappears from the site by itself. It never touches the real web address.
+# 2. Builds the site and publishes it, but only after the owner has switched GitHub Pages on.
+#    So a link that moved or died disappears from the site by itself.
+# 3. Opens every file on the address, to see that the host adds no cookies and changes nothing.
+# Which site? The TEST site, until the owner sets the variable PALANA_SITE to "live" (docs/launch-checklist.md).
+# Only the owner does that. The live site is built only when every line that it needs is approved.
 # If GitHub ever stops the timer (it may, when nobody works on a project for 60 days), the links hide themselves after 35 days.
 on:
   schedule:
@@ -49,7 +52,7 @@ jobs:
           git pull --rebase origin "$BRANCH"
           git push origin "HEAD:$BRANCH"
   site:
-    name: Build and publish the test site
+    name: Build the site
     needs: links
     runs-on: ubuntu-latest
     permissions:
@@ -65,29 +68,43 @@ jobs:
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: What is still missing for the launch? The list is on the page of this run
+        continue-on-error: true # only a list. A mistake in the approvals must not stop bad links from disappearing
+        run: node scripts/launch-ready.ts >> "$GITHUB_STEP_SUMMARY"
+      - id: which
+        name: Which site belongs on the address, test or live?
+        env:
+          WORD: ${{ vars.PALANA_SITE }}
+        run: |
+          # "Not found" means that the owner has not switched it on. Any other mistake stops here, so nobody thinks that all is well.
+          if ! gh api "repos/$REPO/pages" > "$RUNNER_TEMP/pages.json" 2> "$RUNNER_TEMP/why.txt"; then
+            grep -q 'HTTP 404' "$RUNNER_TEMP/why.txt" || { cat "$RUNNER_TEMP/why.txt"; exit 1; }
+            echo null > "$RUNNER_TEMP/pages.json"
+          fi
+          node scripts/which-site.ts "$RUNNER_TEMP/pages.json"
       - id: build
         name: Build. If the newest version cannot be built, use the last good one with the newest link results
+        env:
+          PALANA_SITE_MODE: ${{ steps.which.outputs.mode }}
+          PALANA_BASE: ${{ steps.which.outputs.base }}
+          LAST_GOOD: ${{ steps.which.outputs.last_good }}
         run: |
-          # The site itself says which version it is, also when it is an older one that was published again.
-          address=$(gh api "repos/$REPO/pages" --jq '.html_url // empty' 2>/dev/null || true)
-          [ -z "$address" ] || LAST_GOOD=$(curl -fsS --max-time 20 "${address%/}/status.json" | jq -r '.version // empty' || true)
-          export LAST_GOOD PALANA_BASE="/${REPO#*/}/"
           bash scripts/build-or-last-good.sh
-      - id: pages
-        name: Has the owner switched the test address on?
-        run: |
-          if [ "$(gh api "repos/$REPO/pages" --jq .build_type 2>/dev/null)" = workflow ]; then echo "on=1" >> "$GITHUB_OUTPUT"
-          else echo "::notice::The test address is not switched on yet. Settings, Pages, Source: GitHub Actions."; fi
-      - if: steps.pages.outputs.on
-        uses: actions/upload-pages-artifact@v4
+          echo "list=$(sha256sum dist/files.json | cut -c1-32)" >> "$GITHUB_OUTPUT"
+      - if: steps.which.outputs.address
+        uses: actions/upload-pages-artifact@v5
         with: { path: dist }
+      - if: false # only for one run: GitHub loads it here, which proves that this version exists
+        uses: actions/deploy-pages@v5
     outputs:
-      on: ${{ steps.pages.outputs.on }}
+      address: ${{ steps.which.outputs.address }}
+      mode: ${{ steps.which.outputs.mode }}
+      list: ${{ steps.build.outputs.list }}
       fallback: ${{ steps.build.outputs.fallback }}
   publish:
-    name: Put it on the test address
+    name: Put it on the address
     needs: site
-    if: needs.site.outputs.on
+    if: needs.site.outputs.address
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -97,11 +114,25 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+  host:
+    name: Does the host send exactly our files, and no cookies?
+    needs: [site, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: '${{ github.ref_name }}' }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: node scripts/check-host.ts "$ADDRESS"
+        env:
+          ADDRESS: ${{ needs.site.outputs.address }}
+          EXPECT: ${{ needs.site.outputs.list }}
+          EXPECT_SITE: ${{ needs.site.outputs.mode }}
   say-so:
     name: The newest version could not be built
     needs: [site, publish]
     if: always() && needs.site.outputs.fallback
     runs-on: ubuntu-latest
     steps:
-      - run: echo "::error::An older version of the test site is online, because the newest one could not be built. See the job 'Build and publish the test site'."; exit 1
+      - run: echo "::error::An older version of the site is online, because the newest one could not be built. See the job 'Build the site'."; exit 1

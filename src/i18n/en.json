@@ -1429,7 +1429,7 @@
  "desk.need": "First write your initials and the date.",
  "desk.done": "Approved",
  "desk.status": "Last opened",
- "desk.calls": "Called from Palana and answered (never test-call 112)",
+ "desk.calls": "Called from Palana and answered",
  "desk.safety": "Safety lessons",
  "desk.changed": "This page has changed. Look at it again before you tick it. It is now called:",
  "desk.paste": "First open approvals.json on GitHub, copy everything in it, and paste it here.",
@@ -1439,5 +1439,6 @@
  "desk.safety.teacher": "Teacher",
  "desk.safety.health": "Health worker",
  "desk.safety.need": "First write the initials of the teacher or health worker and choose their work.",
- "desk.safety.see": "Look at the lesson"
+ "desk.safety.see": "Look at the lesson",
+ "desk.police": "No test call! Confirmed by asking at the local police station"
 }

@@ -100,9 +100,9 @@ export function clearChanged(old: Status, approval: LinkApproval | undefined): S
   return { ...keep, ...(worst ? { bad: rest } : {}), result: worst ?? 'could-not-check', title: newTitle, note: '' };
 }
 
-/** For the last good version of the site: a link that the owner took out of the resource file is hidden there too. */
+/** For the last good version of the site: a link that the owner took out is hidden there too. */
 export function hideRemoved(status: Record<string, Status>, rows: { id: string; url: string }[]): Record<string, Status> {
-  return Object.fromEntries(Object.entries(status).map(([id, s]) => [id, rows.some((r) => r.id === id && r.url === s.checkedUrl) ? s : { ...s, result: 'dead' as const, note: 'No longer in the resource file' }]));
+  return Object.fromEntries(Object.entries(status).map(([id, s]) => [id, rows.some((r) => r.id === id && r.url === s.checkedUrl) ? s : { ...s, result: 'dead' as const, note: 'Taken out by the owner' }]));
 }
 
 // Words that say nothing about whose page it is.

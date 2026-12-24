@@ -67,7 +67,7 @@ test('everything that reaches the phone and is not ours is on the Thanks page', 
 test('the link check runs every week by itself, saves the result and builds the site again', () => {
   const y = read('.github/workflows/test-site.yml'), cron = /- cron: '([^']+)'/.exec(y)![1].split(' ');
   assert.equal(cron.length, 5); assert.match(cron[4], /^[0-6]$/); assert.deepEqual(cron.slice(2, 4), ['*', '*']);
-  assert.match(y, /"\$EVENT" = schedule/); assert.match(y, /if: github\.event_name == 'schedule' \|\| /, 'GitHub may tell a timer nothing about the project'); assert.match(y, /PALANA_BASE="\/\$\{REPO#\*\/\}\/"/); assert.match(y, /check-links\.ts --write/); assert.match(y, /needs: links/); assert.match(y, /build-or-last-good\.sh/);
+  assert.match(y, /"\$EVENT" = schedule/); assert.match(y, /if: github\.event_name == 'schedule' \|\| /, 'GitHub may tell a timer nothing about the project'); assert.match(y, /check-links\.ts --write/); assert.match(y, /needs: links/); assert.match(y, /build-or-last-good\.sh/);
 });
 test('days left: a link that nobody opens again hides itself after 35 days', () => {
   const s = (x: Partial<Status>): Status => ({ checkedUrl: 'u', lastOpened: '2026-12-23', openedBy: 'auto', lastTried: null, result: 'ok', title: null, note: '', ...x });
