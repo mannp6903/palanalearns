@@ -1,49 +1,74 @@
 @import './places.css';
-.home main { padding: 0; }
-.home h1 { text-align: center; font-size: 30px; }
-.sky { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; min-height: 380px; padding: 0 16px; }
-.hello { font-size: 22px; font-weight: 600; }
-.kite-place { --up: 0; position: relative; margin: auto 0; width: 236px; transform: translateY(calc((.5 - var(--up)) * 34px)); }
-.kite-button { display: block; position: relative; border-radius: 50%; }
+/* Home is one picture of the village. The top buttons lie on its sky, so the picture begins behind them.
+   --h is the height of the picture. Everything on it stands at a part of this height (src/three/view.ts). */
+.home { --h: clamp(600px, min(100vh, 206vw), 760px); --h: clamp(600px, min(100svh, 206vw), 760px); display: grid; grid-template: auto auto 1fr auto / minmax(0, 1fr); max-width: none; background: var(--field); }
+.home .ribbon { grid-area: 1 / 1; } .home .top { grid-area: 2 / 1; z-index: 3; }
+.home main { grid-area: 2 / 1 / 4 / 1; padding: 0; } .home .foot { grid-area: 4 / 1; }
+.hero { isolation: isolate; position: relative; height: var(--h); overflow: hidden; background: linear-gradient(#8DCEF1, #C5E9F7 37%, #F6F6E6 62%, #7CC05A 62%); }
+.still img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50%); }
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.title { position: absolute; left: 0; right: 0; top: 84px; text-align: center; padding: 0 12px; }
+.home h1 { font-size: 27px; line-height: 1.2; }
+.hello { font-size: 20px; line-height: 1.4; font-weight: 600; }
+@media (max-width: 699px) and (max-height: 719px) { .hello { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+/* The kite: the one big button */
+.kite-place { --up: .5; --part: var(--fresh); --y: var(--tfy); --s: var(--tfs); --k: calc(var(--h) * var(--part)); position: absolute; left: 50%; top: calc((var(--y) - (var(--up) - .5) * var(--rise)) * var(--h)); }
+.known .kite-place { --part: var(--known); --y: var(--tky); --s: var(--tks); }
+.kite-button { z-index: 3; position: absolute; display: block; width: calc(var(--k) * 1.0714); left: calc(var(--k) * -.5357); top: calc(var(--k) * -.5446); border-radius: 50% 50% 40% 40%; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.kite-turn { display: block; transform-origin: 50% 37%; }
 .kite-button .kite { display: block; width: 100%; height: auto; }
-.kite-button:active { transform: scale(.96); }
-.kite-face { position: absolute; left: 0; right: 0; top: 19%; height: 44%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--white); }
-.kite-face .pic { width: 74px; }
-.kite-face b { font-size: 32px; line-height: 1.2; font-weight: 800; }
-.kite-face .kite-letter { font-size: 88px; line-height: 1.05; }
-.kite-say { position: absolute; right: -4px; bottom: 62px; width: 60px; height: 60px; padding: 13px; }
-.kite-string { position: absolute; inset: 0; width: 100%; height: calc(100% + 104px); pointer-events: none; }
-.flyer { position: absolute; left: calc(51% - 74px); bottom: -132px; width: 80px; height: 80px; z-index: 1; }
-.spool { position: absolute; left: calc(51% - 26px); bottom: -146px; width: 52px; z-index: 1; }
+.kite-button:active .kite-face { transform: scale(.95); }
+.kite-face { position: absolute; left: 0; right: 0; top: 16%; height: 46%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--white); }
+.kite-face .pic { width: calc(var(--k) * .33); }
+.kite-face b { font-size: calc(var(--k) * .145); line-height: 1.2; font-weight: 800; }
+.kite-face .kite-letter { font-size: calc(var(--k) * .39); line-height: 1.05; }
+.kite-pic { display: block; width: calc(var(--k) * .4); height: calc(var(--k) * .4); padding: calc(var(--k) * .045); background: var(--white); border-radius: 50%; }
+.kite-say { z-index: 3; position: absolute; left: calc(var(--k) * .34); top: calc(var(--k) * .24); width: 60px; height: 60px; padding: 13px; }
+.kite-string { position: absolute; left: -20px; top: 0; width: 40px; height: calc(var(--s) * var(--h)); pointer-events: none; }
+.flyer, .spool { z-index: 1; position: absolute; left: calc(50% + var(--tx) * var(--h)); top: calc(var(--ty) * var(--h) - 76px); width: 80px; height: 80px; margin-left: -40px; }
+.spool { width: 52px; height: 52px; margin-left: -26px; top: calc(var(--ty) * var(--h) - 48px); }
 .flyer img { display: block; width: 100%; height: 100%; }
 .flyer:empty { display: none; }
-.ground { height: 170px; }
-.village { display: block; width: 100%; height: 100%; }
-.places { background: var(--field); padding: 4px 16px 20px; }
-.home .foot { background: var(--field); color: var(--white); }
-.kite-pic { display: block; width: 78px; height: 78px; padding: 8px; background: var(--white); border-radius: 50%; }
-/* First visit: only the big kite. Later: the map and today. */
-html:not(.known) :is([data-back], [data-step=next]), .known :is([data-new], [data-step=new]) { display: none !important; }
-.known .kite-place { width: 186px; margin: 0 0 -26px; transform: translateY(calc((.5 - var(--up)) * 24px)); z-index: 2; }
-.known .sky { min-height: 0; flex: none; }
-.known .kite-face b { font-size: 26px; } .known .kite-face .kite-letter { font-size: 70px; }
-.known .kite-pic { width: 70px; height: 70px; }
-.known .kite-say { bottom: 44px; }
 
-/* The map */
-.map { position: relative; height: 344px; }
-.map .map-ground { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The land in 3D starts a little higher, so the hills stand in the sky */
-.map-3d { position: absolute; left: 0; top: -56px; width: 100%; height: calc(100% + 56px); pointer-events: none; }
-.map-string { position: absolute; left: 0; top: -14px; width: 100%; height: calc(100% + 14px); pointer-events: none; }
-.map .flyer { left: 50%; margin-left: -36px; top: 134px; bottom: auto; width: 72px; height: 72px; }
-.at-school { left: 6px; top: 10px; } .at-lake { right: 6px; top: 10px; }
-.at-home { left: 6px; bottom: 8px; } .at-bus { right: 6px; bottom: 8px; }
-.in-3d .place-pic { visibility: hidden; } .in-3d .map-ground { visibility: hidden; }
-.map-switch { background: var(--field); padding: 12px 16px 4px; }
+/* The places: the picture shows the houses, the page only their names. The button reaches over the whole house. */
+.hero .place { --wide: min(46vw, calc(var(--h) * .28)); --x: var(--tx); z-index: 2; left: clamp(calc(var(--wide) / 2 + 6px), calc(50% + var(--x) * var(--h)), calc(100% - var(--wide) / 2 - 6px)); top: calc(var(--ty) * var(--h) + 30px); width: var(--wide); transform: translate(-50%, -100%); transition: opacity .3s; justify-content: center; align-items: center; }
+.hero .place-main { position: static; flex: none; max-width: calc(100% - 52px); min-height: 48px; align-content: center; }
+.hero .place-main::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--h) * .19); }
+.hero .place-word { min-height: 48px; margin: 0; padding: 7px 12px 5px; border-radius: 16px; line-height: 1.25; display: grid; align-items: center; }
+.hero .place .say { position: relative; flex: none; }
+.hero .place-cloud { top: auto; bottom: calc(var(--h) * .07); left: 50%; width: 56%; margin-left: -28%; }
+.hero .place-main:active { transform: none; } .hero .place-main:active .place-word { transform: translateY(3px); }
+.flying .place { opacity: 0; } .flying .kite-place { opacity: 0; transition: opacity .3s; }
+.frames { position: absolute; left: 4px; bottom: 0; font-size: 18px; background: var(--white); border-radius: 8px; padding: 0 6px; }
+/* In 3D the scene draws the kite, the string, the animal and the clouds itself. */
+.in-3d :is(.kite, .kite-string, .flyer, .spool, .place-cloud) { visibility: hidden; }
+.in-3d .scene { animation: come .7s ease-out; } @keyframes come { from { opacity: 0; } }
+.in-3d .kite-button { cursor: grab; }
+
+
+.map-switch { padding: 14px 16px 4px; }
 .map-switch .btn { min-height: 52px; font-size: 18px; padding: 4px 14px; }
-.frames { position: absolute; left: 4px; top: 0; font-size: 18px; background: var(--white); border-radius: 8px; padding: 0 6px; }
+.places { padding: 12px 16px 20px; }
+.home .foot { background: var(--field); color: var(--white); }
+/* First visit: only the big kite. Later: the places and today. */
+html:not(.known) [data-back], .known [data-new] { display: none !important; }
+/* On a phone the title makes room for the kite once a child knows the site. It is still there for a screen reader. */
+.known .home h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* From 700px on: the wide picture fills the window (WIDE_FROM in src/three/view.ts) */
+@media (min-width: 700px) {
+  .home { --h: max(clamp(520px, min(62vw, 100vh), 1440px), 36vw); --h: max(clamp(520px, min(62vw, 100svh), 1440px), 36vw); }
+  .hero { background: linear-gradient(#8DCEF1, #C5E9F7 30%, #F6F6E6 50%, #7CC05A 50%); }
+  .home .top { justify-content: end; grid-auto-columns: minmax(104px, max-content); padding: 14px 28px 4px; }
+  .title { left: 32px; right: auto; top: 26px; text-align: left; padding: 0; }
+  .home h1, .known .home h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: clamp(32px, 3.4vw, 54px); font-weight: 800; }
+  .hello { font-size: clamp(20px, 1.8vw, 28px); }
+  .kite-place { --y: var(--wfy); --s: var(--wfs); } .known .kite-place { --y: var(--wky); --s: var(--wks); }
+  .flyer, .spool { left: calc(50% + var(--wx) * var(--h)); } .flyer { top: calc(var(--wy) * var(--h) - 82px); } .spool { top: calc(var(--wy) * var(--h) - 48px); }
+  .hero .place { --x: var(--wx); --wide: max(calc(var(--h) * .33), 220px); top: calc(var(--wy) * var(--h) + 32px); } .hero .place-main::before { height: calc(var(--h) * .24); }
+  .hero .place-word { font-size: clamp(18px, 1.6vw, 24px); padding: 7px 16px 5px; }
+}
 /* Today */
 .today .lead { margin-top: 10px; color: var(--white); }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -54,7 +79,17 @@ html:not(.known) :is([data-back], [data-step=next]), .known :is([data-new], [dat
 .panel { background: var(--white); border-radius: 20px; border-bottom: 5px solid var(--line); padding: 14px 12px; margin-top: 10px; display: grid; gap: 12px; }
 .panel .ask p { font-size: 22px; }
 .all-done { background: var(--marigold); border-radius: 20px; padding: 10px 12px; margin-top: 10px; } .all-done > .pic { width: 44px; flex: none; } .all-done p { font-size: 20px; }
+/* Under the village, on a computer: today's three things on the left, the other ways beside them. */
+@media (min-width: 700px) { .home .places { width: 100%; max-width: 680px; margin: 0 auto; padding-top: 28px; } }
+@media (min-width: 900px) {
+  .home .places { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 18px 44px; align-content: start; max-width: 1240px; padding: 44px 40px 56px; }
+  .places > * { grid-column: 2; margin: 0; } .places > .today { grid-column: 1; grid-row: 1 / span 5; display: flex; flex-direction: column; }
+  .today .lead { margin: 0 0 16px; } .today h2 { font-size: 34px; }
+  .three { flex: 1; gap: 18px; } .three .tile { padding-bottom: 20px; } .three .tile-main { gap: 10px; padding: 26px 8px 12px; } .three .tile-main > .pic { width: 96px; } .three .word { font-size: 26px; } .three .tick { width: 44px; right: 8px; top: 8px; }
+  .panel { padding: 22px; margin-top: 18px; } .panel .ask p { font-size: 26px; }
+  .home .map-switch { justify-content: end; width: 100%; max-width: 1240px; margin: 0 auto; padding: 20px 40px 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
-  .kite-button .kite { animation: sway 5s ease-in-out infinite; transform-origin: 50% 90%; }
+  .hero:not(.in-3d) .kite-turn { animation: sway 5s ease-in-out infinite; }
   @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 }

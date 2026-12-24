@@ -1,29 +1,53 @@
 ---
-// The village map on Home: four places, one for each stage. The places are ordinary page buttons over the picture,
-// so they work the same with and without 3D (src/three/village.ts draws behind them).
+// The village on Home: one picture of sky, kite, places and road. A still picture stands there first. On a phone or computer
+// that can do it, the same village comes to life in 3D on top of it (src/client/village.ts, src/three/village.ts).
+// Names, speakers and the kite are ordinary page buttons, so everything works the same without 3D.
+// Where they stand comes from src/three/view.ts. All places are parts of the picture's height (--h in home.css).
+import Kite from './Kite.astro';
 import Pic from './Pic.astro';
 import Say from './Say.astro';
-import { href, t } from '../lib/site.ts';
+import { asset, href, t } from '../lib/site.ts';
 import type { Lang } from '../lib/words.ts';
+import { KITE, MAP_PLACES, project, RISE, VIEWS, type Point } from '../three/view.ts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const places = [
-  { id: 'school', stage: 1 }, { id: 'lake', stage: 2 },
-  { id: 'home', stage: 0 }, { id: 'bus', stage: 3 },
-];
+const stages = { school: 1, lake: 2, home: 0, bus: 3 } as const;
+const n = (v: number) => String(Math.round(v * 1e4) / 1e4);
+/** The spot for the tall picture (phone) and for the wide one (computer). */
+const spot = (at: (shape: 'tall' | 'wide') => Point) => { const a = project('tall', at('tall')), b = project('wide', at('wide')); return `--tx:${n(a.x)};--ty:${n(a.y)};--wx:${n(b.x)};--wy:${n(b.y)}`; };
+/** The kite, its string down to the child, and its size: `f` for a new child (the kite is the one big button), `k` for a child who was here before. */
+const kite = (['tall', 'wide'] as const).flatMap((s) => (['fresh', 'known'] as const).map((who) => {
+  const { kite: [x, y, z], child: hand } = VIEWS[s].spots, name = `--${s[0]}${who[0]}`, top = project(s, [x, y - KITE[who].drop, z]);
+  return `${name}y:${n(top.y)};${name}s:${n(project(s, [hand[0], 0.9, hand[2]]).y - top.y)}`;
+})).concat(`--fresh:${KITE.fresh.wide};--known:${KITE.known.wide};--rise:${n(RISE * project('tall', VIEWS.tall.spots.kite).size)}`).join(';');
+const child = spot((s) => VIEWS[s].spots.child);
 ---
-<div class="map" data-map>
-  <Pic name="map" class="map-ground" />
-  <canvas class="map-3d" data-village hidden aria-hidden="true"></canvas>
-  <svg class="map-string" viewBox="0 0 360 340" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M180 0Q196 84 186 158" fill="none" stroke="#14274A" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
-  <span class="flyer" data-face></span>
-  {places.map(({ id, stage }) => <div class={`place at-${id}`} data-place={stage}>
-    <a class="place-main" href={href(lang, `stage/${stage}/`)}><Pic name={`p-${id}`} class="place-pic" /><span class="place-cloud"><Pic name="i-clouds" /></span><span class="place-word">{t(lang, `map.${id}`)}</span></a>
+<div class="hero" data-map data-file={asset('village/')}>
+  <picture class="still">
+    <source media="(min-width: 700px)" srcset={asset('village/still-wide.webp')} width="2688" height="960" />
+    <source media="(min-width: 481px)" srcset={asset('village/still-tall.webp')} width="1416" height="1200" />
+    <img src={asset('village/still-phone.webp')} width="960" height="1200" alt="" fetchpriority="high" />
+  </picture>
+  <canvas class="scene" data-village hidden aria-hidden="true"></canvas>
+  <div class="title"><h1>{t(lang, 'site.name')}</h1><p class="hello" data-new>{t(lang, 'home.hello')}</p></div>
+  <span class="flyer" data-face style={child}></span>
+  <span class="spool" data-new style={child}><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 6v48" stroke="#8A5A34" stroke-width="7" stroke-linecap="round"/><path d="M14 16h32v28H14z" fill="#FFB81C"/><path d="M14 23h32M14 30h32M14 37h32" stroke="#14274A" stroke-width="2"/><path d="M10 13h40v6H10zM10 41h40v6H10z" fill="#C4125F"/></svg></span>
+  <div class="kite-place" data-kite style={kite}>
+    <svg class="kite-string" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M20 0Q50 52 34 100" fill="none" stroke="#14274A" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
+    <a class="kite-button" href={`${href(lang, 'animals/')}#go`} data-main draggable="false"><span class="kite-turn" data-turn><Kite />
+      <span class="kite-face" data-new><Pic name="i-play" /><b>{t(lang, 'home.play')}</b></span>
+      <span class="kite-face" data-back><b class="kite-letter" lang="gu" data-kite-letter hidden></b><img class="kite-pic" data-kite-pic alt="" width="74" height="74" draggable="false" hidden /><b>{t(lang, 'home.go')}</b></span>
+    </span></a>
+    <div data-new><Say lang={lang} keys={['home.hello', 'home.play']} class="kite-say" /></div>
+    <div data-back><Say lang={lang} keys={['home.go']} class="kite-say" /></div>
+  </div>
+  {MAP_PLACES.map((id) => <div class={`place at-${id}`} data-back data-place={stages[id]} data-spot={id} style={spot((s) => VIEWS[s].spots[id])}>
+    <a class="place-main" href={href(lang, `stage/${stages[id]}/`)} draggable="false"><span class="place-cloud"><Pic name="i-clouds" /></span><span class="place-word">{t(lang, `map.${id}`)}</span></a>
     <Say lang={lang} keys={[`map.${id}`]} />
   </div>)}
   <span class="frames" data-frames hidden></span>
 </div>
-<div class="map-switch pair" data-switch-3d hidden>
+<div class="map-switch pair" data-back data-switch-3d hidden>
   <button type="button" class="btn small" data-to-3d><Pic name="i-3d" /><span>{t(lang, 'map.3d')}</span></button>
   <button type="button" class="btn small" data-to-2d hidden><Pic name="i-2d" /><span>{t(lang, 'map.2d')}</span></button>
   <span data-say-3d><Say lang={lang} keys={['map.3d']} /></span><span data-say-2d hidden><Say lang={lang} keys={['map.2d']} /></span>

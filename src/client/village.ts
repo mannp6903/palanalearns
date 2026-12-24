@@ -1,15 +1,18 @@
-// Decides whether this phone gets the 3D village, watches its speed, and switches back to the 2D map when it is too slow.
-// The page works the same without it: the map buttons are ordinary page buttons (src/components/Map.astro).
-import { get3d, set3d } from './store.ts';
-import type { Place, Village } from '../three/village.ts';
+// Decides whether this phone or computer gets the 3D village, watches its speed, and goes back to the still picture when it is too slow.
+// The page works the same without it: the kite and the places are ordinary page buttons (src/components/Map.astro).
+import { height } from '../lib/path.ts';
+import { shapeFor, type MapPlace, type Shape } from '../three/view.ts';
+import type { Village } from '../three/village.ts';
+import { get3d, lastAnimal, load, set3d } from './store.ts';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
-const map = $('[data-map]'), frames = $('[data-frames]');
+const hero = $('[data-map]'), frames = $('[data-frames]'), kite = $<HTMLAnchorElement>('[data-main]'), sail = $('[data-turn]');
 /** Test site only: ?3d=keep shows 3D on any phone or computer, also when it is slow. */
 const test = document.documentElement.dataset.mode === 'test';
 const keep = test && new URLSearchParams(location.search).get('3d') === 'keep';
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
 type Phone = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
+const { deviceMemory, connection } = navigator as Phone;
 
 /** Asked beside the page (chip.ts), so the page never waits for the answer. No answer means no. */
 const goodChip = () => new Promise<boolean>((done) => {
@@ -20,13 +23,12 @@ const goodChip = () => new Promise<boolean>((done) => {
 });
 async function strongEnough(): Promise<boolean> {
   if (calm.matches) return false;
-  const { deviceMemory, connection } = navigator as Phone;
   if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== '4g')) return false;
   if (deviceMemory !== undefined && deviceMemory < 2) return false;
   return goodChip();
 }
 
-let village: Village | undefined, watching: (() => void) | undefined;
+let village: Village | undefined, shape: Shape | undefined, watching: (() => void) | undefined;
 /** Counts every switch. A village that is still loading when the child taps again is thrown away, so there is never more than one. */
 let turn = 0;
 function buttons(on: boolean) {
@@ -35,38 +37,44 @@ function buttons(on: boolean) {
 }
 function to2d() {
   turn++;
-  watching?.(); watching = undefined; village?.stop(); village = undefined;
-  map.classList.remove('in-3d'); frames.hidden = true; buttons(false);
-  // A canvas that has been drawn on in 3D cannot be used again.
-  const fresh = $<HTMLCanvasElement>('[data-village]').cloneNode() as HTMLCanvasElement; fresh.hidden = true; $('[data-village]').replaceWith(fresh);
+  watching?.(); watching = undefined; village?.stop(); village = undefined; shape = undefined;
+  hero.classList.remove('in-3d', 'flying'); frames.hidden = true; sail.style.transform = ''; buttons(false);
+  $('[data-village]').hidden = true;
 }
 async function to3d() {
-  const mine = ++turn;
-  let make: typeof import('../three/village.ts').village;
-  try { ({ village: make } = await import('../three/village.ts')); } catch { return; } // no internet: the simple village stays
-  if (mine !== turn || village) return;
-  const el = $<HTMLCanvasElement>('[data-village]');
-  try { village = make(el); } catch { set3d('slow'); to2d(); return; }
-  const v = village;
+  const mine = ++turn, wish = shapeFor(innerWidth), animal = lastAnimal();
+  // A canvas that has been drawn on in 3D cannot be used again, so every village gets its own.
+  const el = $<HTMLCanvasElement>('[data-village]').cloneNode() as HTMLCanvasElement; let v: Village;
+  try {
+    const { load: build } = await import('../three/village.ts'); if (mine !== turn) return;
+    v = await build(el, { shape: wish, rich: wish === 'wide' && mouse.matches && (deviceMemory ?? 8) >= 4, animal, up: animal ? height(load(animal)) : 0.5, from: hero.dataset.file! });
+  } catch (e) {
+    // No internet: the still picture stays, and the next visit tries again. This phone cannot draw 3D: remember it.
+    if (mine === turn && (e as Error).name === 'No3D') { set3d('slow'); to2d(); }
+    return;
+  }
+  if (mine !== turn) { v.stop(); return; }
+  village = v; shape = wish; $('[data-village]').replaceWith(el);
   el.addEventListener('webglcontextlost', () => { if (village === v) { set3d('slow'); to2d(); } });
-  const size = () => {
-    const frame = el.getBoundingClientRect();
-    v.resize((['home', 'school', 'lake', 'bus'] as const).map((id): Place => ({ id, box: $(`.at-${id} .place-pic`).getBoundingClientRect() })), frame);
-  };
-  el.hidden = false; size(); v.draw(0); map.classList.add('in-3d'); buttons(true);
-  if (test) { map.dataset.triangles = String(v.triangles); frames.hidden = false; }
+  let dots = Math.min(devicePixelRatio, wish === 'tall' ? 1.5 : 2);
+  const size = () => { if (shapeFor(innerWidth) !== shape) { to2d(); void to3d(); } else v.resize(hero.clientWidth, hero.clientHeight, dots); };
+  const show = () => { const { x, y, turn: lean } = v.kiteAt(); sail.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${lean.toFixed(2)}deg)`; };
+  v.far([...document.querySelectorAll<HTMLElement>('[data-spot].far')].map((p) => p.dataset.spot as MapPlace));
+  el.hidden = false; v.resize(hero.clientWidth, hero.clientHeight, dots); v.draw(performance.now()); show(); hero.classList.add('in-3d'); buttons(true);
+  if (test) { hero.dataset.triangles = String(v.triangles); hero.dataset.shape = wish; frames.hidden = false; }
 
-  // Draws only while the map can be seen. Under 30 frames a second for 3 seconds: back to 2D, and remember it.
+  // Draws only while the picture can be seen. Under 30 frames a second for 3 seconds: fewer dots first, then the still picture, and remember it.
   // Very slow from the start (under 15 a second in the first 10 frames): back at once, so the phone is not kept busy.
   let running = 0, since = 0, count = 0, seen = false, first = true;
   const step = (now: number) => {
-    running = requestAnimationFrame(step); v.draw(now);
+    running = requestAnimationFrame(step); v.draw(now); show();
     if (!since) { since = now; count = 0; return; }
     count++;
     if (first && count === 10) { first = false; if (now - since > 660 && !keep) { set3d('slow'); to2d(); return; } }
     if (now - since < 3000) return;
     const rate = Math.round((count * 1000) / (now - since)); frames.textContent = String(rate); since = now; count = 0;
-    if (rate < 30 && !keep) { set3d('slow'); to2d(); }
+    if (rate >= 30 || keep) return;
+    if (dots > 1) { dots = 1; size(); } else { set3d('slow'); to2d(); }
   };
   const check = () => {
     const go = seen && !document.hidden;
@@ -74,9 +82,37 @@ async function to3d() {
     if (!go && running) { cancelAnimationFrame(running); running = 0; }
   };
   const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
-  eye.observe(map); document.addEventListener('visibilitychange', check); addEventListener('resize', size);
+  eye.observe(hero); document.addEventListener('visibilitychange', check); addEventListener('resize', size);
   watching = () => { eye.disconnect(); cancelAnimationFrame(running); running = 0; seen = false; document.removeEventListener('visibilitychange', check); removeEventListener('resize', size); };
 }
+
+// ---- The finger pulls the kite. A swipe up or down still moves the page (touch-action in home.css). A pull never opens the lesson.
+let grip: { id: number; x: number; y: number; from: { x: number; y: number }; moved: boolean } | null = null, pulled = false;
+kite.addEventListener('pointerdown', (e) => { pulled = false; if (village && e.isPrimary && e.button === 0) grip = { id: e.pointerId, x: e.clientX, y: e.clientY, from: village.kiteAt(), moved: false }; });
+addEventListener('pointermove', (e) => {
+  if (village && mouse.matches) { const b = hero.getBoundingClientRect(); village.look(((e.clientX - b.left) / b.width) * 2 - 1, ((e.clientY - b.top) / b.height) * 2 - 1); }
+  if (!grip || e.pointerId !== grip.id || !village) return;
+  const x = e.clientX - grip.x, y = e.clientY - grip.y;
+  if (!grip.moved && Math.hypot(x, y) > 8) { grip.moved = pulled = true; kite.setPointerCapture(grip.id); }
+  if (grip.moved) village.pull(grip.from.x + x, grip.from.y + y);
+});
+const letGo = () => { if (grip) village?.letGo(); grip = null; };
+addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
+kite.addEventListener('click', (e) => { if (pulled) e.preventDefault(); pulled = false; });
+kite.addEventListener('dragstart', (e) => e.preventDefault());
+
+// ---- A tap on a place: the camera flies there, then the page opens. The first tap counts.
+hero.addEventListener('click', (e) => {
+  const on = e.target as Element, a = on.closest<HTMLAnchorElement>('.place-main');
+  if (!village) return;
+  if (!a) { if (!on.closest('a, button')) { const b = hero.getBoundingClientRect(); village.poke(e.clientX - b.left, e.clientY - b.top); } return; }
+  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; // a new tab: nothing to fly to
+  e.preventDefault(); if (hero.classList.contains('flying')) return;
+  hero.classList.add('flying');
+  void Promise.race([village.flyTo(a.closest<HTMLElement>('[data-spot]')!.dataset.spot as MapPlace), new Promise((ok) => { setTimeout(ok, 1100); })]).then(() => { location.href = a.href; });
+});
+// Back from that page: the village stands as before.
+addEventListener('pageshow', () => { hero.classList.remove('flying'); village?.home(); });
 
 async function start() {
   if (!keep && !(await strongEnough())) return;

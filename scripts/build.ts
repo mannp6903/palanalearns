@@ -80,10 +80,11 @@ if (mode === 'live') {
 }
 if (bad.length) stop(`${bad.length} problems in the finished pages`, [...new Set(bad)].slice(0, 60));
 
-const zip = (f: string) => gzipSync(readFileSync(f)).length;
+/** What the line carries: words and code are packed by the server, pictures are packed already. */
+const zip = (f: string) => (f.endsWith('.webp') ? statSync(f).size : gzipSync(readFileSync(f)).length);
 const home = readFileSync(`${out}/index.html`, 'utf8');
-const parts = [...new Set([...home.matchAll(/(?:src|href)="([^"]+\.(?:js|css|svg))"/g)].map((m) => `${out}/${m[1].slice(base.length)}`))].filter(existsSync);
-const follow = parts.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/from"\.\/([^"]+\.js)"|import"\.\/([^"]+\.js)"/g)].map((m) => f.replace(/[^/]+$/, '') + (m[1] ?? m[2])));
+const parts = [...new Set([...home.matchAll(/(?:src|href)="([^"]+\.(?:js|css|svg|webp))"/g)].map((m) => `${out}/${m[1].slice(base.length)}`))].filter(existsSync);
+const follow = parts.filter((f) => f.endsWith('.js')).flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/from"\.\/([^"]+\.js)"|import"\.\/([^"]+\.js)"/g)].map((m) => f.replace(/[^/]+$/, '') + (m[1] ?? m[2])));
 const kb = [`${out}/index.html`, ...new Set([...parts, ...follow])].reduce((s, f) => s + zip(f), 0) / 1024;
 console.log(`Finished pages: ${pages.length} checked, all addresses, numbers and words allowed`);
 console.log(`Links shown: ${shown.size} of ${list.filter((r) => r.places.length).length} used in this phase`);

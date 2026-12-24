@@ -50,8 +50,8 @@ if (animal) {
     if (!$('[data-all-done]').hidden) sayKeys('plan.all'); else say([line('yes.1')]);
   }));
   paint();
-
-  // 3D comes later, by itself, and only on phones that can do it easily (src/client/village.ts).
-  const later = () => ('requestIdleCallback' in window ? requestIdleCallback(() => import('./village.ts'), { timeout: 3000 }) : setTimeout(() => import('./village.ts'), 600));
-  if (document.readyState === 'complete') later(); else addEventListener('load', later);
 }
+
+// 3D comes later, by itself, and only on phones and computers that can do it easily (src/client/village.ts).
+const later = () => ('requestIdleCallback' in window ? requestIdleCallback(() => import('./village.ts'), { timeout: 3000 }) : setTimeout(() => import('./village.ts'), 600));
+if (document.readyState === 'complete') later(); else addEventListener('load', later);

@@ -1,7 +1,8 @@
 // The design rules for every button and every text, checked on whatever is on the screen right now.
 import type { Page } from '@playwright/test';
 
-export const problemsOn = (page: Page, where: string): Promise<string[]> => page.evaluate((path) => {
+/** `width`: how wide the window is. Nothing may be wider. */
+export const problemsOn = (page: Page, where: string, width = 360): Promise<string[]> => page.evaluate(([path, width]) => {
   const out: string[] = [];
   // A new card slides in from the side. Where the buttons are is measured when it has arrived.
   for (const a of document.getAnimations()) if ((a as CSSAnimation).animationName?.startsWith('slide')) a.finish();
@@ -47,9 +48,9 @@ export const problemsOn = (page: Page, where: string): Promise<string[]> => page
     if (parseFloat(getComputedStyle(e).fontSize) < 18) out.push(`${path}: small text "${text.slice(0, 20)}"`);
     if (/[✗✘✕✖❌]/u.test(text)) out.push(`${path}: a cross`);
   }
-  if (document.documentElement.scrollWidth > 360) out.push(`${path}: wider than the phone (${document.documentElement.scrollWidth})`);
+  if (document.documentElement.scrollWidth > width) out.push(`${path}: wider than the window (${document.documentElement.scrollWidth})`);
   if (!document.querySelector('.top a[href$="/help/"]')) out.push(`${path}: no Help button`);
   if (!document.querySelector('[data-switch]')) out.push(`${path}: no language switch`);
   if (document.querySelectorAll('h1').length !== 1) out.push(`${path}: needs exactly one main heading`);
   return out;
-}, where);
+}, [where, width] as const);

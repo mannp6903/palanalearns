@@ -8,7 +8,7 @@ import { ALL_LESSONS } from '../src/lib/path.ts';
 
 /** The address of a file, after the base: lesson/ga/index.html is lesson/ga/ */
 export const pathOf = (file: string) => file.replace(/(^|\/)index\.html$/, '$1');
-/** Bigger code than this is the 3D village. */
+/** Bigger code than this is the 3D village. A phone saves it, and the models and pictures in village/, only after it has used them. */
 const BIG = 200 * 1024;
 /**
  * Where a file belongs, or null when it is never saved. Pages before an outside link are never saved,
@@ -18,6 +18,7 @@ export function groupOf(file: string, size: number): keyof SavedList | null {
   if (/^(status\.json|offline\.json|files\.json|sw\.js|404\.html)$/.test(file) || /^(en\/)?(go|check)\//.test(file)) return null;
   if (file.startsWith('audio/')) return /\.m4a$/.test(file) ? 'sound' : null;
   if (file.endsWith('.html')) return file.startsWith('en/') ? 'en' : 'gu';
+  if (file.startsWith('village/')) return file === 'village/still-phone.webp' ? 'shared' : 'use';
   return size > BIG ? 'use' : 'shared';
 }
 /** What a child needs first comes first: Home, the animals, Help, the page for "no internet", then the lessons in their order. */

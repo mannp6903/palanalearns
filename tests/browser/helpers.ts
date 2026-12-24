@@ -109,3 +109,11 @@ export async function finishLesson(page: Page) {
   for (let i = 0; i < 9; i++) { if (await doCard(page) === 'surprise') return; await page.locator('[data-next]').click(); }
   throw new Error('The lesson did not end');
 }
+
+/** Opens Home in a window of this size, for a child who has done two letters, or for a new child. The still picture is there. */
+export async function openHome(page: Page, w: number, h: number, address = './', known = true) {
+  await pretendVoices(page); if (known) await remember(page, 'mor', { start: 'ga', done: ['ga', 'ma'], traces: {} });
+  await page.setViewportSize({ width: w, height: h }); await page.goto(address); await page.locator('.still img').evaluate((i: HTMLImageElement) => i.decode());
+}
+/** Where something stands on the page (px from the top left corner of the page). */
+export const box = (page: Page, s: string) => page.locator(s).evaluate((e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 + scrollY, w: r.width, h: r.height }; });
