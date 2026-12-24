@@ -28,9 +28,12 @@ const lang = langOf(Astro.params.lang);
   </style>
   <script>
     import { clear, hasRecord, lastAnimal, load, setLastAnimal } from '../../client/store.ts';
-    import { home } from '../../client/steps.ts';
+    import { home, nextFor, stepAddress } from '../../client/steps.ts';
     import { onVoices, sayKeys, line, canSay } from '../../client/sound.ts';
     const now = lastAnimal();
+    // #go: the big button (or "Learn" in today's plan) was tapped before Home was ready. A child who was here before goes on to the next step.
+    // A new child chooses an animal, and the sign goes away, so coming back here later shows the animals.
+    if (location.hash === '#go') { if (now) location.replace(stepAddress(nextFor(load(now)))); else history.replaceState(null, '', location.pathname); }
     for (const tile of document.querySelectorAll<HTMLElement>('[data-animal]')) {
       const a = tile.dataset.animal!;
       tile.classList.toggle('mine', a === now);

@@ -31,7 +31,7 @@ const faces = JSON.stringify({
     <p class="hello" data-new>{t(lang, 'home.hello')}</p>
     <svg class="kite-string" data-new viewBox="0 0 360 400" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M180 200Q256 320 184 397" fill="none" stroke="#14274A" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
     <div class="kite-place" data-kite>
-      <a class="kite-button" href={href(lang, 'animals/')} data-main><Kite />
+      <a class="kite-button" href={`${href(lang, 'animals/')}#go`} data-main><Kite />
         <span class="kite-face" data-step="new"><Pic name="i-play" /><b>{t(lang, 'home.play')}</b></span>
         <span class="kite-face" data-step="next"><b class="kite-letter" lang="gu" data-kite-letter hidden></b><img class="kite-pic" data-kite-pic alt="" width="74" height="74" hidden /><b>{t(lang, 'home.go')}</b></span>
       </a>

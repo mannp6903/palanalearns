@@ -3,7 +3,7 @@
 // nothing is counted and nothing is lost by missing a day (SPEC section 4).
 import Pic from './Pic.astro';
 import Say from './Say.astro';
-import { t } from '../lib/site.ts';
+import { href, t } from '../lib/site.ts';
 import type { Lang } from '../lib/words.ts';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -12,7 +12,7 @@ const DAYS = [1, 2, 3, 4, 5, 6, 7];
 <section class="today" data-today>
   <div class="lead"><h2>{t(lang, 'plan.title')}</h2><Say lang={lang} keys={['plan.title', 'plan.learn', 'plan.do', 'plan.show']} /></div>
   <div class="three">
-    <div class="tile" data-part="learn"><a class="tile-main" data-learn href="#"><Pic name="i-book" /><span class="word">{t(lang, 'plan.learn')}</span><span class="tick"><Pic name="i-yes" /></span></a><Say lang={lang} keys={['plan.learn']} /></div>
+    <div class="tile" data-part="learn"><a class="tile-main" data-learn href={`${href(lang, 'animals/')}#go`}><Pic name="i-book" /><span class="word">{t(lang, 'plan.learn')}</span><span class="tick"><Pic name="i-yes" /></span></a><Say lang={lang} keys={['plan.learn']} /></div>
     <div class="tile" data-part="act"><button type="button" class="tile-main" data-open="act" aria-expanded="false"><Pic name="i-make" /><span class="word">{t(lang, 'plan.do')}</span><span class="tick"><Pic name="i-yes" /></span></button><Say lang={lang} keys={['plan.do']} /></div>
     <div class="tile" data-part="show"><button type="button" class="tile-main" data-open="show" aria-expanded="false"><Pic name="i-show" /><span class="word">{t(lang, 'plan.show')}</span><span class="tick"><Pic name="i-yes" /></span></button><Say lang={lang} keys={['plan.show']} /></div>
   </div>

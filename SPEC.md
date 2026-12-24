@@ -143,7 +143,7 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 3. The path begins at the right place. No extra page in between.
 
 ### Next visits
-Home already knows the last animal. The big button is the next step: the kite shows the letter or picture of the next lesson. Tapping the animal changes child.
+Home already knows the last animal. The big button is the next step: the kite shows the letter or picture of the next lesson. Tapping the animal changes child. If the child taps the big button before Home is ready (slow phone), the animal page leads straight on to the next step.
 
 **The map (Phase 2)** is under the kite. The child's animal stands in the open field and holds the string. Four places: My home (Stage 0), School (Stage 1), Lake and fields with the milk dairy (Stage 2), Bus stand (Stage 3). The place of the next lesson shines. A cloud lies on a place the child has not reached yet. A tap on it still opens the stage page, where a tap on a lesson says kindly what comes first. **The road to the world (Phase 3)** is one strip under the map. It stands for Stages 4 to 8 and opens the second map, with the lab, the computer room, the workshop, the robot lab and the world. Clouds and shining work the same there. The strip shines when the next lesson is in Stages 4 to 8.
 

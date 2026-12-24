@@ -43,6 +43,26 @@ test('the first card is ready within 10 seconds on a slow connection @online', a
   expect(s).toBeLessThan(10);
 });
 
+test('a child who was here before and taps the big button before the page is ready still gets the next lesson, in both languages @online', async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', { start: 'ga', done: ['ga'], traces: {} });
+  // The code of the Home page never comes, as on a very slow phone. All other code does.
+  let held = 0; await page.route('**/_astro/index.astro*.js', () => { held++; });
+  for (const lang of ['', 'en/']) for (const button of ['[data-learn]', '[data-main]']) {
+    await page.goto(`./${lang}`, { waitUntil: 'commit' }); await page.locator(button).tap();
+    await expect(page).toHaveURL(new RegExp(`:\\d+/${lang}lesson/ma/$`));
+  }
+  expect(held).toBeGreaterThan(3);
+  // Back goes to Home, not to the animals and round again.
+  await page.goBack({ waitUntil: 'commit' }); await expect(page).toHaveURL(/\/en\/$/);
+});
+
+test('a new child can still go back from the first lesson and choose another animal', async ({ page }) => {
+  await pretendVoices(page); await page.goto('./'); await page.locator('[data-main]').tap(); await page.locator('[data-animal=mor] a').tap();
+  await expect(page).toHaveURL(/\/lesson\/ga\/$/); await expect(card(page)).toHaveAttribute('data-game', '1');
+  await page.goBack(); await expect(page).toHaveURL(/\/animals\/$/); await page.locator('[data-animal=unt] a').tap(); await expect(page).toHaveURL(/\/lesson\/ga\/$/);
+  expect(await page.evaluate(() => localStorage.getItem('palana:last'))).toContain('unt');
+});
+
 // All lessons of Stages 0 to 8, shared out over some tests, so they run side by side. Each one must also lead to the right next step.
 const PARTS = 16;
 for (let part = 0; part < PARTS; part++) test(`every lesson can be finished and leads to the next step (${part + 1} of ${PARTS})`, async ({ page }) => {
