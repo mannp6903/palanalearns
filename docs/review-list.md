@@ -183,7 +183,8 @@ Gujarati textbooks Std 1 to 8, Gujarati textbooks Std 9 to 12, NCERT textbooks, 
 Please add these to the helper's monthly list. The last check still counts until 27 January 2027.
 
 - **Used now:** Read Along (website), Khan Academy (Gujarati maths, grammar), PhET in Gujarati, OLabs, Arvind Gupta toys.
-- **Not used yet:** Khan Academy (Hindi), Tele-MANAS (website), Tata STRIVE, DeepLearning.AI, Sugamya Pustakalaya.
+- **New on 24 December:** Polypad and MIT App Inventor (used now), Magic Bus and Kiwix (not used yet). They opened on 23 December, but one day later they did not answer the robot. So the site still shows them (Polypad and MIT App Inventor), until 27 January 2027.
+- **Not used yet:** Khan Academy (Hindi), Tele-MANAS (website), Tata STRIVE, Sugamya Pustakalaya.
 - **For teachers and helpers only:** Canva for Education, Teaching at the Right Level.
 
 This list can change a little each month, because some sites are only slow or busy for a day. The page `check/` always shows the newest list.
