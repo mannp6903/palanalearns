@@ -1,6 +1,6 @@
 # Review list for the owner
 
-Updated at the end of every phase. Last update: the new 3D village on Home, 24 December 2026.
+Updated at the end of every phase. Last update: the new look of every page, 24 December 2026.
 Use initials only, because this project is public.
 
 **The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
@@ -10,7 +10,12 @@ Use initials only, because this project is public.
 3. Press "Copy the block".
 4. On GitHub, press the pencil, paste the block over everything, and press "Commit changes".
 
-**New: the 3D village on Home (part 1 of the premium look):**
+**New: every page has the new look (part 2 of the premium look):**
+- There are **no new words, no new links and nothing new to record** in this part.
+- Every page now has its own layout for a tablet and a computer, stands on the fields of Palana, and changes softly into the next one. The pages of the first four stages open with a picture of their place: home, school, lake, bus stand.
+- **Please try it** on a phone, a tablet and a computer (section 2).
+
+**The 3D village on Home (part 1):**
 - There are **no new words, no new links and nothing new to record** in this part.
 - **Please look at the village** on your phone and on a computer, and say what is not like Palana (section 2). Every place was drawn by itself, so one can be changed alone.
 - **Question for you: the flowers in the lake.** Claude drew pink lotus flowers, because they grow in village ponds. But the lotus is also the sign of a political party in India. Keep them, or shall Claude draw plain green leaves or white water lilies?
@@ -61,6 +66,10 @@ A computer cannot check these. Please write yes or no.
 | **Is it like Palana?** Look at the school, the home, the lake, the dairy, the bus stand, the trees and the clothes of the people. What is wrong or missing? | |
 | Tap "Simple village" and then "3D village". Do both look right? (The button is under the picture, after the first lesson) | |
 | **On a computer:** does the village fill the whole window? | |
+| **Tap the school on Home.** Does the village turn softly into the picture of the school? Do the same in Explore: does the tapped picture fly to the next page? On an older phone the page just opens, and that is fine | |
+| **Does it feel quick on a cheap phone?** Tap from page to page for a minute. If it is slower than before, please tell Claude | |
+| **On a tablet and a computer:** open a lesson, a stage, "My own story" and Help. Is everything big and easy to find? | |
+| **Turn a phone on its side in a lesson.** Is the button for the next card in sight? | |
 | Does the phone get warm, or does the battery drop fast, with the 3D village open for 5 minutes? | |
 | **Kakko song:** play it to the very end. Does the player go away and show "Well done", with no suggested videos? Tap the video title and the YouTube logo: do you stay on our page? | |
 | **Matra videos and Sameer's playlist:** the same with number 1 and number 9. Does the next video stay off? | |
