@@ -471,9 +471,9 @@
   "lastOpened": "2026-12-24",
   "openedBy": "auto",
   "lastTried": "2026-12-24",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "Khan Academy",
-  "note": ""
+  "note": "Blocked: Client Challenge"
  },
  "be-internet-awesome-google": {
   "checkedUrl": "https://beinternetawesome.withgoogle.com",
@@ -872,7 +872,7 @@
   "lastTried": "2026-12-24",
   "result": "could-not-check",
   "title": null,
-  "note": "ETIMEDOUT: "
+  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: navodaya.gov.in:443, timeout"
  },
  "national-scholarship-portal": {
   "checkedUrl": "https://scholarships.gov.in",
