@@ -471,9 +471,9 @@
   "lastOpened": "2026-12-24",
   "openedBy": "auto",
   "lastTried": "2026-12-24",
-  "result": "could-not-check",
+  "result": "ok",
   "title": "Khan Academy",
-  "note": "Blocked: Client Challenge"
+  "note": ""
  },
  "be-internet-awesome-google": {
   "checkedUrl": "https://beinternetawesome.withgoogle.com",
