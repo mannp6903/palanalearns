@@ -30,7 +30,7 @@
 
 ### Task 1: Camera numbers
 **Files:** Create `src/three/view.ts`, `tests/unit/view.test.ts`
-**Produces:** `type Shape = 'tall' | 'wide'`; `type Spot = 'school'|'lake'|'home'|'bus'|'child'|'kite'`; `VIEWS: Record<Shape, {fov, eye, look, spots: Record<Spot, [x,y,z]>}>`; `project(shape, point): {x, y}` where `x` is the distance from the middle and `y` the distance from the top, both as parts of the picture's height; `WIDE_FROM = 600` (px).
+**Produces:** `type Shape = 'tall' | 'wide'`; `type Spot = 'school'|'lake'|'home'|'bus'|'child'|'kite'`; `VIEWS: Record<Shape, {fov, eye, look, spots: Record<Spot, [x,y,z]>}>`; `project(shape, point): {x, y}` where `x` is the distance from the middle and `y` the distance from the top, both as parts of the picture's height; `WIDE_FROM = 700` (px).
 - [ ] Test: `project` puts a point at the look target in the middle (`x` 0, `y` .5); for `tall`, every place lies inside `|x| < .23` and `.45 < y < .97` (fits 320px wide at 640px high); no two places closer than `.17` high or `.2` wide; for `wide`, `|x| < .55`.
 - [ ] Implement with plain numbers, no Three.js, so the page can use it when it is built.
 - [ ] Commit.
