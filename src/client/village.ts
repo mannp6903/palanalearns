@@ -11,17 +11,19 @@ const keep = test && new URLSearchParams(location.search).get('3d') === 'keep';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 type Phone = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
 
-function strongEnough(): boolean {
+/** Asked beside the page (chip.ts), so the page never waits for the answer. No answer means no. */
+const goodChip = () => new Promise<boolean>((done) => {
+  try {
+    const w = new Worker(new URL('./chip.ts', import.meta.url), { type: 'module' });
+    w.onmessage = (e: MessageEvent<boolean>) => { done(e.data); w.terminate(); }; w.onerror = () => done(false);
+  } catch { done(false); }
+});
+async function strongEnough(): Promise<boolean> {
   if (calm.matches) return false;
   const { deviceMemory, connection } = navigator as Phone;
   if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== '4g')) return false;
   if (deviceMemory !== undefined && deviceMemory < 2) return false;
-  // Without a real graphics chip the phone would draw the village by hand, slowly.
-  const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-  if (!gl) return false;
-  const name = gl.getExtension('WEBGL_debug_renderer_info'), chip = String(name ? gl.getParameter(name.UNMASKED_RENDERER_WEBGL) : '');
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  return !/swiftshader|llvmpipe|software/i.test(chip);
+  return goodChip();
 }
 
 let village: Village | undefined, watching: (() => void) | undefined;
@@ -76,10 +78,12 @@ async function to3d() {
   watching = () => { eye.disconnect(); cancelAnimationFrame(running); running = 0; seen = false; document.removeEventListener('visibilitychange', check); removeEventListener('resize', size); };
 }
 
-if (keep || strongEnough()) {
+async function start() {
+  if (!keep && !(await strongEnough())) return;
   buttons(false);
   $('[data-to-3d]').addEventListener('click', () => { set3d(null); void to3d(); });
   $('[data-to-2d]').addEventListener('click', () => { set3d('off'); to2d(); });
   calm.addEventListener('change', () => { if (calm.matches) to2d(); });
   if (!get3d()) void to3d();
 }
+void start(); // Home loads this file only after the page is ready (home.ts).

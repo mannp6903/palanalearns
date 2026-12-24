@@ -11,7 +11,7 @@ const pages = ['', 'animals/', 'lesson/ga/', 'lesson/ma/', 'stage/1/', 'make/', 
 /** Home as a child sees it who has been here before: with the map and the daily plan. Needs a browser that remembers. */
 const KNOWN = ['', 'en/'];
 const dir = '.lighthouse'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);
-type Report = { categories: Record<string, { score: number; auditRefs: { id: string }[] }>; audits: Record<string, { score: number | null; numericValue?: number; title: string }> };
+type Report = { categories: Record<string, { score: number; auditRefs: { id: string }[] }>; audits: Record<string, { score: number | null; numericValue?: number; title: string; details?: { items?: { url: string; duration: number }[] } }> };
 let bad = 0; const lines: string[] = []; const queue = process.argv[3] === 'home' ? [] : pages.map((p, i) => [p, i] as const);
 const run = (page: string, out: string, more: string[] = []) => new Promise<string>((done) => {
   const p = spawn('npx', ['lighthouse', site + page, '--quiet', '--output=json', `--output-path=${out}`, '--only-categories=performance,accessibility', ...(more.length ? more : ['--chrome-flags=--headless --no-sandbox'])], { env: { ...process.env, CHROME_PATH: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium' }, stdio: ['ignore', 'ignore', 'pipe'] });
@@ -26,7 +26,8 @@ const one = async (page: string, i: number, more: string[] = [], label = '') => 
     const perf = Math.round(r.categories.performance.score * 100), acc = Math.round(r.categories.accessibility.score * 100);
     const fails = r.categories.accessibility.auditRefs.map((a) => r.audits[a.id]).filter((a) => a.score !== null && a.score < 1).map((a) => a.title);
     const ok = perf >= 90 && acc >= 95; if (!ok) bad++;
-    lines[i] = `${ok ? 'pass' : 'FAIL'}  speed ${String(perf).padStart(3)}  easy to use ${String(acc).padStart(3)}  biggest thing seen after ${((r.audits['largest-contentful-paint'].numericValue ?? 0) / 1000).toFixed(1)} s  phone busy for ${Math.round(r.audits['total-blocking-time'].numericValue ?? 0)} ms  /${page}${label}${fails.length ? `  (${fails.join('; ')})` : ''}`;
+    const long = ok ? '' : `\n      longest waits: ${(r.audits['long-tasks']?.details?.items ?? []).slice(0, 5).map((x) => `${Math.round(x.duration)} ms ${x.url.split('/').pop() || x.url}`).join(', ')}`;
+    lines[i] = `${ok ? 'pass' : 'FAIL'}  speed ${String(perf).padStart(3)}  easy to use ${String(acc).padStart(3)}  biggest thing seen after ${((r.audits['largest-contentful-paint'].numericValue ?? 0) / 1000).toFixed(1)} s  phone busy for ${Math.round(r.audits['total-blocking-time'].numericValue ?? 0)} ms  /${page}${label}${fails.length ? `  (${fails.join('; ')})` : ''}${long}`;
   } catch { bad++; lines[i] = `FAIL  no report  /${page} ${err.slice(-200)}`; }
 };
 // The very first start of the browser is slow and would be counted against the first pages.

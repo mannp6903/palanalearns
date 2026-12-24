@@ -1,7 +1,7 @@
 // The 3D village on Home (SPEC section 18). Here the computer draws 3D. Everywhere else in the tests 3D is off.
 import { expect, test, type Page } from '@playwright/test';
 import { problemsOn } from './controls.ts';
-import { DRAW_3D, goodChip, pretendVoices, remember } from './helpers.ts';
+import { CHIP, DRAW_3D, goodChip, pretendVoices, remember } from './helpers.ts';
 
 test.use({ launchOptions: { args: DRAW_3D } });
 const child = { start: 'ga', done: ['ga', 'ma'], traces: {} };
@@ -35,9 +35,11 @@ test('3D: the child can choose the simple village, and that is remembered', asyn
 
 test('3D: tapping while it loads never starts two villages, and none is left running', async ({ page }) => {
   await page.addInitScript(() => { const w = window as unknown as { drawn: number }; w.drawn = 0; const p = WebGL2RenderingContext.prototype, one = p.drawElements, two = p.drawArrays; p.drawElements = function (...a) { w.drawn++; return one.apply(this, a); }; p.drawArrays = function (...a) { w.drawn++; return two.apply(this, a); }; });
-  // The big 3D file comes slowly, as in a village with a weak signal.
-  await page.route(/\/village\.[^/]*\.js$/, async (r) => { const res = await r.fetch(); if ((await res.body()).length > 100_000) await new Promise((ok) => setTimeout(ok, 1500)); await r.fulfill({ response: res }); });
+  // The big 3D file comes slowly, as in a village with a weak signal. It arrives after the second tap, however slow this computer is.
+  let tapped = () => {}; const twoTaps = new Promise<void>((ok) => { tapped = ok; }); let held = 0;
+  await page.route(/\/village\.[^/]*\.js$/, async (r) => { const res = await r.fetch(); if ((await res.body()).length > 100_000) { held++; await twoTaps; } await r.fulfill({ response: res }); });
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await page.locator('[data-to-3d]').click(); await page.locator('[data-to-3d]').click();
+  await expect.poll(() => held).toBe(1); await expect(page.locator('[data-map]')).not.toHaveClass(in3d); tapped();
   await expect(page.locator('[data-map]')).toHaveClass(in3d); await page.waitForTimeout(500); await expect(page.locator('[data-village]')).toHaveCount(1);
   await page.locator('[data-to-2d]').click(); await page.waitForTimeout(300);
   const drawn = () => page.evaluate(() => (window as unknown as { drawn: number }).drawn); const n = await drawn(); expect(n).toBeGreaterThan(0); await page.waitForTimeout(1000); expect(await drawn()).toBe(n);
@@ -66,7 +68,7 @@ const weak: [name: string, change: () => void][] = [
   ['data saver is on', () => Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' } })],
   ['the connection is slow', () => Object.defineProperty(navigator, 'connection', { value: { saveData: false, effectiveType: '3g' } })],
   ['the phone has little memory', () => Object.defineProperty(navigator, 'deviceMemory', { value: 1 })],
-  ['the phone has no 3D', () => { const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, o?: object) { return kind.startsWith('webgl') ? null : real.call(this, kind as '2d', o); } as typeof real; }],
+  ['the phone has an old browser that cannot ask', () => { delete (window as { Worker?: unknown }).Worker; }],
 ];
 for (const [name, change] of weak) test(`2D stays, and the 3D file is never downloaded, when ${name}`, async ({ page }) => {
   // Only this one thing is different: the graphics chip of this phone says it is fine.
@@ -74,6 +76,21 @@ for (const [name, change] of weak) test(`2D stays, and the 3D file is never down
   await page.addInitScript(change); const seen = files(page); await remember(page, 'mor', child);
   await page.goto('./'); await page.waitForLoadState('networkidle'); await page.waitForTimeout(500);
   await expect(page.locator('[data-map]')).not.toHaveClass(in3d); await expect(page.locator('[data-switch-3d]')).toBeHidden(); await small(page, seen);
+});
+test('2D stays, and the 3D file is never downloaded, when the phone has no 3D', async ({ page }) => {
+  const seen = files(page); let asked = 0; await remember(page, 'mor', child);
+  await page.route(CHIP, async (r) => { asked++; const res = await r.fetch(); await r.fulfill({ response: res, body: `OffscreenCanvas.prototype.getContext=()=>null;${await res.text()}` }); });
+  await page.goto('./'); await page.waitForLoadState('networkidle'); await page.waitForTimeout(500); expect(asked).toBe(1);
+  await expect(page.locator('[data-map]')).not.toHaveClass(in3d); await expect(page.locator('[data-switch-3d]')).toBeHidden(); await small(page, seen);
+});
+test('the page never waits for the graphics chip: it is asked beside the page, after the page is ready', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { inPage: number; ready: boolean; askedReady?: boolean }; w.inPage = 0; w.ready = false; addEventListener('load', () => { w.ready = true; });
+    const real = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, o?: object) { if (kind.startsWith('webgl')) w.inPage++; return real.call(this, kind as '2d', o); } as typeof real;
+    const Real = window.Worker; window.Worker = class extends Real { constructor(u: string | URL, o?: WorkerOptions) { w.askedReady = w.ready; super(u, o); } };
+  });
+  await remember(page, 'mor', child); await page.goto('./'); await expect.poll(() => page.evaluate(() => (window as unknown as { askedReady?: boolean }).askedReady)).toBe(true);
+  await page.waitForTimeout(500); expect(await page.evaluate(() => (window as unknown as { inPage: number }).inPage)).toBe(0); await expect(page.locator('[data-map]')).not.toHaveClass(in3d);
 });
 /** The little script that decides is allowed. The big 3D file is not. */
 async function small(page: Page, seen: string[]) { for (const u of seen) { const size = (await (await page.request.get(u)).body()).length; expect(size, u).toBeLessThan(10_000); } }

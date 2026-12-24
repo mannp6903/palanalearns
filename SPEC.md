@@ -518,6 +518,7 @@ tests/           unit, build (live rules), browser, fixtures (pretend data)
 - 2D Home shows first (under 200 KB), then the 3D loads after it. The site works fully without 3D.
 - Models are drawn by code, so there are no model files. Limits: under 25,000 polygons (target 10,000), no 3D file over 1 MB, 30 frames a second on a cheap Android phone.
 - **Stay in 2D when:** data saver is on, "reduce motion" is on, the connection is slow, the phone has no WebGL, no graphics chip or less than 2 GB memory, or the 3D runs under 30 frames a second for 3 seconds (under 15 in the first frames: at once). That last choice is remembered. A picture button also switches between 2D and 3D, and the child's choice is remembered too.
+- The question "does this phone have a real graphics chip?" is asked beside the page (`src/client/chip.ts`), after the page is ready. So a weak phone never stands still while it waits for the answer.
 - A new child does not download the 3D at all. A child who was here before gets it after the page is ready.
 - On the test site the number in the corner of the map is the frame speed, and `?3d=keep` at the end of the address shows 3D even when it is slow.
 - 3D stops drawing when it is not on the screen.

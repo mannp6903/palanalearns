@@ -32,11 +32,13 @@ export async function paint(page: Page, share = 1) {
   await page.mouse.up();
 }
 /** A phone with a graphics chip that says it is fine. This computer has none, so 3D would never start here by itself. */
-export const goodChip = (page: Page) => page.addInitScript(() => {
-  const real = HTMLCanvasElement.prototype.getContext, ask = WebGL2RenderingContext.prototype.getParameter;
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, o?: object) { return real.call(this, kind as 'webgl2', { ...o, failIfMajorPerformanceCaveat: false }); } as typeof real;
-  WebGL2RenderingContext.prototype.getParameter = function (n: number) { return n === 0x9246 ? 'Pretend chip' : ask.call(this, n); };
+export const goodChip = (page: Page) => page.route(CHIP, async (r) => {
+  const res = await r.fetch(), code = await res.text(), good = code.replace('swiftshader|', '').replace(/failIfMajorPerformanceCaveat:(!0|true)/, 'failIfMajorPerformanceCaveat:false');
+  if (good.length === code.length) throw new Error('chip.ts looks different now. Change goodChip too.');
+  await r.fulfill({ response: res, body: good });
 });
+/** The little program beside the page that asks for the chip (src/client/chip.ts). */
+export const CHIP = /\/chip[.-][^/]*\.js$/;
 /** Lets this computer draw 3D without a graphics chip, only for tests and pictures. */
 export const DRAW_3D = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
 
