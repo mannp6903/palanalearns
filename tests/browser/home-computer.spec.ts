@@ -3,6 +3,8 @@ import { expect, test } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { box, DRAW_3D, goodChip, openHome as open } from './helpers.ts';
 
+// A computer without a graphics chip draws 3D with its processor. So these tests run one after the other, or they would slow each other down.
+test.describe.configure({ mode: 'default' });
 test.use({ isMobile: false, hasTouch: false, viewport: { width: 1280, height: 800 }, launchOptions: { args: DRAW_3D } });
 test('the first screen is the village, and under it "Today" stands beside the other ways', async ({ page }) => {
   await open(page, 1280, 800); const hero = await box(page, '[data-map]'); expect(hero.h).toBeGreaterThan(760);

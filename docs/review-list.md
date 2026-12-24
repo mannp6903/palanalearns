@@ -54,6 +54,9 @@ A computer cannot check these. Please write yes or no.
 | Is painting the letter with a finger easy? | |
 | **3D village.** Open Home. Does the village begin to move by itself after a moment (trees, water, kite)? What number is in the corner of the picture? It should be 30 or more. If it is slow, the still picture comes back by itself | |
 | **Pull the big kite** with a finger and let go. Does it follow the finger and fly back? Does a short tap still open the lesson? | |
+| **Hold the big kite still for 2 seconds**, then pull it slowly. No menu of the browser may open over the page. The kite must never lie on a roof | |
+| **Tap a place, then go Back** with the phone's Back button. Do the whole village and all the names stand there again? | |
+| **Turn the phone on its side** while the village is open, and back. Does the picture that fits come each time? | |
 | **Tap the school, the home, the lake and the bus stand.** Does the picture fly there, and does the right page open? | |
 | **Is it like Palana?** Look at the school, the home, the lake, the dairy, the bus stand, the trees and the clothes of the people. What is wrong or missing? | |
 | Tap "Simple village" and then "3D village". Do both look right? (The button is under the picture, after the first lesson) | |

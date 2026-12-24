@@ -3,6 +3,8 @@ import { expect, test, type Page } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { CHIP, DRAW_3D, goodChip, pretendVoices, remember } from './helpers.ts';
 
+// A computer without a graphics chip draws 3D with its processor. So these tests run one after the other, or they would slow each other down.
+test.describe.configure({ mode: 'default' });
 test.use({ launchOptions: { args: DRAW_3D } });
 const child = { start: 'ga', done: ['ga', 'ma'], traces: {} };
 /** Everything that belongs to 3D: its code, its models and its pictures. The still picture is for everybody. */
@@ -202,8 +204,18 @@ test('a tap on the empty picture opens nothing and breaks nothing', async ({ pag
 // ---- The camera flies to a place
 test('a tap on a place flies there and opens it. Back shows the whole village again', async ({ page }) => {
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d);
-  await page.locator('.at-school a').tap(); await expect(map(page)).toHaveClass(/flying/); await expect(page).toHaveURL(/stage\/1\/$/, { timeout: 3500 });
+  await page.locator('.at-school a').tap(); await expect(map(page)).toHaveClass(/flying/); await expect(page).toHaveURL(/stage\/1\/$/, { timeout: 15_000 }); // how fast: the next tests
   await page.goBack(); await expect(map(page)).toHaveClass(in3d); await expect(map(page)).not.toHaveClass(/flying/); await expect(page.locator('.at-school .place-word')).toBeVisible(); await expect(page.locator('.at-school')).toHaveCSS('opacity', '1');
+});
+for (const [what, stuck] of [['the flight', false], ['a flight that never ends', true]] as const) test(`the next page is asked for within 1.1 seconds after the tap: ${what}`, async ({ page }) => {
+  await page.addInitScript((still) => {
+    // Drawing costs nothing here, so only our own clock decides, also on a computer without a graphics chip.
+    const p = WebGL2RenderingContext.prototype as unknown as Record<string, () => void>; for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear', 'bufferSubData', 'bufferData']) p[f] = () => {};
+    let tap = 0; addEventListener('click', () => { tap = performance.now(); if (still) window.requestAnimationFrame = () => 0; }, true);
+    addEventListener('beforeunload', () => { if (tap) sessionStorage.setItem('took', String(performance.now() - tap)); });
+  }, stuck);
+  await remember(page, 'mor', child); await page.goto('./?3d=keep'); await expect(map(page)).toHaveClass(in3d); await page.locator('.at-school a').tap(); await expect(page).toHaveURL(/stage\/1\/$/, { timeout: 15_000 });
+  const took = Number(await page.evaluate(() => sessionStorage.getItem('took'))); console.log(`      ${what}: ${Math.round(took)} ms`); expect(took).toBeGreaterThan(400); expect(took).toBeLessThan(1300); // 1.1 seconds and a little for a busy computer
 });
 test('after the flight nothing is drawn any more, so the phone has all its strength for the next page. Back draws again', async ({ page }) => {
   await page.addInitScript(() => {
