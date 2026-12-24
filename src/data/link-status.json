@@ -306,12 +306,12 @@
  },
  "polypad": {
   "checkedUrl": "https://polypad.amplify.com",
-  "lastOpened": "2026-12-23",
+  "lastOpened": "2026-12-24",
   "openedBy": "auto",
   "lastTried": "2026-12-24",
-  "result": "could-not-check",
+  "result": "ok",
   "title": "Polypad – The Mathematical Playground",
-  "note": "The site answers 403"
+  "note": ""
  },
  "vande-gujarat": {
   "checkedUrl": "https://vande.gujarat.gov.in",
@@ -552,12 +552,12 @@
  },
  "magic-bus": {
   "checkedUrl": "https://www.magicbus.org",
-  "lastOpened": "2026-12-23",
+  "lastOpened": "2026-12-24",
   "openedBy": "auto",
   "lastTried": "2026-12-24",
-  "result": "could-not-check",
+  "result": "ok",
   "title": "Magic Bus India Foundation | Life Skills Education NGO",
-  "note": "Blocked: One moment, please..."
+  "note": ""
  },
  "spoken-tutorial-in-gujarati-iit-bombay": {
   "checkedUrl": "https://spoken-tutorial.org/tutorial-search/?search_foss=&search_language=Gujarati",
@@ -633,12 +633,12 @@
  },
  "mit-app-inventor": {
   "checkedUrl": "https://appinventor.mit.edu",
-  "lastOpened": "2026-12-23",
+  "lastOpened": "2026-12-24",
   "openedBy": "auto",
   "lastTried": "2026-12-24",
-  "result": "could-not-check",
+  "result": "ok",
   "title": "MIT App Inventor",
-  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 128.52.141.60:443, 128.52."
+  "note": ""
  },
  "codewithharry": {
   "checkedUrl": "https://www.youtube.com/@CodeWithHarry",
@@ -807,9 +807,9 @@
   "lastOpened": "2026-12-24",
   "openedBy": "auto",
   "lastTried": "2026-12-24",
-  "result": "ok",
+  "result": "could-not-check",
   "title": "DeepLearning.AI: Start or Advance Your Career in AI",
-  "note": ""
+  "note": "The site answers 403"
  },
  "ibm-skillsbuild": {
   "checkedUrl": "https://skillsbuild.org",
@@ -975,12 +975,12 @@
  },
  "kiwix": {
   "checkedUrl": "https://kiwix.org",
-  "lastOpened": "2026-12-23",
+  "lastOpened": "2026-12-24",
   "openedBy": "auto",
   "lastTried": "2026-12-24",
-  "result": "could-not-check",
+  "result": "ok",
   "title": "Kiwix - Home",
-  "note": "UND_ERR_SOCKET: other side closed"
+  "note": ""
  },
  "teaching-at-the-right-level": {
   "checkedUrl": "https://teachingattherightlevel.org",
