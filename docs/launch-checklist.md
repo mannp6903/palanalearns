@@ -142,7 +142,7 @@ All the lists are in `docs/review-list.md`. Do them on the test site.
 ## Why GitHub Pages
 
 - It is free, and the weekly check, the approvals and the site are in one place. So a dead link is gone for everybody a few minutes after the check.
-- It sends our files as they are. Our own check proves this again after every publishing.
+- It sends our files as they are. On 24 December 2026 GitHub's two public demo sites sent no cookies and no reporting headers. Our own address is not proven yet: step B10 checks it, and the same check runs again after every publishing.
 - Enough room: the site may be 1 GB and is about 20 MB. GitHub asks sites to stay under about 100 GB a month. Even with all recordings that is more than 1,000 new children every month.
 - **What you should know:** GitHub says that it keeps the technical address (IP address) of visitors for security. Every host can see it. Our Parents page says so openly.
 - GitHub Pages may not be used for a shop. We sell nothing, so this fits.
