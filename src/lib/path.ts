@@ -55,7 +55,7 @@ export function placeFor(missedCard: number): Start {
 }
 
 /** `top` is the highest place the child ever started from. What was open then stays open. */
-export interface Child { start?: Start; top?: Start; done: string[]; easier?: boolean }
+export interface Child { start?: Start; top?: Start; done: string[]; easier?: boolean; /** Stages that were celebrated already. */ party?: number[] }
 
 /** The road to the world: Stages 4 to 8, each with its "I made this". Help with school comes early, because these children have school books. */
 const ROAD = ['sci-1', 'school', ...STAGE_4.slice(1), 'experiment', 'tool-1', 'tool-2', 'letter', ...STAGE_5.slice(2), ...STAGE_6, 'game', ...STAGE_7, 'teach', ...STAGE_8, 'plan'];
@@ -97,6 +97,19 @@ export function nextStep(child: Child, has: readonly string[] = OPTIONAL): strin
   if (zero && (!rest.length || sinceStage0(child.done) >= 3)) return zero;
   return rest[0] ?? 'love';
 }
+
+/** What a child makes at the end of each stage. It belongs to the stage, as its lessons do. */
+const MADE: Record<string, string> = { 0: 'hand', 1: 'made', 2: 'story', 3: 'talk', 4: 'experiment', 5: 'letter', 6: 'game', 7: 'teach', 8: 'plan' };
+/** The stages this child has finished: every lesson on its own path that this build of the site has, and what is made there. */
+export function finishedStages(child: Child, has: readonly string[] = OPTIONAL): number[] {
+  const path = [...STAGE_0, 'hand', ...stepsFor(child.start)].filter((s) => !OPTIONAL.includes(s) || has.includes(s));
+  return Object.keys(STAGES).filter((n) => {
+    const lessons = STAGES[n].flatMap((g) => g.steps), mine = path.filter((s) => lessons.includes(s) || s === MADE[n]);
+    return mine.some((s) => lessons.includes(s)) && mine.every((s) => child.done.includes(s));
+  }).map(Number);
+}
+/** The stage to celebrate now, or null. Each one once. Several at the same time: only the highest. */
+export const partyFor = (child: Child, has: readonly string[] = OPTIONAL): number | null => finishedStages(child, has).filter((n) => !child.party?.includes(n)).at(-1) ?? null;
 
 const ORDER: readonly string[] = [...LESSONS, ...MORE_LESSONS, ...BARAKHADI, ...STAGE_2, ...STAGE_3, ...STAGE_4, ...STAGE_5, ...STAGE_6, ...STAGE_7, ...STAGE_8];
 /** A child who starts higher may open everything below. */

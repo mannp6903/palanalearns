@@ -129,8 +129,8 @@ class Pile:
 PAINT = {}
 
 
-def paint(name, colour, other=None, kind='plain', scale=1.0, bump=0.0, mix=0.35):
-    PAINT[name] = dict(colour=colour, other=other or colour, kind=kind, scale=scale, bump=bump, mix=mix); return name
+def paint(name, colour, other=None, kind='plain', scale=1.0, bump=0.0, mix=0.35, shine=0.0):
+    PAINT[name] = dict(colour=colour, other=other or colour, kind=kind, scale=scale, bump=bump, mix=mix, shine=shine); return name
 
 
 def _material(name):
@@ -261,6 +261,38 @@ def lit(pile, wind=None, angle=38, floor=True):
     return a[:, :3], a[:, 3:], tri
 
 
+def shaped(pile, angle=38, floor=0.0, reach=1.1):
+    """For models that a child turns: the light has to move over them, so it is not painted in. Gives (points, colours with the shine in the 4th number, triangles, normals).
+    Only the dark of corners and folds is in the colours. shine: 0 dull, 0.5 painted, 0.85 metal, 1 gives light itself. floor: how high the ground is (None: the thing flies)."""
+    from mathutils import noise
+    o = make(pile, 'shaped', angle); me = o.data; me.calc_loop_triangles()
+    p, loc = pile.points, np.concatenate(pile.loc); tree = BVHTree.FromPolygons([tuple(q) for q in p], pile.f)
+    nor = np.empty(len(me.loops) * 3, np.float32); me.corner_normals.foreach_get('vector', nor); nor = nor.reshape(-1, 3); nor = np.stack([nor[:, 0], nor[:, 2], -nor[:, 1]], 1)
+    names = [PAINT[m.name.split('.')[0]] for m in me.materials]; soft = getattr(pile, 'soft', {}); done, rows, index = {}, [], []
+    def open_sky(v, n):
+        key = (v, *np.round(n, 1)); got = done.get(key)
+        if got is None:
+            n = Vector(n).normalized(); at = Vector(p[v]) + n * 0.02; t = n.orthogonal().normalized(); b = n.cross(t); free = 0.0
+            for x, y, z in RAYS:
+                d = t * x + b * y + n * z; hit = tree.ray_cast(at, d, reach)[3]; far = hit if hit is not None else reach
+                if floor is not None and d.y < 0: far = min(far, max(at.y - floor, 0) / -d.y * 1.6)
+                free += min(far / reach, 1)
+            got = done[key] = free / len(RAYS)
+        return got
+    seen_rows = {}
+    for t in me.loop_triangles:
+        q = names[t.material_index]
+        for l, v in zip(t.loops, t.vertices):
+            n = np.array(soft.get(v, nor[l]), float); n /= np.linalg.norm(n)
+            f = noise.noise(Vector(loc[v]) * 1.7 * q['scale']) * 0.5 + 0.5; f = min(max((f - 0.3) * 2.2, 0), 1) * q['mix'] * 2
+            c = (linear(q['colour']) * (1 - f) + linear(q['other']) * f) * (1 if q['shine'] == 1 else 0.36 + 0.64 * open_sky(v, n))
+            row = (*np.round(p[v], 4), *np.round(c, 4), q['shine'], *np.round(n * 127).astype(int))
+            if row not in seen_rows: seen_rows[row] = len(rows); rows.append(row)
+            index.append(seen_rows[row])
+    bpy.data.objects.remove(o); a = np.array(rows, np.float64); tri = np.array(index, np.uint32).reshape(-1, 3)
+    return a[:, :3].astype(np.float32), a[:, 3:7].astype(np.float32), tri, a[:, 7:].astype(np.int8)
+
+
 def blob(balls, tris, size=0.17, rough=0.10, seed=0):
     """Several balls (x, y, z, r, flat) grown into one skin, like the crown of a tree."""
     from mathutils import noise
@@ -298,21 +330,23 @@ class Model:
         a = np.ascontiguousarray(a); self.data += b'\0' * (-len(self.data) % 4); self.views.append(dict(buffer=0, byteOffset=len(self.data), byteLength=a.nbytes, target=target)); self.data += a.tobytes()
         self.access.append(dict(bufferView=len(self.views) - 1, componentType=what, count=len(a) if a.ndim > 1 else a.size, type=kind, **(dict(normalized=True) if normal else {}))); return len(self.access) - 1
 
-    def mesh(self, name, points, triangles, colours=None, uv=None):
+    def mesh(self, name, points, triangles, colours=None, uv=None, normals=None, at=None):
         step = 2.0 ** -math.floor(math.log2(32767 / np.abs(points).max())); q = np.zeros((len(points), 4), np.int16); q[:, :3] = np.round(points / step); i = self._put(q, 'VEC3', 5122); self.views[-1]['byteStride'] = 8
         self.access[i].update(min=q[:, :3].min(0).tolist(), max=q[:, :3].max(0).tolist()); has = dict(POSITION=i)
         if colours is not None: has['COLOR_0'] = self._put((np.clip(colours, 0, 1) * 65535 + 0.5).astype(np.uint16), 'VEC4', 5123, True)
         if uv is not None: has['TEXCOORD_0'] = self._put((np.clip(uv, 0, 1) * 65535 + 0.5).astype(np.uint16), 'VEC2', 5123, True)
+        if normals is not None: has['NORMAL'] = self._put(np.concatenate([normals, np.zeros((len(normals), 1), np.int8)], 1), 'VEC3', 5120, True); self.views[-1]['byteStride'] = 4
         small = len(points) < 65536; t = self._put(triangles.astype(np.uint16 if small else np.uint32).ravel(), 'SCALAR', 5123 if small else 5125, target=34963)
-        self.meshes.append(dict(name=name, primitives=[dict(attributes=has, indices=t)])); self.step[len(self.meshes) - 1] = step; return self.node(name, len(self.meshes) - 1)
+        self.meshes.append(dict(name=name, primitives=[dict(attributes=has, indices=t)])); self.step[len(self.meshes) - 1] = step; return self.node(name, len(self.meshes) - 1, at)
 
     def places(self, name, rows):
         """Where a plant stands: x, y, z, turn (0 to 1 is once round), size. Kept as points, so any 3D program can show them."""
         a = np.array(rows, np.float32); i = self._put(a[:, :3], 'VEC3', 5126); self.access[i].update(min=a[:, :3].min(0).tolist(), max=a[:, :3].max(0).tolist())
         self.meshes.append(dict(name='at.' + name, primitives=[dict(mode=0, attributes=dict(POSITION=i, TEXCOORD_0=self._put(a[:, 3:], 'VEC2', 5126)))])); return self.node('at.' + name, len(self.meshes) - 1)
 
-    def node(self, name, mesh):
-        self.nodes.append(dict(name=name, mesh=mesh, **(dict(scale=[self.step[mesh]] * 3) if mesh in self.step else {}))); return len(self.nodes) - 1
+    def node(self, name, mesh, at=None):
+        """at: where the thing turns, in metres (a tail at its root, a wheel at its middle)."""
+        self.nodes.append(dict(name=name, mesh=mesh, **(dict(scale=[self.step[mesh]] * 3) if mesh in self.step else {}), **(dict(translation=[float(q) for q in at]) if at else {}))); return len(self.nodes) - 1
 
     def write(self, path):
         self.data += b'\0' * (-len(self.data) % 4)
