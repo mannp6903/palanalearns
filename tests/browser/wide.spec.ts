@@ -10,15 +10,18 @@ const SIZES = [[820, 1180], [1366, 768], [1920, 1080]] as const;
 test.use({ isMobile: false, hasTouch: false, viewport: { width: 1366, height: 768 } });
 /** Pages with one short message in the middle, and pages to read from top to bottom. They need not fill the window. */
 const NARROW = /^(en\/)?(offline|credits)\/$/;
+/** The celebration is one picture, like Home, with a board on it. So here the picture has to fill the window. Where the board stands: party.spec.ts. */
+const PICTURE = /^(en\/)?party\/$/;
+const picture = (page: Page) => page.locator('[data-party] .still img').evaluateAll((l) => l.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => [r.left, r.right] as const));
 const share = <T>(list: T[], n: number) => Array.from({ length: n }, (_, i) => list.filter((_, j) => j % n === i));
 // Lessons have their own test (lessons-wide.spec.ts), and Home too (home-computer.spec.ts). One "go" page of each kind is enough: they are all made by the same file.
 const go = ['storyweaver-gujarati-stories', 'kakko-song-krv-creations', 'matra-and-barakhadi-rasik-education', 'read-along-by-google-app'];
 const LOOK = CHILD_PAGES.filter((p) => p !== '' && p !== 'en/' && !/lesson\//.test(p) && (!/go\//.test(p) || go.some((g) => p.includes(g))));
 
-/** How far the content of the page reaches from left to right (the flowers that fall over the whole sky of the celebration are no content), and every text with too long lines. */
+/** How far the content of the page reaches from left to right, and every text with too long lines. */
 const layout = (page: Page) => page.evaluate(() => {
   const main = document.querySelector('main')!, seen = (e: Element) => (e as HTMLElement).offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
-  const boxes = [...main.querySelectorAll('a, button, p, h1, h2, h3, li, input, canvas, svg:not(.way-far, .way-road, .petals svg)')].filter((e) => seen(e) && !e.closest('.sr')).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+  const boxes = [...main.querySelectorAll('a, button, p, h1, h2, h3, li, input, canvas, svg:not(.way-far, .way-road)')].filter((e) => seen(e) && !e.closest('.sr')).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
   const long = [...main.querySelectorAll('p, li, dd, h1, h2, h3')].filter((e) => seen(e) && !e.closest('.sr, svg')).flatMap((e) => {
     const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top / 12))).size, letters = e.textContent!.replace(/\s+/g, ' ').trim().length;
     return lines > 1 && letters / lines > 85 ? [`${Math.round(letters / lines)} letters in a line: "${e.textContent!.trim().slice(0, 40)}"`] : [];
@@ -33,6 +36,7 @@ share(LOOK, 8).forEach((pages, i) => test(`every page uses the room of a tablet 
     for (const [width, height] of SIZES) {
       await page.setViewportSize({ width, height }); const where = `${p} at ${width}`; problems.push(...(await problemsOn(page, where, width)));
       const { left, right, long } = await layout(page); problems.push(...long.map((l) => `${where}: ${l}`));
+      if (PICTURE.test(p)) { const seen = await picture(page); if (seen.length !== 1 || seen[0]![0] > 0 || seen[0]![1] < width) problems.push(`${where}: the picture does not fill the window (${JSON.stringify(seen)})`); continue; }
       const least = width < 1000 ? 560 : 800; if (!NARROW.test(p) && right - left < least) problems.push(`${where}: only ${Math.round(right - left)}px wide`);
       if (width >= 1000 && right - left > 1240) problems.push(`${where}: ${Math.round(right - left)}px wide, too far apart to look at`);
     }
