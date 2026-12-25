@@ -1,6 +1,6 @@
 # Review list for the owner
 
-Updated at the end of every phase. Last update: the new look of every page, 24 December 2026.
+Updated at the end of every phase. Last update: 3D in the lessons and the celebration, 25 December 2026.
 Use initials only, because this project is public.
 
 **The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
@@ -10,7 +10,12 @@ Use initials only, because this project is public.
 3. Press "Copy the block".
 4. On GitHub, press the pencil, paste the block over everything, and press "Commit changes".
 
-**New: every page has the new look (part 2 of the premium look):**
+**New: 3D in the lessons, and a celebration after each stage (part 3 of the premium look):**
+- There are **no new words, no new links and nothing new to record** in this part.
+- On some lesson cards the picture is now a model that the child turns with a finger. After the last lesson of a stage the kite climbs, flowers rain and the child's animal jumps. The pages of Stages 4 to 8 open with a picture of their own place too.
+- **Please try it** on a real phone (section 2).
+
+**Every page has the new look (part 2 of the premium look):**
 - There are **no new words, no new links and nothing new to record** in this part.
 - Every page now has its own layout for a tablet and a computer, stands on the fields of Palana, and changes softly into the next one. The pages of the first four stages open with a picture of their place: home, school, lake, bus stand.
 - **Please try it** on a phone, a tablet and a computer (section 2).
@@ -66,6 +71,11 @@ A computer cannot check these. Please write yes or no.
 | **Is it like Palana?** Look at the school, the home, the lake, the dairy, the bus stand, the trees and the clothes of the people. What is wrong or missing? | |
 | Tap "Simple village" and then "3D village". Do both look right? (The button is under the picture, after the first lesson) | |
 | **On a computer:** does the village fill the whole window? | |
+| **Turn a model.** Open the lesson of the letter ગ and go to the card with the puppy (ગલૂડિયું). Does the model come after a moment? Does it follow the finger? Does a tap say the word? Does a swipe beside it still change the card? | |
+| **Does a small child find out alone** that the model can be turned? | |
+| **The celebration.** Finish a stage, or open the page of a finished stage and tap the picture with the flowers. Does the kite make its loop smoothly? Does the child's animal jump? Is it fun, and not too long? | |
+| **The lesson about shadows (Stage 4):** after the guess, move the sun with a finger. Does the shadow grow and shrink? Does the child understand it? | |
+| **Look at the places of Stages 4 to 8** (science house, computer house, workshop, robot house, the globe). Is anything strange or not nice for children in Palana? | |
 | **Tap the school on Home.** Does the village turn softly into the picture of the school? Do the same in Explore: does the tapped picture fly to the next page? On an older phone the page just opens, and that is fine | |
 | **Does it feel quick on a cheap phone?** Tap from page to page for a minute. If it is slower than before, please tell Claude | |
 | **On a tablet and a computer:** open a lesson, a stage, "My own story" and Help. Is everything big and easy to find? | |

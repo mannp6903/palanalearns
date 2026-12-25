@@ -62,7 +62,7 @@ It does not replace school. It helps children do better at school and learn what
 5. "Help with school": choose Std 1 to 12, then see that class's textbooks, Vande Gujarat channel, Khan Academy in Gujarati and science simulations.
 6. Teach by doing, speaking and asking questions, not only memorising. Show "World-class skills" for each stage.
 7. Be kind. Praise trying. No red crosses or rankings. Never call the children poor, weak or behind.
-8. Simple SVG art for 2D, our own soft low-poly models for 3D (the village on Home, and its photographs on the pages of Stages 0 to 3). No photos or names of real children.
+8. Simple SVG art for 2D, our own soft low-poly models for 3D (the village on Home, the models in the lessons, the celebration, and their pictures on the stage pages). No photos or names of real children.
 9. Gujarati by default, with an English switch on every page.
 10. Outside links show small picture signs: uses data, works offline, ask an adult (needs an account). Tell the child how to come back.
 11. A Help button on every page, with tap-to-call for 1098, 112 and 14416.
@@ -104,7 +104,7 @@ Six speakers side by side do not fit on a 360px phone, so:
 - **Movement:** small and useful (kite rises, card slides). One page melts into the next in a quarter of a second: the top buttons stay, the tapped picture flies to its place, and the village on Home becomes the picture on top of the stage page. The browser does this itself (`src/client/move.ts` only names the tapped picture). An older browser just opens the page. With "reduce motion" on, things appear without moving.
 - **Three sizes:** phone up to 699px, tablet 700 to 999px, computer from 1000px. On a phone everything stands under each other. On a computer the content is up to 1160px wide, headings are big, four or more buttons stand in a row, and a page with two parts has them side by side: what the child makes and what it can choose, the game and its rules, a lesson's picture and its answers. A line of text never has more than about 80 letters.
 - **Every page stands in Palana:** the sky of Home on top, our own trees and fields at the bottom (`public/village/land-*.webp`), the Parents link on the grass. In a lesson only a plain green hill, so nothing draws the eye away from the card.
-- **A stage page opens with its place:** Stages 0 to 3 with a photograph of our own 3D village (home, school, lake, bus stand), Stages 4 to 8 with their drawn house on the field.
+- **A stage page opens with its place:** Stages 0 to 3 with a photograph of our own 3D village (home, school, lake, bus stand), Stages 4 to 8 with a picture of their own 3D place on the road to the world (science house, computer house, workshop, robot house, the globe).
 - **Kite safety:** never show glass thread (માંજો), kite cutting, or kite flying on rooftops, roads or near wires.
 - **For all families:** no religious or political symbols on the map or in lessons.
 - **Teenagers must not feel it is a baby site.** Animals and sky for everyone, but no baby talk, and older projects look like tools.
@@ -125,6 +125,7 @@ Gujarati is at the address shown; English is the same address under `/en/`.
 | Kite game | `/make/kite-game/` | 1 | See section 11 |
 | Letter, my own game, teach the phone, my plan | `/make/letter/`, `/make/game/`, `/make/teach/`, `/make/plan/` | 3 | "I made this" of Stages 5, 6, 7 and 8. See section 11c |
 | Cricket score, one-minute film, moving pictures, tune with bowls, toy from paper | `/make/cricket/`, `/make/film/`, `/make/flip/`, `/make/tune/`, `/make/toy/` | 3 | Projects of "What do you love?". See section 11c |
+| Celebration | `/party/` | Premium look, part 3 | Comes once after the last lesson of each stage. See section 18 |
 | Road to the world | `/road/` | 3 | The second map: a place for each of Stages 4 to 8 |
 | Going outside | `/go/<link id>/` | 1 | Signs, how to come back, one button to open |
 | Help | `/help/` | 1 | 1098, 112, 14416 |
@@ -503,7 +504,7 @@ With audio for every part:
 - **Offline (Phase 4):** a small service worker of our own (`src/client/sw.ts`). It saves our own pages and lessons only, never outside content.
   - It starts by itself 4 seconds after the first page is ready, so it never slows down the page the child is waiting for. The code, the small pictures and the still village for phones are saved first (about 250 KB), so a saved page never opens without its buttons and speakers. Then comes what the child can open next. Both languages together are about 3 MB, once. The build stops above 3.4 MB. The Parents page says this openly and shows when everything is saved.
   - Recordings: at most about 3 MB more a day, in the order of the lessons. Until a recording is saved, the phone's own voice speaks, and if it has no Gujarati voice, the speaker button hides without internet. With data saver on, pages and recordings each get about 300 KB a day. The Parents page always says how it is: being saved, a little every day, all saved, voices still coming, or no room on this phone.
-  - The 3D village (code, models, pictures) is saved only on a phone or computer that has shown it. The still village is saved on every phone: the picture for phones first, the two for wider windows (about 180 KB) after the lessons, because a phone can be turned without internet too.
+  - Everything in 3D (code, models, pictures: the village, the lesson models, the celebration) is saved only on a phone or computer that has shown it. The still village is saved on every phone: the picture for phones first, the two for wider windows (about 180 KB) after the lessons, because a phone can be turned without internet too.
   - **Never saved:** the page before an outside link (`/go/`) and the check desk. The service worker never answers for the status file of the links, so that is always the newest one. So a saved page can never lead a child to a link that has gone bad.
   - **A new version:** each page opens in its newest saved form. A page that has changed, but is not saved yet, comes from the internet first, so a corrected lesson is seen at once, and a lesson that was taken away is gone. Without internet the older copy still opens. The older version is thrown away only when all of the new one is on the phone.
   - **A full phone:** what is needed least makes room: old files first, then the last recordings, then the older copy of the same page. No lesson gets lost on the way. The dates of the weekly link check do not count as a new version, so nobody loads the same lessons again.
@@ -522,11 +523,12 @@ src/i18n/        gu.json  en.json
 src/lib/         progress, audio, link rules, starting game, day timer
 src/lessons/     card types, lesson content, scenes
 src/components/  button with picture and speaker, signs, header
-src/three/       the 3D village: numbers of the camera, kite, scene
+src/three/       3D: numbers of the camera, kite, village, models of the lessons, celebration
 src/pages/       pages for both languages
 public/audio/    gu/ and en/ recordings
 public/icons/    our kite for the phone's home screen
-public/village/  finished 3D models and pictures of the village
+public/village/  finished 3D models of the village, and the pictures of all places
+public/models/   finished 3D models of the lessons
 scripts/         build rules, link checker, audio list, list of what is saved offline, launch and host checks, models/ (Blender)
 tests/           unit, build (live rules), browser, fixtures (pretend data)
 .github/workflows/  checks, link check, publishing
@@ -534,9 +536,9 @@ tests/           unit, build (live rules), browser, fixtures (pretend data)
 
 **Room for later:** content is grouped by audience (`children` today). A new audience can be added as a new folder and map area without changing the children's pages.
 
-### 3D: the village on Home (Phase 2, made new on 24 December 2026)
-- Three.js without React, only for the village on Home. Lessons stay 2D until part 3 of the premium look (`docs/superpowers/specs/2026-12-24-premium-3d-design.md`).
-- **The pictures of the places** on the stage pages are photographs of the same 3D village, taken from where the camera's flight ends (`node scripts/stills.ts places`): about 33 KB each for a phone, 70 KB for a wide window. A wide one is saved only on a phone or computer that has shown it.
+### 3D: the village on Home (Phase 2, made new on 24 December 2026), the lessons and the celebration (25 December 2026)
+- Three.js without React, for three things: the village on Home, the models in the lessons, and the celebration at the end of a stage (`docs/superpowers/specs/2026-12-24-premium-3d-design.md`; the owner agreed). Everything works fully without 3D.
+- **The pictures of the places** on the pages of Stages 0 to 3 are photographs of the same 3D village, taken from where the camera's flight ends (`node scripts/stills.ts places`): about 33 KB each for a phone, 70 KB for a wide window. Those of Stages 4 to 8 are drawn in Blender with the same trees, light and colours (`scripts/models/road.py`). A wide one is saved only on a phone or computer that has shown it.
 - **A still picture first.** `scripts/stills.ts` photographs our own 3D village. The picture for phones is about 60 KB and counts in the 200 KB of Home. The 3D loads after the page is ready and fades in over it. The site works fully without 3D.
 - **The models are our own**, drawn by the programs in `scripts/models/` with Blender (a free tool). The finished files lie in `public/village/`, so the site is built without Blender. Sunlight and shadows are painted into them beforehand, so a cheap phone does not have to work them out.
 - **Limits:** under 25,000 polygons on phones and tablets, under 150,000 on computers (the owner agreed on 24 December 2026), no 3D file over 1 MB, 30 frames a second on a cheap Android phone. The full village is only for a computer: a mouse, a window of 700px or more, and 4 GB memory or more.
@@ -550,6 +552,16 @@ tests/           unit, build (live rules), browser, fixtures (pretend data)
 - On the test site the number in the corner of the village is the frame speed, and `?3d=keep` at the end of the address shows 3D even when it is slow.
 - 3D stops drawing when it is not on the screen. A fast screen (90 or 120 frames a second) is drawn every second time, so the phone stays cool.
 - The names and the kite are normal page buttons over the picture, so they work the same with and without 3D, and with a keyboard.
+- **Models in the lessons** (`src/three/model.ts`, `public/models/`). On some cards the drawn thing becomes a 3D model at the same place, only on a strong phone and only for the card that is open. One model: under 8,000 triangles and under 200 KB.
+  - A finger that goes sideways on the model turns it. A swipe up or down still moves the page, and a swipe beside the model changes the card as always. Two small arrows show that it can be turned, until the child has turned it. When nobody touches it for a while, it stands still and the phone rests.
+  - A tap (or Enter on a keyboard) speaks the word, and the model does its own thing (the puppy wags its tail, the top spins).
+  - A model that explains something (floating, shadow, paper bridge) never comes before the child has made a guess, so it gives no answer away.
+  - Too slow, no graphics chip, "reduce motion", data saver, 3D switched off on Home, or the file does not come: the drawn picture stays, and the lesson goes on.
+- **The celebration** (`/party/`). After the last lesson of a stage the big kite leads there once, and then to the next stage. The kite makes a loop and climbs, flowers rain, the child's animal jumps, and from Stage 4 the thing of that stage stands beside it. In Stages 1 and 2 the cloud over the next place goes away.
+  - It plays once, about 9 seconds, and the button to go on is there from the beginning. No points, no numbers, no "again".
+  - It comes only for a stage on this child's own way. A child who starts at Stage 3 gets none for Stages 1 and 2. On the stage page a picture button shows it again, for somebody at home.
+  - When 3D is not ready after 2.6 seconds, or cannot be shown, the drawn celebration plays instead: the still village, the drawn kite, falling flowers. With "reduce motion" nothing moves.
+  - Under 25,000 triangles on a phone, the animal and the thing of the stage included. For that the bus, the hens, the ducks and the small people stay away.
 
 ## 18b. Launch (Phase 5)
 
@@ -603,6 +615,8 @@ Fix the cause of any failure, repeat until they pass, and show the output.
    - From Phase 4: a test reads the QR code from the colours on the screen and on paper, and the poster is exactly one A4 page.
    - Home on 17 window sizes from 320px to 2560px: every name stands on its house, nothing is cut off, the picture fills the window. In 3D: the kite follows the finger and opens nothing, a swipe still moves the page, two quick taps open one page, a lost 3D file leaves a working page.
    - Every page on a tablet (820px), a small laptop (1366px) and a big screen (1920px): nothing is cut off, no line is too long, the page uses the room. Every lesson card fits without scrolling at 820 by 1180, 1024 by 600, 1366 by 650, 1920 by 1080, 1093 by 520 (a laptop with the page zoomed) and on a phone that lies on its side (740 by 360, 640 by 360), also after an answer. When all the bars of the browser are there (290px high), at least the beginning of every answer is in sight. With the page zoomed to 125%, 150% and 200% on a small phone, Back, Next and the numbers for help are not cut off. In a browser from before spring 2023 the cards look plainer, but nothing lies over anything.
+   - **Models in the lessons:** the finger turns the model and does not change the card, a tap speaks, only the open card draws, a model never comes before the guess, and without 3D the drawn picture stays.
+   - **Celebration:** it comes once after each stage on the child's own way, in every window size the words cover neither the kite nor the animal, the button to go on works from the first moment, a slow phone gets the drawn one, and nothing starts twice.
    - The picture on top of a stage page is low in a low window, so the lessons can be seen. When the wide picture was not saved, the small one takes its place, and without both there is no sign of a broken picture.
    - Page changes: the tapped picture has the same name on both pages, no name is used twice, Back works, quick taps open the page once, every change is soft on a phone that saved our pages, and nothing moves with "reduce motion".
    - From Phase 5: the live site, built with pretend approvals: first lesson in 2 taps, every page opens with no mistake, no cookies, no other website and no sign of the test site, and it works without internet. The build stops if a button leads to a page that is not there. The host check is tried against pretend hosts that set a cookie, add a counter, lose a page or send the wrong one.

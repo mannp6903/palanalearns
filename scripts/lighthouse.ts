@@ -8,7 +8,7 @@ const pages = ['', 'animals/', 'lesson/ga/', 'lesson/ma/', 'stage/1/', 'make/', 
   'stage/0/', 'stage/2/', 'stage/3/', 'lesson/safe-body/', 'lesson/story-1/', 'lesson/num-5/', 'lesson/en-5/', 'make/story/', 'make/talk/', 'school/', 'school/9/', 'en/stage/1/', 'en/school/9/',
   'road/', 'love/', 'explore/', 'explore/science/', 'stage/4/', 'stage/6/', 'stage/8/', 'lesson/sci-1/', 'lesson/code-1/', 'lesson/ai-1/', 'lesson/safe-fake/',
   'make/letter/', 'make/game/', 'make/teach/', 'make/cricket/', 'make/plan/', 'make/film/', 'make/toy/', 'go/teachable-machine/', 'en/love/', 'en/explore/ai/', 'en/make/game/',
-  'poster/', 'credits/', 'offline/', 'en/poster/', 'en/parents/'];
+  'poster/', 'credits/', 'offline/', 'en/poster/', 'en/parents/', 'party/', 'lesson/pa/', 'lesson/sci-2/'];
 /** Home as a child sees it who has been here before: with the map and the daily plan. Needs a browser that remembers. */
 const KNOWN = ['', 'en/'];
 const dir = '.lighthouse'; rmSync(dir, { recursive: true, force: true }); mkdirSync(dir);

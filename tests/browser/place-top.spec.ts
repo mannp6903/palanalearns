@@ -3,14 +3,14 @@ import { expect, test } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { pretendVoices, remember } from './helpers.ts';
 
-const child = { start: 'ga', done: ['ga', 'ma'], traces: {} }, STAGES = [0, 1, 2, 3, 4, 5, 6, 7, 8], PLACE = ['home', 'school', 'lake', 'bus'];
+const child = { start: 'ga', done: ['ga', 'ma'], traces: {} }, STAGES = [0, 1, 2, 3, 4, 5, 6, 7, 8], PLACE = ['home', 'school', 'lake', 'bus', 'lab', 'computer', 'workshop', 'robot', 'world'];
 
 test('every stage opens with its own place, and the first lesson is on the first screen of a small phone @online', async ({ page }) => {
   await pretendVoices(page); await remember(page, 'mor', child); await page.setViewportSize({ width: 360, height: 640 }); const seen = new Set<string>();
   for (const n of STAGES) {
     await page.goto(`stage/${n}/`); const top = page.locator('.place-top'), box = (await top.boundingBox())!; expect(box.width).toBe(360); expect(box.height).toBeGreaterThan(130);
     seen.add(await top.innerHTML());
-    if (n < 4) await expect.poll(() => top.locator('img').evaluate((i: HTMLImageElement) => [i.naturalWidth > 0, i.currentSrc.replace(/.*\//, '')])).toEqual([true, `place-${PLACE[n]}-phone.webp`]); else await expect(top.locator('svg, img')).toBeVisible();
+    await expect.poll(() => top.locator('img').evaluate((i: HTMLImageElement) => [i.naturalWidth > 0, i.currentSrc.replace(/.*\//, '')])).toEqual([true, `place-${PLACE[n]}-phone.webp`]);
     expect((await page.locator('h1').boundingBox())!.y, `Stage ${n}: name`).toBeGreaterThan(box.y + box.height - 60);
     const first = (await page.locator('.path a:visible').first().boundingBox())!; expect(first.y + first.height, `Stage ${n}: first lesson`).toBeLessThanOrEqual(640);
   }
@@ -22,7 +22,7 @@ test.describe('on a computer', () => {
     await pretendVoices(page); await remember(page, 'mor', child);
     for (const n of STAGES) {
       await page.goto(`stage/${n}/`); const top = page.locator('.place-top'), box = (await top.boundingBox())!; expect(box.x).toBe(0); expect(box.width).toBe(1366); expect(box.height).toBeGreaterThan(260);
-      if (n < 4) await expect.poll(() => top.locator('img').evaluate((i: HTMLImageElement) => [i.naturalWidth > 0, i.currentSrc.replace(/.*\//, '')])).toEqual([true, `place-${PLACE[n]}-wide.webp`]);
+      await expect.poll(() => top.locator('img').evaluate((i: HTMLImageElement) => [i.naturalWidth > 0, i.currentSrc.replace(/.*\//, '')])).toEqual([true, `place-${PLACE[n]}-wide.webp`]);
       const first = (await page.locator('.path a:visible').first().boundingBox())!; expect(first.y + first.height, `Stage ${n}`).toBeLessThanOrEqual(768); expect(await problemsOn(page, `stage ${n}`, 1366)).toEqual([]);
     }
   });

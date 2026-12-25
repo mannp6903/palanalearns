@@ -129,8 +129,8 @@ test('the flight to a place never ends in a tree, and nothing stands between the
   }
   assert.deepEqual(bad, []);
 });
-test('the pictures on top of the pages are there and light: the field, and the four places of Stages 0 to 3', () => {
+test('the pictures on top of the pages are there and light: the field, and the places of all nine stages', () => {
   const size = (f: string) => statSync(DIR + f).size / 1000;
   assert.ok(size('land-phone.webp') < 26); assert.ok(size('land-wide.webp') < 80);
-  for (const p of MAP_PLACES) { assert.ok(size(`place-${p}-phone.webp`) < 42, `${p} phone`); assert.ok(size(`place-${p}-wide.webp`) < 110, `${p} wide`); }
+  for (const p of [...MAP_PLACES, 'lab', 'computer', 'workshop', 'robot', 'world']) { assert.ok(size(`place-${p}-phone.webp`) < 42, `${p} phone`); assert.ok(size(`place-${p}-wide.webp`) < 110, `${p} wide`); }
 });

@@ -109,6 +109,12 @@ const shots: Shot[] = [
   { name: '97-home-computer-new', path: '', size: [1440, 900] },
   { name: '98-home-computer-3d', path: '?3d=keep', record: child(['ga', 'ma']), size: [1440, 900], act: async (p) => { await p.locator('.in-3d').waitFor({ timeout: 30_000 }); await p.waitForTimeout(2500); } },
   { name: '99-home-first-3d', path: '?3d=keep', act: async (p) => { await p.locator('.in-3d').waitFor({ timeout: 30_000 }); await p.waitForTimeout(2000); } },
+  // The celebration at the end of a stage (drawn and in 3D), a model on a lesson card, and the places of Stages 4 to 8 (62-stage-*)
+  ...[1, 5].flatMap((n): Shot[] => [
+    { name: `100-party-${n}`, path: `party/?stage=${n}`, record: child(ALL_LESSONS), act: async (p) => { await p.waitForTimeout(5500); } },
+    { name: `101-party-${n}-3d`, path: `party/?stage=${n}&3d=keep`, record: child(ALL_LESSONS), act: async (p) => { await p.locator('.in-3d').waitFor({ timeout: 30_000 }); await p.waitForTimeout(5500); } },
+  ]),
+  { name: '102-model', path: 'lesson/pa/?3d=keep', record: child(ALL_LESSONS.slice(0, ALL_LESSONS.indexOf('pa'))), act: async (p) => { await p.locator('.in-3d canvas').waitFor({ timeout: 30_000 }); await p.waitForTimeout(1500); } },
   // Every card of every kind of new lesson
   ...['me-ask', 'safe-body', 'safe-sad', 'chha', 'nna', 'words-5', 'bara-i', 'bara-all', 'num-1', 'num-4', 'num-5', 'num-6', 'num-7', 'story-1', 'story-3', 'en-1', 'en-2', 'en-5', 'en-8', ...ALL_LESSONS.filter((id) => Number(stageOf(id)) >= 4)].flatMap((id) => lesson(id).cards.map((c, i): Shot => ({
     name: `L-${id}-${i + 1}-${c.type}`, path: `lesson/${id}/`, record: child(ALL_LESSONS.slice(0, ALL_LESSONS.indexOf(id))),

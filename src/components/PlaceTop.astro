@@ -1,19 +1,14 @@
 ---
 // The top of a stage: the place on the map the child comes from. Stages 0 to 3 are photographs of our 3D village (scripts/stills.ts),
-// Stages 4 to 8 the drawn house from the road, standing in the field that every page has at its bottom, so no new picture is sent.
-import Pic from './Pic.astro';
+// Stages 4 to 8 the houses on the road to the world (scripts/models/road.py). There the tapped drawing on the road grows into the picture ("flies", global.css).
 import { asset } from '../lib/site.ts';
-import { MAP_PLACES } from '../three/view.ts';
 interface Props { stage: string }
 const { stage } = Astro.props;
-const PHOTO: Record<string, (typeof MAP_PLACES)[number]> = { 0: 'home', 1: 'school', 2: 'lake', 3: 'bus' };
-const DRAWN: Record<string, string> = { 4: 'r-lab', 5: 'r-computer', 6: 'r-workshop', 7: 'r-robot', 8: 'r-world' };
-const photo = PHOTO[stage], file = (size: string) => asset(`village/place-${photo}-${size}.webp`);
+const PLACE = ['home', 'school', 'lake', 'bus', 'lab', 'computer', 'workshop', 'robot', 'world'][Number(stage)];
+const file = (size: string) => asset(`village/place-${PLACE}-${size}.webp`);
 ---
-<div class:list={['place-top', !photo && 'drawn']} aria-hidden="true" style={photo ? undefined : `--land-phone:url(${asset('village/land-phone.webp')});--land-wide:url(${asset('village/land-wide.webp')})`}>
-  {photo
-    ? <picture><source media="(min-width: 700px) and (min-height: 500px)" srcset={file('wide')} width="2400" height="700" /><img src={file('phone')} width="960" height="660" alt="" fetchpriority="high" /></picture>
-    : <Pic name={DRAWN[stage]} class="flies" />}
+<div class:list={['place-top', Number(stage) > 3 && 'flies']} aria-hidden="true">
+  <picture><source media="(min-width: 700px) and (min-height: 500px)" srcset={file('wide')} width="2400" height="700" /><img src={file('phone')} width="960" height="660" alt="" fetchpriority="high" /></picture>
 </div>
 <style is:global>
   /* The top buttons lie on the sky of the picture, like on Home. */
@@ -23,15 +18,11 @@ const photo = PHOTO[stage], file = (size: string) => asset(`village/place-${phot
   .place-top { position: relative; height: 248px; overflow: hidden; clip-path: ellipse(max(72%, 300px) 100% at 50% 0); background: linear-gradient(#8DCEF1, #C5E9F7 45%, #F6F6E6 62%, #8CC766 62%); }
   .place-top::after { content: ''; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(rgb(190 228 246 / .85) 50%, transparent); } /* light haze, so the buttons can be read before trees too */
   .place-top img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-  .place-top.drawn { display: grid; justify-items: center; align-items: end; padding-bottom: 14px; background: var(--land-phone) 50% 100% / max(100%, 560px) auto no-repeat, linear-gradient(#8DCEF1, #C5E9F7 45%, #F6F6E6 62%, #8CC766 62%); }
-  .place-top.drawn .pic { width: 168px; }
   @media (min-width: 700px) {
     .place-top { height: clamp(200px, min(27vw, 46vh), 520px); clip-path: ellipse(82% 100% at 50% 0); }
     .place-top img { object-position: 50% 75%; }
-    .place-top.drawn { padding-bottom: 1.6vw; background: var(--land-wide) 50% 100% / max(100%, 1100px) auto no-repeat, linear-gradient(#8DCEF1, #C5E9F7 45%, #F6F6E6 62%, #8CC766 62%); }
-    .place-top.drawn .pic { width: clamp(210px, 21vw, 400px); }
   }
   /* A low window (a phone on its side): only a strip of the place, so the lessons can be seen */
-  @media (min-width: 560px) and (max-height: 539px) { .place-top { height: 112px; } .place-top::after { height: 100%; background: linear-gradient(rgb(190 228 246 / .88) 66%, transparent); } .place-top.drawn { padding-bottom: 4px; } .place-top.drawn .pic { width: 84px; }
+  @media (min-width: 560px) and (max-height: 539px) { .place-top { height: 112px; } .place-top::after { height: 100%; background: linear-gradient(rgb(190 228 246 / .88) 66%, transparent); }
     .placed main { padding-top: 0; } .placed .group .tile-main { min-height: 52px; padding-block: 2px; } .placed .group .path { margin-top: 8px; } .placed .path-note:empty { min-height: 0; margin-bottom: -14px; } }
 </style>

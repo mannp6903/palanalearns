@@ -127,6 +127,12 @@ class Pile:
 
 # ---- Paint. A paint is a name in PAINT: colour, second colour, pattern.
 PAINT = {}
+HAZE = []  # pictures only (road.py): distance where the haze begins, where it ends, how much, and its light
+
+
+def _unscreen(colour):
+    """The light that looks like this colour after tone() and screen()."""
+    x = np.linspace(0, 6, 4000); return np.interp(linear(colour), tone(x), x)
 
 
 def paint(name, colour, other=None, kind='plain', scale=1.0, bump=0.0, mix=0.35, shine=0.0):
@@ -160,7 +166,13 @@ def _material(name):
     edge = new('ShaderNodeBevel', samples=4); edge.inputs['Radius'].default_value = 0.035; normal = edge.outputs[0]
     if p['bump']:
         bump = new('ShaderNodeBump'); bump.inputs['Distance'].default_value = p['bump']; link(height, bump.inputs['Height']); link(normal, bump.inputs['Normal']); normal = bump.outputs[0]
-    link(normal, bsdf.inputs['Normal'])
+    link(normal, bsdf.inputs['Normal']); last = bsdf.outputs[0]
+    if p['kind'] == 'clear':
+        see, both = new('ShaderNodeBsdfTransparent'), new('ShaderNodeMixShader'); both.inputs[0].default_value = 0.42; link(see.outputs[0], both.inputs[1]); link(last, both.inputs[2]); last = both.outputs[0]; link(last, out.inputs[0])
+    if HAZE:
+        near, far, much, colour = HAZE; deep = new('ShaderNodeMapRange'); link(new('ShaderNodeCameraData').outputs['View Distance'], deep.inputs['Value'])
+        for k, q in (('From Min', near), ('From Max', far), ('To Max', much)): deep.inputs[k].default_value = q
+        air, both = new('ShaderNodeEmission'), new('ShaderNodeMixShader'); air.inputs[0].default_value = (*_unscreen(colour), 1); link(deep.outputs[0], both.inputs[0]); link(last, both.inputs[1]); link(air.outputs[0], both.inputs[2]); link(both.outputs[0], out.inputs[0])
     return m
 
 

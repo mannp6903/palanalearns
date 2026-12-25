@@ -10,7 +10,7 @@ from PIL import Image
 from kit import *
 import things
 
-samples = int(sys.argv[1]) if len(sys.argv) > 1 else 96
+samples = int(sys.argv[1]) if sys.argv[1:] and sys.argv[1].isdigit() else 96
 paint('lawn', '#A9D670', '#8CC35C', 'leafy', 0.5, 0.0, 0.5); paint('hill', '#86C163', '#6FB05A', 'leafy', 0.25, 0.0, 0.5); paint('soil', '#C9A56B', '#B58E57', 'leafy', 1.4)
 
 
