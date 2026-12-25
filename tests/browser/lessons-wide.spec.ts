@@ -75,6 +75,25 @@ test('a very low phone on its side: every answer can be seen at once', async ({ 
     return out; }, id))); }
   expect(problems).toEqual([]);
 });
+/** The styles as a browser from before spring 2023 reads them: it does not know rules inside rules ("&") and leaves them out. */
+const asOldBrowser = (css: string) => {
+  for (let at = css.search(/@supports selector\(&\)\s*\{/); at >= 0; at = css.search(/@supports selector\(&\)\s*\{/)) { let i = css.indexOf('{', at) + 1; for (let open = 1; open; i++) open += css[i] === '{' ? 1 : css[i] === '}' ? -1 : 0; css = css.slice(0, at) + css.slice(i); }
+  for (let before = ''; before !== css;) { before = css; css = css.replace(/&[^{};]*\{[^{}]*\}/g, ''); }
+  return css;
+};
+for (const [width, height] of [[740, 360], [820, 1180], [1366, 768]] as const) test(`an old browser at ${width}x${height}: a card may look plainer, but nothing lies over anything`, async ({ page }) => {
+  await page.route('**/*.css', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: asOldBrowser(await a.text()) }); });
+  await page.setViewportSize({ width, height }); await pretendVoices(page); await remember(page, 'mor', child); const problems: string[] = [];
+  for (const id of KINDS) { await page.goto(`lesson/${id}/`); problems.push(...(await page.evaluate((id) => {
+    const box = document.querySelector<HTMLElement>('.cards')!, cards = [...box.children] as HTMLElement[], out: string[] = [];
+    if (document.querySelector('[data-next]')!.getBoundingClientRect().bottom > innerHeight) out.push(`${id}: Next is out of sight`);
+    for (const c of cards) { for (const x of cards) x.hidden = x !== c; for (const a of c.getAnimations({ subtree: true })) a.finish(); box.scrollTop = 0; const n = `${id} card ${cards.indexOf(c) + 1} (${c.dataset.card ?? 'game'})`;
+      const parts = [...c.querySelectorAll<HTMLElement>('h2, .say, .scene, .message p, .letter, .read-word, canvas, input, li, .board, .word-button, [data-option], [data-said], [data-arrow], [data-run]')].filter((e) => e.checkVisibility() && e.getBoundingClientRect().width), top = box.getBoundingClientRect().top;
+      for (const [i, a] of parts.entries()) { const p = a.getBoundingClientRect(); if (p.top < top - 1) out.push(`${n}: something sticks out above`);
+        for (const b of parts.slice(i + 1)) { const q = b.getBoundingClientRect(); if (!a.contains(b) && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 6 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 6) out.push(`${n}: "${b.className || b.tagName}" lies over "${a.className || a.tagName}"`); } } }
+    return out; }, id))); }
+  expect(problems.slice(0, 30)).toEqual([]);
+});
 // 360px at 200%, 150% and 125%
 for (const [width, height] of [[180, 370], [240, 493], [288, 592]] as const) test(`a phone with the page zoomed (${width}px wide): Back, Next and the numbers for help stay in sight and can be tapped`, async ({ page }) => {
   await page.setViewportSize({ width, height }); await pretendVoices(page); await remember(page, 'mor', child); await page.goto('lesson/ma/'); await page.locator('[data-next]').evaluate((b: HTMLElement) => b.click());
