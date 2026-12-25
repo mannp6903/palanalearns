@@ -73,7 +73,7 @@ A computer cannot check these. Please write yes or no.
 | **On a computer:** does the village fill the whole window? | |
 | **Turn a model.** Open the lesson of the letter ગ and go to the card with the puppy (ગલૂડિયું). Does the model come after a moment? Does it follow the finger? Does a tap say the word? Does a swipe beside it still change the card? | |
 | **Does a small child find out alone** that the model can be turned? | |
-| **The celebration.** Finish a stage, or open the page of a finished stage and tap the picture with the flowers. Does the kite make its loop smoothly? Does the child's animal jump? Is it fun, and not too long? | |
+| **The celebration.** Finish a stage, or open the page of a finished stage and tap the button with the round arrow and the words "Your kite went higher!". Does the kite make its loop smoothly? Does the child's animal jump? Is it fun, and not too long? | |
 | **The lesson about shadows (Stage 4):** after the guess, move the sun with a finger. Does the shadow grow and shrink? Does the child understand it? | |
 | **Look at the places of Stages 4 to 8** (science house, computer house, workshop, robot house, the globe). Is anything strange or not nice for children in Palana? | |
 | **Tap the school on Home.** Does the village turn softly into the picture of the school? Do the same in Explore: does the tapped picture fly to the next page? On an older phone the page just opens, and that is fine | |

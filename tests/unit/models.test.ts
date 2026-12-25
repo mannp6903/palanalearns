@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { ANIMALS } from '../../src/client/animals.ts';
 import { arrive, MAP_PLACES, project, roofs, VIEWS } from '../../src/three/view.ts';
-import { CAST, drawnAs, here, planted } from '../../src/three/cast.ts';
+import { staysAway, CAST, drawnAs, here, planted } from '../../src/three/cast.ts';
+import { petals } from '../../src/three/party.ts';
+import { STARS } from '../../src/lib/stars.ts';
 import { read } from '../../src/three/glb.ts';
 import type { Shape } from '../../src/three/view.ts';
 
@@ -15,7 +17,7 @@ interface Gltf {
   meshes: { name: string; primitives: { mode?: number; indices?: number; attributes: { POSITION: number } }[] }[];
   accessors: { count: number }[];
 }
-const file = (f: string) => { const b = readFileSync(DIR + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
+const file = (f: string, dir = DIR) => { const b = readFileSync(dir + f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer; };
 function header(file: string): Gltf {
   const b = readFileSync(DIR + file);
   assert.equal(b.toString('ascii', 0, 4), 'glTF', `${file} is no 3D file`);
@@ -70,6 +72,17 @@ function all(shape: Shape, computer: boolean): number {
 
 test('a phone or tablet never draws more than 25,000 triangles', () => {
   for (const s of ['tall', 'wide'] as const) assert.ok(all(s, false) < 24_500, `${s}: ${all(s, false)}`);
+});
+
+test('the celebration of every stage stays under it too, on phones and tablets, with everything it ever shows', () => {
+  const sum = (f: string) => Object.values(read(file(f, 'public/models/')).meshes).reduce((n, g) => n + g.index!.count / 3, 0), t = parts('things.glb').triangles, SHADOW = 18;
+  for (const s of ['tall', 'wide'] as const) for (const stage of [0, 1, 2, 3, 4, 5, 6, 7, 8]) {
+    const star = STARS[stage]?.model, gone = staysAway(s, false, !!star), cast = CAST[s], scene = read(file(`${s}.glb`)).places;
+    const shadows = SHADOW * (3 + here(cast.hens, false).length + here(cast.people, false).length), strings = 25 * 2 + 8 * 2 + 2;
+    let n = all(s, false) + shadows + strings + petals(false, !!star) * 10 + (star ? sum(`${star}.glb`) : 0);
+    for (const k of gone) n -= k === 'bus' ? t.busbody! + 4 * t.wheel! + SHADOW : k === 'birds' ? cast.birds * t.bird! : k === 'ducks' ? here(cast.ducks, false).length * t.duck! : k === 'hens' ? here(cast.hens, false).length * (t.hen! + SHADOW) : k === 'people' ? here(cast.people, false).reduce((a, p) => a + t[p.who]! + SHADOW, 0) : t[drawnAs(s, k, false)]! * planted(s, k, scene[k]!, false).length;
+    assert.ok(n < 25_000, `${s}, stage ${stage}: ${n}`);
+  }
 });
 
 test('the roofs in view.ts are the roofs of the models, so the kite really stays away from them', () => {

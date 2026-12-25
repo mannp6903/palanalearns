@@ -60,7 +60,7 @@ node scripts/stills.ts places
 `things` takes some seconds. `tall` (phones) and `wide` (computers) let the sun shine on the village and take some minutes: a higher
 number at the end means a cleaner picture and more time. `stills.ts` makes the still pictures that every child sees first,
 and with `places` the pictures on top of the pages of Stages 0 to 3. `land.py` makes the field at the bottom of every page.
-`lesson.py` and `road.py` also take names at the end, to make only these: `lesson.py kutro rocket`, `road.py lab`. With `quick` before the name,
+`lesson.py` and `road.py` also take names at the end, to make only these: `lesson.py kutro yaan`, `road.py lab`. With `quick` before the name,
 `road.py` only makes a small picture to look at. It takes about one to two minutes for each picture.
 
 ## Rules

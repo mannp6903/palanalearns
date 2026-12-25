@@ -11,15 +11,16 @@ export interface Party { /** The camera comes from here. Without it: from close 
 export const END = 9;
 /** How low the kite begins: when the camera starts at a place, or close to the animal. */
 export const LOW = { place: -4.2, near: -2 };
-const CLIMB = [1.5, 3.2], LOOP = [3.2, 4.8], FREE = 5.7;
-export interface Moment { /** 0: the camera is at the place, 1: it is back. */ back: number; /** Where the kite is led to (metres from its place), or null: it flies free. */ hand: { x: number; y: number } | null; /** Its loop (radians). */ spin: number; /** How high the animal jumps (metres). */ hop: number; /** The next place is free of its cloud. */ open: boolean; /** Seconds since the thing of the stage began to do its trick. */ show: number }
+/** The camera flies back to the village, then the kite climbs, then its loop, and from FREE on it flies as on Home (seconds). */
+const BACK = [0.6, 2.3], CLIMB = [2.3, 3.6], LOOP = [3.6, 5.1], FREE = 6;
+export interface Moment { /** 0: the camera is at the place, 1: it is back. */ back: number; /** Where the kite is led to (metres from its place), or null: it flies free. */ hand: { x: number; y: number } | null; /** Its loop (radians). */ spin: number; /** How big it is drawn, 0 to 1. While the camera comes from a place there is no kite: it could come before a roof. */ kite: number; /** How high the animal jumps (metres). */ hop: number; /** The next place is free of its cloud. */ open: boolean; /** Seconds since the thing of the stage began to do its trick. */ show: number }
 /** `side`: how far the kite may go to the side here. `start`: how low it begins. Beside the thing of a stage the camera is close, and a low kite would hang before the buttons. */
 export function momentAt(t: number, side: number, start = LOW.place): Moment {
   const r = Math.min(0.95, side), climb = smooth((t - CLIMB[0]!) / (CLIMB[1]! - CLIMB[0]!)), q = smooth((t - LOOP[0]!) / (LOOP[1]! - LOOP[0]!)), a = q * 2 * Math.PI;
   // Up to the lowest point of the round, once round (flatter at the top, where the buttons of the page are), and then to its place.
   const settle = smooth((t - LOOP[1]!) / (FREE - LOOP[1]!)), low = start + (-r - start) * climb;
   const hops = t > 2.6 && t < 6.2 ? Math.abs(Math.sin(((t - 2.6) / 0.9) * Math.PI)) * 0.55 : 0;
-  return { back: smooth((t - 0.9) / 2), hand: t < FREE ? { x: Math.sin(a) * r * (1 - settle), y: t < LOOP[0]! ? low : -Math.cos(a) * r * (1 - settle) * (Math.cos(a) < 0 ? 0.6 : 1) } : null, spin: t >= END ? 0 : -a, hop: hops, open: t > 4.6, show: t < 2.4 ? 99 : t < 5.6 ? t - 2.4 : t < END ? t - 5.6 : 99 };
+  return { back: smooth((t - BACK[0]!) / (BACK[1]! - BACK[0]!)), kite: start === LOW.near ? 1 : smooth((t - BACK[1]!) / 0.8), hand: t < FREE ? { x: Math.sin(a) * r * (1 - settle), y: t < LOOP[0]! ? low : -Math.cos(a) * r * (1 - settle) * (Math.cos(a) < 0 ? 0.6 : 1) } : null, spin: t >= END ? 0 : -a, hop: hops, open: t > 4.6, show: t < 2.4 ? 99 : t < 5.6 ? t - 2.4 : t < END ? t - 5.6 : 99 };
 }
 
 /** Where the thing of the stage stands, how it is turned, and its size. On a phone in front of the animal, between the houses. */
@@ -42,6 +43,8 @@ void main() {
   p += vec3(field.x + (seed.x - .5) * field.z + sway, max(y, .06 + seed.w * .02), field.y + (seed.y - .5) * field.w);
   tint = mix(colour(seed.w), vec3(.72, .30, .04), leaf * .55); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
 }`;
+/** How many flowers fall. */
+export const petals = (rich: boolean, star: boolean): number => (rich ? 150 : star ? 45 : 60);
 /** Marigolds and roses that rain on the village: `many` flowers of ten triangles. They stay on the grass. */
 export function flowers(shape: Shape, child: Point, many: number, time: { value: number }): { shape: InstancedBufferGeometry; colour: ShaderMaterial } {
   const g = new InstancedBufferGeometry(), p = [0, 0.05, 0], leaf = [1], index: number[] = [], n = 10;

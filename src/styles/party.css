@@ -19,13 +19,13 @@
 .petals .rose path { fill: #D8286F; } .petals .rose circle { fill: #8E0A42; } .petals .white path { fill: #FFF8E1; } .petals .white circle { fill: #FFB31A; }
 .in-3d :is(.petals, .party-star) { visibility: hidden; }
 
-/* Drawn: the kite waits low, climbs with one loop, the animal jumps, flowers fall. Once. */
+/* Drawn: the kite comes from far away, makes one loop and stays, the animal jumps, flowers fall. Once.
+   It grows from its lowest tip and makes the loop higher up, so that kite and tail never come before a roof (tests/browser/party.spec.ts). */
 @media (prefers-reduced-motion: no-preference) {
-  .party .hero:not(.go):not(.rest) .party-kite { transform: translateY(calc(var(--s) * var(--h) * .55)); }
-  .party .hero:not(.go):not(.rest) .kite-string { transform: scaleY(.45); transform-origin: 50% 0; }
-  .go .party-kite { animation: climb 2.6s .3s cubic-bezier(.35, 0, .3, 1) both; } @keyframes climb { from { transform: translateY(calc(var(--s) * var(--h) * .55)); } to { transform: none; } }
-  .go .kite-string { transform-origin: 50% 0; animation: string 2.6s .3s cubic-bezier(.35, 0, .3, 1) both; } @keyframes string { from { transform: scaleY(.45); } to { transform: none; } }
-  .party .go .kite-turn { animation: loop 1.5s 2.1s ease-in-out both, sway 5s 3.8s ease-in-out infinite; } @keyframes loop { from { transform: none; } to { transform: rotate(-360deg); } }
+  .party .kite-button { transform-origin: 50% calc(var(--k) * 1.1606); }
+  .party .hero:not(.go):not(.rest) .kite-button { transform: scale(.55); }
+  .party .go .kite-button { animation: come 3.6s .3s ease-in-out both; } @keyframes come { 0% { transform: scale(.55); } 40%, 72% { transform: translateY(calc(var(--k) * -.2)) scale(.8); } 100% { transform: none; } }
+  .party .go .kite-turn { animation: loop 1.5s 1.4s ease-in-out both, sway 5s 3.9s ease-in-out infinite; } @keyframes loop { from { transform: none; } to { transform: rotate(-362.5deg); } }
   .go .flyer { animation: hop .42s 2.4s cubic-bezier(.3, .6, .5, 1) 8 alternate both; } @keyframes hop { from { transform: none; } to { transform: translateY(-30px); } }
   .go .party-star { animation: pop .6s 1.9s cubic-bezier(.3, 1.5, .6, 1) both; } @keyframes pop { from { transform: scale(0); } to { transform: none; } }
   .go .petals svg { animation: fall var(--long) var(--late) linear both; } @keyframes fall { 0% { opacity: 1; transform: none; } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(26px, calc(var(--h) * .92)) rotate(var(--lean)); } }

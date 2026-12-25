@@ -49,7 +49,7 @@ async function in3d(): Promise<boolean> {
   const turned = () => { if (shapeFor(innerWidth) !== shape) stop(); else size(); };
   village.far((Object.entries(PLACES) as unknown as [string, MapPlace][]).filter(([n]) => Number(n) > reached).map(([, p]) => p));
   el.hidden = false; size(); village.draw(performance.now()); hero.classList.add('in-3d'); if (test) hero.dataset.triangles = String(village.triangles);
-  watching = pace(hero, { draw: (now) => village.draw(now), fewer: () => { if (dots === 1) return false; dots = 1; size(); return true; }, slow: () => { set3d('slow'); stop(); } });
+  watching = pace(hero, { draw: (now) => { village.draw(now); if (test) hero.dataset.triangles = String(village.triangles); }, fewer: () => { if (dots === 1) return false; dots = 1; size(); return true; }, slow: () => { set3d('slow'); stop(); } });
   addEventListener('resize', turned); el.addEventListener('webglcontextlost', stop); calm.addEventListener('change', () => { if (calm.matches) stop(); });
   return true;
 }

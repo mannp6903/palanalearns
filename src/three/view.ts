@@ -52,20 +52,21 @@ const cross = (a: Point, b: Point): Point => [a[1] * b[2] - a[2] * b[1], a[2] * 
 
 /**
  * Where a point of the village lies in the picture. All numbers are parts of the picture's height:
- * x from the middle (left is minus), y from the top, size of one metre at that place.
+ * x from the middle (left is minus), y from the top, size of one metre at that place. `camera`: seen from somewhere else than usual.
  */
-export function project(shape: Shape, point: Point): { x: number; y: number; size: number } {
-  const { fov, eye, look } = VIEWS[shape];
+export function project(shape: Shape, point: Point, camera: { eye: Point; look: Point } = VIEWS[shape]): { x: number; y: number; size: number } {
+  const { fov } = VIEWS[shape], { eye, look } = camera;
   const ahead = unit(minus(look, eye)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead), d = minus(point, eye);
   const size = 1 / (dot(d, ahead) * 2 * Math.tan((fov * Math.PI) / 360));
   return { x: dot(d, right) * size, y: 0.5 - dot(d, up) * size, size };
 }
 
+/** The corners of the four roofs, in metres of the village. */
+export const roofCorners = (shape: Shape): Point[][] => MAP_PLACES.map((id) => { const [x, , z] = VIEWS[shape].spots[id], g = VIEWS[shape].grow[id], { x: ends, at } = ROOFS[id]; return at.flatMap(([y, d]) => ends.map((e): Point => [x + e * g, y * g, z + d * g])); });
 /** A roof in the picture, as a box: parts of the picture's height, like `project`. */
 export interface Roof { left: number; right: number; top: number }
-export const roofs = (shape: Shape): Roof[] => MAP_PLACES.map((id) => {
-  const [x, , z] = VIEWS[shape].spots[id], g = VIEWS[shape].grow[id], { x: ends, at } = ROOFS[id];
-  const all = at.flatMap(([y, d]) => ends.map((e) => project(shape, [x + e * g, y * g, z + d * g])));
+export const roofs = (shape: Shape): Roof[] => roofCorners(shape).map((corners) => {
+  const all = corners.map((p) => project(shape, p));
   return { left: Math.min(...all.map((p) => p.x)), right: Math.max(...all.map((p) => p.x)), top: Math.min(...all.map((p) => p.y)) };
 });
 

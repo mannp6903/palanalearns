@@ -62,6 +62,12 @@ export function planted(shape: Shape, kind: string, places: Float32Array, rich: 
   return seen.filter((_, n) => Math.floor((n + 1) * share) > Math.floor(n * share));
 }
 
+/** What stays away in the celebration (`star`: when the thing of Stages 4 to 8 stands beside the animal). The bus is on its way then: it would stand before the camera.
+ *  A phone or tablet also leaves out what is small or far away, so that it stays under 25,000 triangles with the flowers that rain (tests/unit/models.test.ts). */
+export const staysAway = (shape: Shape, rich: boolean, star: boolean): ReadonlySet<string> => new Set([
+  ...(star ? ['bus'] : []), ...(rich ? [] : ['birds', ...(star ? ['hens', 'people', 'ducks', ...(shape === 'wide' ? ['tuft', 'bloom', 'crop'] : [])] : [])]),
+]);
+
 /** On a phone the trees at the end of the fields fill much of the sky's edge. So they are drawn rounder there. A computer has round ones already (more.glb). */
 export const drawnAs = (shape: Shape, kind: string, rich: boolean): string => (kind === 'far' && shape === 'tall' && !rich ? 'farround' : kind);
 

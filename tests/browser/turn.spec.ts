@@ -25,6 +25,19 @@ test('a finger turns the model: the card stays, and nothing is said', async ({ p
   // Turned the other way too, and the finger may leave the model.
   const there = await at(page); await drag(page, -200); expect(await at(page)).toBeLessThan(there - 40); await expect(card(page)).toHaveAttribute('data-card', 'meet');
 });
+/** A real finger, not a mouse: after a pull a phone sends no click. */
+async function finger(page: Page, dx: number, dy: number) {
+  const b = (await canvas(page).boundingBox())!, x = b.x + b.width / 2 - dx / 2, y = b.y + b.height / 2 - dy / 2, phone = await page.context().newCDPSession(page);
+  const send = (type: 'touchStart' | 'touchMove' | 'touchEnd', i = 0) => phone.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + (dx * i) / 8, y: y + (dy * i) / 8 }] });
+  await send('touchStart'); for (let i = 1; i <= 8; i++) { await send('touchMove', i); await page.waitForTimeout(16); } await send('touchEnd'); await phone.detach();
+}
+test('after a finger has turned the model, the next tap on the word speaks at once', async ({ page }) => {
+  await open(page, 'ga'); await expect(model(page)).toHaveClass(in3d); await page.waitForTimeout(3200);
+  for (const [dx, dy] of [[140, 0], [0, 60]] as const) { // turned, or the page moved
+    const before = await at(page); await finger(page, dx, dy); if (dx) expect(await at(page)).toBeGreaterThan(before + 40); const words = (await said(page)).length;
+    await page.waitForTimeout(300); await card(page).locator('.big-word').tap(); await expect.poll(async () => (await said(page)).length, { message: `after a pull of ${dx}, ${dy}` }).toBeGreaterThan(words);
+  }
+});
 test('a tap on the model says the word, as on the drawn picture', async ({ page }) => {
   await open(page, 'ga'); await expect(model(page)).toHaveClass(in3d); const words = (await said(page)).length;
   await canvas(page).click(); await expect(page.locator('[data-next]')).toHaveClass(/ready/); expect((await said(page)).length).toBeGreaterThan(words);

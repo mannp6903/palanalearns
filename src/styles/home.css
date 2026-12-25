@@ -93,5 +93,5 @@ html:not(.known) [data-back], .known [data-new] { display: none !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero:not(.in-3d) .kite-turn { animation: sway 5s ease-in-out infinite; }
-  @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(1.2deg); } } /* less to the side of the school roof */
 }

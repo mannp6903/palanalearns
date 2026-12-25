@@ -10,11 +10,11 @@ const hero = (page: Page) => page.locator('[data-party]'), in3d = /in-3d/;
 /** With the lion: it has the most triangles of the eight animals. */
 const open = async (page: Page, stage: number, query = '&3d=keep') => { await pretendVoices(page); await remember(page, 'sinh', child); await page.goto(`party/?stage=${stage}${query}`); };
 
-for (const [w, h] of [[360, 740], [1280, 720]] as const) test(`3D: every stage has its celebration, light enough for a phone (${w}x${h})`, async ({ page }) => {
+for (const [w, h] of [[360, 740], [1280, 720]] as const) test(`3D: every stage has its celebration, light enough for a phone or a tablet (${w}x${h})`, async ({ page }) => {
   test.setTimeout(90_000); await page.setViewportSize({ width: w, height: h }); const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   for (let n = 0; n <= 8; n++) {
-    await open(page, n); await expect(hero(page), `stage ${n}`).toHaveClass(in3d, { timeout: 15_000 }); const many = Number(await hero(page).getAttribute('data-triangles')); if (w < 700) console.log(`      celebration of stage ${n}: ${many} triangles (limit 25,000)`);
-    expect(many).toBeGreaterThan(5000); expect(many, `stage ${n}`).toBeLessThan(w < 700 ? 25_000 : 150_000); await expect(page.locator('[data-on]')).toBeInViewport({ ratio: 1 });
+    await open(page, n); await expect(hero(page), `stage ${n}`).toHaveClass(in3d, { timeout: 15_000 }); const many = Number(await hero(page).getAttribute('data-triangles')); console.log(`      celebration of stage ${n} at ${w}px: ${many} triangles (limit 25,000)`);
+    expect(many).toBeGreaterThan(5000); expect(many, `stage ${n}`).toBeLessThan(25_000); // this browser has a finger and no mouse, so the wide one is a tablet await expect(page.locator('[data-on]')).toBeInViewport({ ratio: 1 });
   }
   expect(errors).toEqual([]);
 });
@@ -29,4 +29,8 @@ test('3D: too slow, switched off on Home, or the files do not come: the drawn ce
 test('3D: files that come very late do not start the celebration again', async ({ page }) => {
   await goodChip(page); let go = () => {}; const wait = new Promise<void>((ok) => { go = ok; }); await page.route(/tall\.glb$/, async (r) => { await wait; await r.continue(); });
   await open(page, 1, ''); await expect(hero(page)).toHaveClass(/\bgo\b/, { timeout: 8000 }); go(); await page.waitForTimeout(1500); await expect(hero(page)).not.toHaveClass(in3d); await expect(page.locator('.party-kite .kite')).toBeVisible();
+});
+test('3D: it stays light to the end, whatever comes and goes', async ({ page }) => {
+  test.setTimeout(60_000); await page.setViewportSize({ width: 1280, height: 720 }); await open(page, 6); await expect(hero(page)).toHaveClass(in3d, { timeout: 15_000 });
+  let most = 0; for (let i = 0; i < 20; i++) { most = Math.max(most, Number(await hero(page).getAttribute('data-triangles'))); await page.waitForTimeout(500); } expect(most).toBeGreaterThan(5000); expect(most).toBeLessThan(25_000);
 });

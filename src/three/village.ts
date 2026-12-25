@@ -5,12 +5,12 @@ import {
   BufferAttribute, BufferGeometry, CircleGeometry, ColorManagement, Group, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
   LinearSRGBColorSpace, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector3, WebGLRenderer, type Material,
 } from 'three';
-import { CAST, drawnAs, here, planted, pond, spool } from './cast.ts';
+import { staysAway, CAST, drawnAs, here, planted, pond, spool } from './cast.ts';
 import { read, type Parts } from './glb.ts';
 import { flight as flightOf, REST, stepKite, stepTail, stringBend, stringOf, tailWind, type Kite } from './kite.ts';
 import { LIT_F, LIT_V, SUN, SUNLIGHT } from './light.ts';
 import { move, type Body } from './moves.ts';
-import { flowers, LOW, momentAt, near, STAR, type Party } from './party.ts';
+import { flowers, LOW, momentAt, near, petals, STAR, type Party } from './party.ts';
 import { arrive, project, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
 
 ColorManagement.enabled = false; // our colours are colours of the screen already (glb.ts), so nothing is changed on the way
@@ -132,7 +132,9 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
   const sky = new ShaderMaterial({ uniforms: { low: { value: shape === 'tall' ? 0.62 : 0.74 } }, vertexShader: SKY_V, fragmentShader: SKY_F, depthWrite: false, depthTest: false }); add(new PlaneGeometry(2, 2), sky).renderOrder = -9;
   add(still.meshes.ground!, solid({ MAP: 1 }, land)); add(still.meshes.town!, solid({ MAP: 1 }, walls));
   add(still.meshes.water!, new ShaderMaterial({ uniforms: { time, haze, pond: { value: [water.x, water.z, water.rx, water.rz] } }, vertexShader: WATER_V, fragmentShader: WATER_F, transparent: true, depthWrite: false })).renderOrder = 1;
+  const none = party ? staysAway(shape, rich, !!star) : new Set<string>();
   for (const [name, a] of Object.entries(still.places)) {
+    if (none.has(name)) continue;
     const drawn = planted(shape, name, a, rich), c = crowd((more?.meshes[name] ?? things.meshes[drawnAs(shape, name, rich)])!, drawn.length);
     drawn.forEach((i, k) => c.put(k, a[i * 5]!, a[i * 5 + 1]!, a[i * 5 + 2]!, a[i * 5 + 4]!, a[i * 5 + 3]! * 2 * Math.PI));
   }
@@ -185,15 +187,14 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
 
   // ---- The celebration at the end of a stage (party.ts): flowers rain, and the thing of Stages 4 to 8 stands beside the animal
   let trick = (_t: number, _since: number) => {};
-  if (party) { const f = flowers(shape, spots.child, rich ? 150 : star ? 45 : 60, time); add(f.shape, f.colour); }
+  if (party) { const f = flowers(shape, spots.child, petals(rich, !!star), time); add(f.shape, f.colour); }
   if (star) {
     const { at, turn, size } = STAR[shape], g = stand(at, turn, size), all = new Group(), parts: Body = {}, lit = new ShaderMaterial({ uniforms: { sun: { value: SUN }, sunlight: { value: SUNLIGHT } }, vertexShader: LIT_V, fragmentShader: LIT_F, side: 2 }); g.add(all); under(1.1, 0.75, g);
     for (const [part, shapeOf] of Object.entries(star.meshes)) { parts[part] = add(shapeOf, lit, all); parts[part].position.set(...star.at[part]!); }
     trick = (t, since) => { all.position.set(0, 0, 0); all.rotation.set(0, Math.sin(t * 0.7) * 0.25, 0); move(party!.star!, parts, t, since, all); if (parts.top) { parts.top.rotation.y = -t * 9; all.rotation.set(Math.cos(t * 1.7) * 0.07, 0, Math.sin(t * 1.7) * 0.07); } };
   }
 
-  // The bus is on its way then: it would stand before the camera. A phone also leaves out the hens (the words lie over them), the ducks and the small people, so it stays under 25,000 triangles.
-  if (star) for (const o of [bus, ...(rich ? [] : [...hens.map((x) => x.h.parent!), ...people.map((x) => x.p.parent!), ...ducks.map((x) => x.g)])]) o.visible = false;
+  for (const [name, list] of Object.entries({ bus: [bus], hens: hens.map((x) => x.h.parent!), people: people.map((x) => x.p.parent!), ducks: ducks.map((x) => x.g) })) if (none.has(name)) for (const o of list) o.visible = false;
 
   if (bare) for (const o of [child, paperKite, ...bows, string.mesh, cord.mesh]) o.visible = false;
 
@@ -218,19 +219,19 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
       // Birds: a loose row that crosses the sky every now and then
       flight += dt; const f = (flight % 46) / 15, side = shape === 'tall' ? 16 : 34;
       for (let i = 0; i < cast.birds; i++) { const lag = Math.abs(i - 2) * 1.1; flock.put(i, -side + f * side * 2 - lag * 1.2, (shape === 'tall' ? 12.4 : 11) + f * 3 + Math.sin(t * 0.9 + i) * 0.35 + (i % 2) * 0.6, -16 + (i - 2) * 0.9, 1.25, 0.25, i); }
-      flock.mesh.visible = f < 1.15;
+      flock.mesh.visible = f < 1.15 && !none.has('birds');
       white.forEach(({ at: [x, y, z], size }, i) => { const reach = Math.abs(z) * 0.5 + (shape === 'tall' ? 12 : 44); clouds.put(i, ((x + reach + t * 0.16 * (1 + i * 0.2)) % (reach * 2)) - reach, y, z, size); });
       over.forEach((p, i) => { cover[i] += ((covered.includes(p) || (p === party?.opens && !feast!.open) ? 1 : 0) - cover[i]!) * Math.min(1, dt * 3 || 1); const [x, , z] = spots[p], g = grow[p]; clouds.put(white.length + i, x + Math.sin(t * 0.35 + i * 2) * 0.25, 2.7 * g + Math.sin(t * 0.5 + i) * 0.12, z - 1.2 * g, cover[i]! * 1.36 * g + 0.0001); });
 
-      kite = stepKite(kite, dt, t, hand, room); const roll = kite.roll + (feast?.spin ?? 0); const kx = px + kite.x, ky = py + kite.y;
+      kite = stepKite(kite, dt, t, hand, room); const big = span * (feast?.kite ?? 1), shown = big > 0; if (feast) for (const o of [paperKite, ...bows, string.mesh, cord.mesh]) o.visible = shown; paperKite.scale.setScalar(big || 1); const roll = kite.roll + (feast?.spin ?? 0); const kx = px + kite.x, ky = py + kite.y;
       paperKite.position.set(kx, ky, pz); paperKite.rotation.set(-0.12 + kite.vy * 0.02, kite.vx * 0.035 + Math.sin(t * 0.9) * 0.1, roll);
-      const sin = Math.sin(roll), cos = Math.cos(roll), low = { x: kite.x + sin * span * 0.62, y: kite.y - cos * span * 0.62 };
-      tail = stepTail(tail, low, piece, dt || 0.12, t, tailWind(kite.x, room), room); cord.lay([low, ...tail].map((p) => ({ x: px + p.x, y: py + p.y, z: pz })), 1.1 / (metre * h));
-      bows.forEach((b, i) => { const p = tail[i + 1]!, q = tail[i + 2] ?? p, o = tail[i]!; b.position.set(px + p.x, py + p.y, pz + 0.05); b.rotation.set(0, Math.sin(t * 2 + i) * 0.5, Math.atan2(q.x - o.x, -(q.y - o.y))); b.scale.setScalar(span * 0.13 * (i % 2 ? 0.85 : 1)); });
+      const sin = Math.sin(roll), cos = Math.cos(roll), low = { x: kite.x + sin * big * 0.62, y: kite.y - cos * big * 0.62 };
+      tail = stepTail(tail, low, piece * (big / span), dt || 0.12, t, tailWind(kite.x, room), room); cord.lay([low, ...tail].map((p) => ({ x: px + p.x, y: py + p.y, z: pz })), 1.1 / (metre * h));
+      bows.forEach((b, i) => { const p = tail[i + 1]!, q = tail[i + 2] ?? p, o = tail[i]!; b.position.set(px + p.x, py + p.y, pz + 0.05); b.rotation.set(0, Math.sin(t * 2 + i) * 0.5, Math.atan2(q.x - o.x, -(q.y - o.y))); b.scale.setScalar(big * 0.13 * (i % 2 ? 0.85 : 1)); });
       hop = Math.max(0, hop - dt); const held = hand ? 1 : 0, jump = feast?.hop || (hop ? Math.abs(Math.sin(hop * 9)) * 0.45 * hop : 0);
       child.position.y = jump; child.rotation.set(0, Math.sin(t * 0.8) * 0.06 + kite.x * 0.05, Math.sin(t * 1.6) * 0.02 - kite.x * 0.012 * (1 + held)); reel.rotation.x -= dt * (kite.vy * 1.4 + (hand ? 2 : 0));
       const [hx, hy, hz] = hold.string;
-      string.lay(stringOf([hx, hy + jump, hz], [kx + sin * span * 0.4, ky - cos * span * 0.4, pz - 0.25], stringBend(kite.x, t)).map(([x, y, z]) => ({ x, y, z })), 1.0 / (metre * h));
+      string.lay(stringOf([hx, hy + jump, hz], [kx + sin * big * 0.4, ky - cos * big * 0.4, pz - 0.25], stringBend(kite.x, t)).map(([x, y, z]) => ({ x, y, z })), 1.0 / (metre * h));
 
       lean.x += (mouse.x - lean.x) * Math.min(1, dt * 3); lean.y += (mouse.y - lean.y) * Math.min(1, dt * 3);
       nowEye.copy(eyeAt); nowEye.x += lean.x * 0.55; nowEye.y -= lean.y * 0.3; nowLook.copy(lookAt);

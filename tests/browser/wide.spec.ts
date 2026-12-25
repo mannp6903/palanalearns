@@ -15,10 +15,10 @@ const share = <T>(list: T[], n: number) => Array.from({ length: n }, (_, i) => l
 const go = ['storyweaver-gujarati-stories', 'kakko-song-krv-creations', 'matra-and-barakhadi-rasik-education', 'read-along-by-google-app'];
 const LOOK = CHILD_PAGES.filter((p) => p !== '' && p !== 'en/' && !/lesson\//.test(p) && (!/go\//.test(p) || go.some((g) => p.includes(g))));
 
-/** How far the content of the page reaches from left to right, and every text with too long lines. */
+/** How far the content of the page reaches from left to right (the flowers that fall over the whole sky of the celebration are no content), and every text with too long lines. */
 const layout = (page: Page) => page.evaluate(() => {
   const main = document.querySelector('main')!, seen = (e: Element) => (e as HTMLElement).offsetParent !== null && getComputedStyle(e).visibility !== 'hidden';
-  const boxes = [...main.querySelectorAll('a, button, p, h1, h2, h3, li, input, canvas, svg:not(.way-far, .way-road)')].filter((e) => seen(e) && !e.closest('.sr')).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
+  const boxes = [...main.querySelectorAll('a, button, p, h1, h2, h3, li, input, canvas, svg:not(.way-far, .way-road, .petals svg)')].filter((e) => seen(e) && !e.closest('.sr')).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0);
   const long = [...main.querySelectorAll('p, li, dd, h1, h2, h3')].filter((e) => seen(e) && !e.closest('.sr, svg')).flatMap((e) => {
     const r = document.createRange(); r.selectNodeContents(e); const lines = new Set([...r.getClientRects()].filter((q) => q.width > 1).map((q) => Math.round(q.top / 12))).size, letters = e.textContent!.replace(/\s+/g, ' ').trim().length;
     return lines > 1 && letters / lines > 85 ? [`${Math.round(letters / lines)} letters in a line: "${e.textContent!.trim().slice(0, 40)}"`] : [];

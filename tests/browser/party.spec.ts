@@ -2,6 +2,7 @@
 // Here without 3D, as on a weak phone. In 3D: party-3d.spec.ts.
 import { expect, test, type Page } from './test.ts';
 import { finishedStages, STAGE_0, STAGES, stepsFor } from '../../src/lib/path.ts';
+import { roofs } from '../../src/three/view.ts';
 import { problemsOn } from './controls.ts';
 import { finishLesson, pretendVoices, remember, said, saved } from './helpers.ts';
 
@@ -66,6 +67,26 @@ for (const lang of ['', 'en/']) for (const [w, h] of [[360, 640], [320, 568], [1
   await page.waitForTimeout(4200); // the kite has come up
   const [kite, words] = [(await page.locator('.party-kite .kite').boundingBox())!, (await board(page).boundingBox())!];
   expect(kite.y).toBeGreaterThan(-2); expect(kite.y + kite.height * 0.72 < words.y || words.x + words.width < kite.x, `the board (${words.x},${words.y}) does not cover the kite (${kite.x},${kite.y})`).toBe(true); await expect(board(page).locator('h1')).toBeInViewport({ ratio: 1 });
+});
+// "Never kites near roofs": not while it waits, not on its way up, not in its loop, not at rest.
+for (const [w, h] of [[320, 568], [360, 640], [412, 915], [600, 960], [740, 360], [820, 1180], [1366, 768], [1920, 1080]] as const) test(`the drawn kite never comes before a roof, at no moment: ${w}x${h}`, async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'hathi', finished); await page.setViewportSize({ width: w, height: h }); await page.goto('party/?stage=1'); await expect(page.locator('[data-party]')).toHaveClass(/\bgo\b/);
+  expect(await page.evaluate((all) => {
+    const hero = document.querySelector<HTMLElement>('[data-party]')!, place = document.querySelector<HTMLElement>('.party-kite')!, bad = new Map<string, number>();
+    const look = (when: string) => {
+      const box = hero.getBoundingClientRect(), middle = box.left + box.width / 2;
+      for (const path of place.querySelectorAll<SVGPathElement>('.kite path')) {
+        const m = path.getScreenCTM()!, long = path.getTotalLength(); let deep = 0;
+        for (let i = 0; i <= 40; i++) { const p = path.getPointAtLength((long * i) / 40).matrixTransform(m), x = (p.x - middle) / box.height, y = (p.y - box.top) / box.height; for (const r of all) deep = Math.max(deep, Math.min(y - r.top, x - r.left, r.right - x) * box.height); }
+        if (deep > 1) bad.set(when, Math.max(bad.get(when) ?? 0, Math.round(deep)));
+      }
+    };
+    for (const up of [0, 0.5, 1]) {
+      place.style.setProperty('--up', String(up)); hero.classList.remove('go'); look(`height ${up}, before it starts`); hero.classList.add('go');
+      const moves = document.getAnimations(); for (let t = 0; t <= 9; t += 0.1) { for (const a of moves) { a.pause(); a.currentTime = t * 1000; } look(`height ${up}, ${t < 2 ? 'on its way up' : t < 3.8 ? 'in its loop' : 'at rest'}`); }
+    }
+    return [...bad].map(([k, v]) => `${k}: ${v}px over a roof`);
+  }, roofs(w < 700 ? 'tall' : 'wide'))).toEqual([]);
 });
 test('less movement wanted: nothing moves, and the kite is up already', async ({ page }) => {
   await pretendVoices(page); await page.emulateMedia({ reducedMotion: 'reduce' }); await remember(page, 'hathi', finished); await page.goto('party/?stage=1'); await expect(next(page)).toBeVisible(); await page.waitForTimeout(300);

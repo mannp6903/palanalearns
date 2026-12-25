@@ -46,7 +46,9 @@ function wake() { still = false; watching?.look(); }
 
 // ---- The finger. Sideways turns the model; up and down still moves the page (touch-action in lesson.css). A turn never says the word and never changes the card.
 let grip: { id: number; x: number; y: number; moved: boolean } | null = null, turned = false;
-canvas.addEventListener('pointerdown', (e) => { turned = false; if (e.isPrimary && e.button === 0) { grip = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; wake(); } });
+// After a pull a phone sends no click. So every new touch, wherever it is in the lesson, begins afresh.
+lesson.addEventListener('pointerdown', (e) => { if (e.isPrimary) turned = false; }, true);
+canvas.addEventListener('pointerdown', (e) => { if (e.isPrimary && e.button === 0) { grip = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; wake(); } });
 canvas.addEventListener('pointermove', (e) => {
   if (!grip || e.pointerId !== grip.id || !turning) return; const x = e.clientX - grip.x, y = e.clientY - grip.y;
   if (!grip.moved) { if (Math.hypot(x, y) < 8) return; grip.moved = turned = true; canvas.setPointerCapture(grip.id); }
