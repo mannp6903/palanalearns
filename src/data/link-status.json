@@ -1,18 +1,18 @@
 {
  "storyweaver-gujarati-stories": {
   "checkedUrl": "https://storyweaver.org.in/en/stories?language=Gujarati&query=&sort=Ratings",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Digital Library of Stories for Kids | Stories | Storyweaver",
   "note": ""
  },
  "read-along-by-google-app": {
   "checkedUrl": "https://play.google.com/store/apps/details?id=com.google.android.apps.seekh",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Read Along by Google - Apps on Google Play",
   "note": ""
@@ -21,7 +21,7 @@
   "checkedUrl": "https://readalong.google.com",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "It answers, but the page has no name, so a person must look at it"
@@ -30,34 +30,34 @@
   "checkedUrl": "https://gsstb.gujarat.gov.in/Home/gsstb/Std1to8",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "ETIMEDOUT: "
  },
  "kakko-song-krv-creations": {
   "checkedUrl": "https://www.youtube.com/watch?v=tI5lK15v554",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Gujarati Kakko / Swar / Alphabets | ક ખ ગ ઘ ચ છ જ | gujarati ka kha ga gha | #gujaratikakko #kakko",
   "note": ""
  },
  "kakko-song-super-child": {
   "checkedUrl": "https://www.youtube.com/watch?v=KfLHGjdUFys",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "ગુજરાતી કક્કો | Gujarati Vyanjan | ગુજરાતી મૂળાક્ષરો | Learn Gujarati Alphabets  🧒📖| Nursery Rhymes",
   "note": ""
  },
  "matra-and-barakhadi-rasik-education": {
   "checkedUrl": "https://www.youtube.com/playlist?list=PLs9iYrcjZXU9GcaKsSnnuS8kCAOPCnpJF",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "અઆઇઈ..ની માત્રા વાળો ગુજરાતી કક્કો | કકાકિકીકુ.. વાળો ગુજરાતી કક્કો| Gujarati Kakko",
   "note": "",
@@ -76,18 +76,18 @@
  },
  "pratham-open-school": {
   "checkedUrl": "https://www.prathamopenschool.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Pratham Open School Home",
   "note": ""
  },
  "ekatra-foundation": {
   "checkedUrl": "https://ekatra.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "એકત્ર ફાઉન્ડેશન | ગુજરાતી ઇ-બુક અને ઑડિઓબુક ગ્રંથાલય",
   "note": ""
@@ -96,85 +96,85 @@
   "checkedUrl": "https://gu.wikipedia.org",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "moved",
   "title": null,
   "note": "Moved for good to https://gu.wikipedia.org/wiki/%E0%AA%AE%E0%AB%81%E0%AA%96%E0%AA%AA%E0%AB%83%E0%AA%B7%E0%AB%8D%E0%AA%A0",
   "bad": {
-   "moved": "2026-12-24"
+   "moved": "2026-12-25"
   }
  },
  "gujarati-wikisource": {
   "checkedUrl": "https://gu.wikisource.org",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "moved",
   "title": null,
   "note": "Moved for good to https://gu.wikisource.org/wiki/%E0%AA%AE%E0%AB%81%E0%AA%96%E0%AA%AA%E0%AB%83%E0%AA%B7%E0%AB%8D%E0%AA%A0",
   "bad": {
-   "moved": "2026-12-24"
+   "moved": "2026-12-25"
   }
  },
  "gujarati-vishwakosh": {
   "checkedUrl": "https://gujarativishwakosh.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Gujarati Vishwakosh &#8211; ગુજરાતી વિશ્વકોશ &#8211; ગુજરાતી ભાષાનો સર્વપ્રથમ વિશ્વકોશ (એન્સાઈક્લોપીડિયા)",
   "note": ""
  },
  "gujarati-lexicon": {
   "checkedUrl": "https://www.gujaratilexicon.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Gujaratilexicon - World’s Most Trusted Gujarati Dictionary and Literature Website",
   "note": ""
  },
  "global-digital-library": {
   "checkedUrl": "https://digitallibrary.io",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Home | Global Digital Library",
   "note": ""
  },
  "project-gutenberg": {
   "checkedUrl": "https://www.gutenberg.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Free eBooks | Project Gutenberg",
   "note": ""
  },
  "vijay-nakiya": {
   "checkedUrl": "https://www.youtube.com/@vijaynakiya",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Vijay Nakiya - YouTube",
   "note": ""
  },
  "learn-english-with-sameer": {
   "checkedUrl": "https://www.youtube.com/channel/UCHqRKj-3ho7lMmSJ_6VIb8A",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Learn English with Sameer - YouTube",
   "note": ""
  },
  "sameer-60-day-beginner-playlist": {
   "checkedUrl": "https://www.youtube.com/playlist?list=PLTA2stdQuX0nT2S7pYjaa3NWRKmjKzuVB",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "60 Days Spoken English Course for Beginners (Gujarati to English)",
   "note": "",
@@ -198,45 +198,45 @@
  },
  "gujlish": {
   "checkedUrl": "https://www.youtube.com/c/GujLishLearnEnglishForFree",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "GujLish - Learn English For Free - YouTube",
   "note": ""
  },
  "english-connection-by-kanchan": {
   "checkedUrl": "https://www.youtube.com/@EnglishConnectionByKanchan",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "English Connection - YouTube",
   "note": ""
  },
  "learnenglish-kids-british-council": {
   "checkedUrl": "https://learnenglishkids.britishcouncil.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Home | LearnEnglish Kids",
   "note": ""
  },
  "learnenglish-teens-british-council": {
   "checkedUrl": "https://learnenglishteens.britishcouncil.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "British Council LearnEnglish Teens | Free resources for teens to help improve your English",
   "note": ""
  },
  "bbc-learning-english": {
   "checkedUrl": "https://www.bbc.co.uk/learningenglish",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "BBC Learning English - Learn English with BBC Learning English - Homepage",
   "note": ""
@@ -245,16 +245,16 @@
   "checkedUrl": "https://www.khanacademy.org/humanities/grammar",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "Blocked: Client Challenge"
  },
  "storyweaver-hindi-reading-programme": {
   "checkedUrl": "https://storyweaver.org.in/en/foundational-literacy-programme/grades?language=hi&grade=1",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Digital Library of Stories for Kids | Stories | Storyweaver",
   "note": ""
@@ -263,7 +263,7 @@
   "checkedUrl": "https://ncert.nic.in/textbook.php",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UNABLE_TO_GET_ISSUER_CERT_LOCALLY: unable to get local issuer certificate"
@@ -272,7 +272,7 @@
   "checkedUrl": "https://gu.khanacademy.org/math",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "Blocked: Client Challenge"
@@ -281,34 +281,34 @@
   "checkedUrl": "https://hi.khanacademy.org",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "Blocked: Client Challenge"
  },
  "khan-academy-india": {
   "checkedUrl": "https://india.khanacademy.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Khan Academy India | Master the India curriculum for free",
   "note": ""
  },
  "geogebra": {
   "checkedUrl": "https://www.geogebra.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "GeoGebra - the world’s favorite, free math tools used by over 100 million students and teachers",
   "note": ""
  },
  "polypad": {
   "checkedUrl": "https://polypad.amplify.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Polypad – The Mathematical Playground",
   "note": ""
@@ -317,7 +317,7 @@
   "checkedUrl": "https://vande.gujarat.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.234.162.26:443, timeou"
@@ -326,25 +326,25 @@
   "checkedUrl": "https://gsstb.gujarat.gov.in/Home/gsstb/Std9to12",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.78.200.163:443, timeou"
  },
  "g-shala-app": {
   "checkedUrl": "https://play.google.com/store/apps/details?id=com.org.g_shala",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "G-Shala - Apps on Google Play",
   "note": ""
  },
  "gseb": {
   "checkedUrl": "https://www.gseb.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Gujarat Secondary and Higher Secondary Education Board, Gandhinagar",
   "note": ""
@@ -353,43 +353,43 @@
   "checkedUrl": "https://gcert.gujarat.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.78.200.163:443, timeou"
+  "note": "ETIMEDOUT: "
  },
  "giet-gujarat": {
   "checkedUrl": "https://giet.gujarat.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted addresses: 103.78.200.163:443, timeou"
  },
  "diksha-app": {
   "checkedUrl": "https://play.google.com/store/apps/details?id=in.gov.diksha.app",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "DIKSHA - for School Education - Apps on Google Play",
   "note": ""
  },
  "diksha-website": {
   "checkedUrl": "https://diksha.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "DIKSHA - Digital Infrastructure for Knowledge Sharing",
   "note": ""
  },
  "pm-e-vidya": {
   "checkedUrl": "https://pmevidya.education.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "PM e-Vidya",
   "note": ""
@@ -398,16 +398,16 @@
   "checkedUrl": "https://www.swayamprabha.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "The site answers 401"
  },
  "national-digital-library-of-india": {
   "checkedUrl": "https://ndl.iitkgp.ac.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "National Digital Library of India (NDLI)",
   "note": ""
@@ -416,7 +416,7 @@
   "checkedUrl": "https://phet.colorado.edu/gu/simulations/filter?type=html",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "It answers, but the page has no name, so a person must look at it"
@@ -425,7 +425,7 @@
   "checkedUrl": "https://www.arvindguptatoys.com/toys.html",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UND_ERR_SOCKET: other side closed"
@@ -434,52 +434,52 @@
   "checkedUrl": "https://www.olabs.edu.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "The site answers 500"
  },
  "gujcost": {
   "checkedUrl": "https://gujcost.gujarat.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Gujarat Council on Science and Technology (GUJCOST)",
   "note": ""
  },
  "google-arts-culture": {
   "checkedUrl": "https://artsandculture.google.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Google Arts & Culture",
   "note": ""
  },
  "indian-culture-portal": {
   "checkedUrl": "https://www.indianculture.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Indian Cultural Portal",
   "note": ""
  },
  "khan-academy-history-and-civics": {
   "checkedUrl": "https://www.khanacademy.org/humanities",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Khan Academy",
   "note": ""
  },
  "be-internet-awesome-google": {
   "checkedUrl": "https://beinternetawesome.withgoogle.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Be Internet Awesome - A Program to Teach Kids Online Safety",
   "note": ""
@@ -488,7 +488,7 @@
   "checkedUrl": "https://telemanas.mohfw.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE: unable to verify the first certificate"
@@ -497,307 +497,307 @@
   "checkedUrl": "https://ncpcr.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "moved",
   "title": null,
   "note": "Moved for good to https://ncpcr.gov.in/public/",
   "bad": {
-   "moved": "2026-12-24"
+   "moved": "2026-12-25"
   }
  },
  "unicef-india": {
   "checkedUrl": "https://www.unicef.org/india",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "UNICEF India: Protecting Every Child's Rights &mdash; Donate Now",
   "note": ""
  },
  "rbi-money-lessons": {
   "checkedUrl": "https://rbi.org.in/FinancialEducation/",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Welcome to RBI Financial",
   "note": ""
  },
  "ncfe": {
   "checkedUrl": "https://ncfe.org.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "NCFE – Building Financial Literacy Across India",
   "note": ""
  },
  "sebi-investor": {
   "checkedUrl": "https://investor.sebi.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": ":: Home | SEBI Investor",
   "note": ""
  },
  "cbse-life-skills-and-ai-handbooks": {
   "checkedUrl": "https://cbseacademic.nic.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "CBSE | Central Board of Secondary Education : Academics",
   "note": ""
  },
  "magic-bus": {
   "checkedUrl": "https://www.magicbus.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Magic Bus India Foundation | Life Skills Education NGO",
   "note": ""
  },
  "spoken-tutorial-in-gujarati-iit-bombay": {
   "checkedUrl": "https://spoken-tutorial.org/tutorial-search/?search_foss=&search_language=Gujarati",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Search Tutorials | spoken-tutorial.org",
   "note": ""
  },
  "learnfree-was-gcfglobal": {
   "checkedUrl": "https://www.learnfree.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "LearnFree | Free Online Courses and Practical Skills",
   "note": ""
  },
  "microsoft-digital-literacy": {
   "checkedUrl": "https://www.microsoft.com/en-us/digital-literacy",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Digital Literacy courses, programs & resources | Microsoft Digital Literacy",
   "note": ""
  },
  "gboard": {
   "checkedUrl": "https://play.google.com/store/apps/details?id=com.google.android.inputmethod.latin",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Gboard - the Google Keyboard - Apps on Google Play",
   "note": ""
  },
  "scratchjr": {
   "checkedUrl": "https://play.google.com/store/apps/details?id=org.scratchjr.android",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "ScratchJr - Apps on Google Play",
   "note": ""
  },
  "scratch": {
   "checkedUrl": "https://scratch.mit.edu",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Scratch - Imagine, Program, Share",
   "note": ""
  },
  "code-org-now-codeai": {
   "checkedUrl": "https://code.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Free K–12 Curriculum for Digital Fluency | CodeAI",
   "note": ""
  },
  "blockly-games": {
   "checkedUrl": "https://blockly.games",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Blockly Games",
   "note": ""
  },
  "mit-app-inventor": {
   "checkedUrl": "https://appinventor.mit.edu",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "MIT App Inventor",
   "note": ""
  },
  "codewithharry": {
   "checkedUrl": "https://www.youtube.com/@CodeWithHarry",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "CodeWithHarry - YouTube",
   "note": ""
  },
  "freecodecamp": {
   "checkedUrl": "https://www.freecodecamp.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Learn to Code for Free. Coding Courses & Certifications | freeCodeCamp",
   "note": ""
  },
  "cs50x-harvard": {
   "checkedUrl": "https://cs50.harvard.edu/x/",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "CS50x 2026",
   "note": ""
  },
  "the-odin-project": {
   "checkedUrl": "https://www.theodinproject.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Your Career in Web Development Starts Here | The Odin Project",
   "note": ""
  },
  "nptel": {
   "checkedUrl": "https://nptel.ac.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "NPTEL",
   "note": ""
  },
  "swayam": {
   "checkedUrl": "https://swayam.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Swayam Central",
   "note": ""
  },
  "ai-for-oceans": {
   "checkedUrl": "https://code.org/oceans",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "AI for Oceans - CodeAI",
   "note": ""
  },
  "teachable-machine": {
   "checkedUrl": "https://teachablemachine.withgoogle.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Teachable Machine",
   "note": ""
  },
  "machine-learning-for-kids": {
   "checkedUrl": "https://machinelearningforkids.co.uk",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Machine Learning for Kids",
   "note": ""
  },
  "yuva-ai-for-all": {
   "checkedUrl": "https://www.futureskillsprime.in/course/yuva-ai-for-all/",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Yuva AI for All: Foundation Course on Responsible AI Learning",
   "note": ""
  },
  "skill-india-digital-hub-soar-ai-courses": {
   "checkedUrl": "https://www.skillindiadigital.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Skill India Digital Hub (SIDH) - Upskilling, reskilling, career growth and lifelong learning",
   "note": ""
  },
  "futureskills-prime": {
   "checkedUrl": "https://www.futureskillsprime.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "FutureSkills Prime | Learn Digital Skills for the Future",
   "note": ""
  },
  "elements-of-ai": {
   "checkedUrl": "https://www.elementsofai.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "A free online introduction to artificial intelligence for non-experts",
   "note": ""
  },
  "kaggle-learn": {
   "checkedUrl": "https://www.kaggle.com/learn",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Learn Python, Data Viz, Pandas & More | Tutorials | Kaggle",
   "note": ""
  },
  "google-machine-learning-crash-course": {
   "checkedUrl": "https://developers.google.com/machine-learning/crash-course",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Machine Learning &nbsp;|&nbsp; Google for Developers",
   "note": ""
  },
  "microsoft-ai-for-beginners": {
   "checkedUrl": "https://github.com/microsoft/AI-For-Beginners",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "GitHub - microsoft/AI-For-Beginners: 12 Weeks, 24 Lessons, AI for All! · GitHub",
   "note": ""
  },
  "hugging-face-learn": {
   "checkedUrl": "https://huggingface.co/learn",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Hugging Face - Learn",
   "note": ""
  },
  "fast-ai": {
   "checkedUrl": "https://course.fast.ai",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Practical Deep Learning for Coders - Practical Deep Learning",
   "note": ""
@@ -806,43 +806,43 @@
   "checkedUrl": "https://www.deeplearning.ai",
   "lastOpened": "2026-12-24",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": "DeepLearning.AI: Start or Advance Your Career in AI",
   "note": "The site answers 403"
  },
  "ibm-skillsbuild": {
   "checkedUrl": "https://skillsbuild.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Unlock your future | IBM SkillBuild",
   "note": ""
  },
  "openai-academy": {
   "checkedUrl": "https://academy.openai.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "OpenAI Academy",
   "note": ""
  },
  "claude-academy": {
   "checkedUrl": "https://academy.claude.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Claude Academy · Learn to work and build with Claude",
   "note": ""
  },
  "chrome-music-lab": {
   "checkedUrl": "https://musiclab.chromeexperiments.com",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Chrome Music Lab",
   "note": ""
@@ -851,16 +851,16 @@
   "checkedUrl": "https://www.canva.com/education/",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "The site answers 403"
  },
  "state-examination-board-gujarat": {
   "checkedUrl": "https://sebexam.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "State Examination Board - Gandhinagar Home Page",
   "note": ""
@@ -869,16 +869,16 @@
   "checkedUrl": "https://navodaya.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
-  "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: navodaya.gov.in:443, timeout"
+  "note": "ETIMEDOUT: "
  },
  "national-scholarship-portal": {
   "checkedUrl": "https://scholarships.gov.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "NSP : National Scholarship Portal",
   "note": ""
@@ -887,7 +887,7 @@
   "checkedUrl": "https://www.digitalgujarat.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "ETIMEDOUT: "
@@ -896,7 +896,7 @@
   "checkedUrl": "https://mysy.gujarat.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "ETIMEDOUT: "
@@ -905,7 +905,7 @@
   "checkedUrl": "https://bharatskills.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "It answers from abroad, but only a person in India can say that it opens"
@@ -914,7 +914,7 @@
   "checkedUrl": "https://www.ncs.gov.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "It answers from abroad, but only a person in India can say that it opens"
@@ -923,7 +923,7 @@
   "checkedUrl": "https://infyspringboard.onwingspan.com",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "The page says: 404 Not Found"
@@ -932,7 +932,7 @@
   "checkedUrl": "https://www.tatastrive.com",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UNABLE_TO_VERIFY_LEAF_SIGNATURE: unable to verify the first certificate"
@@ -941,16 +941,16 @@
   "checkedUrl": "https://www.nios.ac.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UND_ERR_CONNECT_TIMEOUT: Connect Timeout Error (attempted address: www.nios.ac.in:443, timeout:"
  },
  "indian-sign-language-centre": {
   "checkedUrl": "https://islrtc.nic.in",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Homepage | Indian Sign Language Research and Training Center ,Government of India | India",
   "note": ""
@@ -959,25 +959,25 @@
   "checkedUrl": "https://sugamyapustakalaya.org.in",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
-  "note": "It answers, but the page has no name, so a person must look at it"
+  "note": "ECONNRESET: read ECONNRESET"
  },
  "kolibri": {
   "checkedUrl": "https://learningequality.org/kolibri/",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "About Kolibri - Learning Equality",
   "note": ""
  },
  "kiwix": {
   "checkedUrl": "https://kiwix.org",
-  "lastOpened": "2026-12-24",
+  "lastOpened": "2026-12-25",
   "openedBy": "auto",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "ok",
   "title": "Kiwix - Home",
   "note": ""
@@ -986,7 +986,7 @@
   "checkedUrl": "https://teachingattherightlevel.org",
   "lastOpened": "2026-12-23",
   "openedBy": "file",
-  "lastTried": "2026-12-24",
+  "lastTried": "2026-12-25",
   "result": "could-not-check",
   "title": null,
   "note": "UND_ERR_SOCKET: other side closed"
