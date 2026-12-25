@@ -159,7 +159,9 @@ test('one short line of writing is kept, also after a refresh', async ({ page })
 test('a child who wrote no letter is not stuck at "I made this"', async ({ page }) => {
   await pretendVoices(page); await remember(page, 'unt', { start: 'ga', done: [...LESSONS, 'me-ask'], traces: {} });
   await page.goto('./'); await page.locator('[data-main]').click(); await expect(page).toHaveURL(/stage\/1\/#made$/);
-  await expect(page.locator('[data-made-empty] a')).toHaveAttribute('href', '/lesson/ga/'); expect(await problemsOn(page, 'made, empty')).toEqual([]);
+  await expect(page.locator('[data-made-empty] a')).toHaveAttribute('href', '/lesson/ga/');
+  // The words are there at once, the speakers a moment later, when the phone has said that it can speak.
+  await expect(page.locator('h1 + .say')).toBeVisible(); expect(await problemsOn(page, 'made, empty')).toEqual([]);
   await page.goto('./'); await expect(page.locator('[data-main]')).not.toHaveAttribute('href', /#made/);
 });
 

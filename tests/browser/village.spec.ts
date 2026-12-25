@@ -14,6 +14,7 @@ const in3d = /in-3d/, map = (page: Page) => page.locator('[data-map]'), still = 
 const stillShows = async (page: Page) => { await expect(still(page)).toBeVisible(); expect(await still(page).evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(500); };
 
 for (const lang of ['', 'en/']) test(`3D: the village shows, stays light, and every place still opens (${lang || 'gu/'})`, async ({ page, context }) => {
+  test.setTimeout(60_000); // the village starts five times here, drawn by the processor; how quickly a tap is answered has its own tests below
   const outside: string[] = [], errors: string[] = [];
   page.on('request', (r) => { if (!/^(http:\/\/localhost:4322\/|data:|blob:)/.test(r.url())) outside.push(r.url()); }); page.on('pageerror', (e) => errors.push(e.message));
   await pretendVoices(page); await remember(page, 'mor', child); await page.goto(`${lang}?3d=keep`);
