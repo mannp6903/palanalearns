@@ -5,7 +5,7 @@
 export interface Model { turn: number; /** Bigger or smaller than it would fill the picture. */ grow?: number; /** It flies, so nothing darkens the ground. */ flies?: true }
 const ANIMAL: Model = { turn: 0 };
 export const MODELS: Record<string, Model> = {
-  galudiyu: { turn: -18 }, kutro: { turn: 16 }, magar: { turn: 24 }, vahan: { turn: -24 }, dado: { turn: 20 }, batak: { turn: 62 }, patang: { turn: 0, flies: true }, dhol: { turn: -22 }, bhamardo: { turn: 0 }, riksha: { turn: -28 }, yaan: { turn: 0 },
+  galudiyu: { turn: -18 }, kutro: { turn: 16 }, magar: { turn: 24, grow: 1.12 }, vahan: { turn: -24 }, dado: { turn: 20 }, batak: { turn: 62 }, patang: { turn: 0, grow: 1.06, flies: true }, dhol: { turn: -22 }, bhamardo: { turn: 0 }, riksha: { turn: -28 }, yaan: { turn: 0 },
   robot: { turn: -14 }, computer: { turn: -16 }, bridge: { turn: -34 }, signpost: { turn: 0 }, bowl: { turn: 0 }, shadow: { turn: 0 },
   hathi: ANIMAL, biladi: ANIMAL, sinh: ANIMAL, mor: ANIMAL, popat: ANIMAL, kachbo: ANIMAL, vandro: ANIMAL, unt: ANIMAL,
 };

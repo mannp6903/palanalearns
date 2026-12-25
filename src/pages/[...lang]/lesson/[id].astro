@@ -6,7 +6,7 @@ import '../../../styles/lesson-low.css';
 import LessonCard from '../../../components/LessonCard.astro';
 import GameCard from '../../../components/GameCard.astro';
 import Pic from '../../../components/Pic.astro';
-import { bothLanguages, href, langOf, lessonsShown, safety, sounds, t } from '../../../lib/site.ts';
+import { asset, bothLanguages, href, langOf, lessonsShown, safety, sounds, t } from '../../../lib/site.ts';
 import { START_GAME } from '../../../lessons/children/stage-1.ts';
 import { stageOf } from '../../../lib/path.ts';
 import type { Lesson } from '../../../lessons/children/types.ts';
@@ -21,7 +21,7 @@ const bank = ['yes.1', 'yes.2', 'yes.3', ...(has('trace', 'memory') ? ['try.good
 <Page lang={lang} title={title} path={`lesson/${id}/`} plain class="lesson" bank={bank}>
   <h1 class="sr">{t(lang, title)}</h1>
   {lesson.safety && !safety[id].ready && <p class="draft"><span class="pending">{t(lang, 'test.pending')}</span></p>}
-  <div class="cards" data-lesson={id}>
+  <div class="cards" data-lesson={id} data-models={asset('models/')}>
     {id === 'ga' && START_GAME.map((card, n) => <GameCard lang={lang} card={card} n={n} />)}
     {cards.map((card, n) => <LessonCard lang={lang} card={card} n={n} />)}
   </div>

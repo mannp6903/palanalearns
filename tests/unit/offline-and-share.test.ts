@@ -22,7 +22,8 @@ function folder(files: Record<string, string | Buffer>) { const d = mkdtempSync(
 test('never saved: pages before an outside link, link results, the check desk', () => {
   for (const f of ['go/scratch/index.html', 'en/go/scratch/index.html', 'check/index.html', 'en/check/index.html', 'status.json', 'offline.json', 'sw.js', '404.html', 'audio/list.json']) assert.equal(groupOf(f, 10), null, f);
   assert.deepEqual(['index.html', 'lesson/ga/index.html', 'en/index.html', 'kite.svg', 'audio/gu/letter.ga.m4a', '_astro/a.js'].map((f) => groupOf(f, 10)), ['gu', 'gu', 'en', 'shared', 'sound', 'shared']);
-  assert.equal(groupOf('_astro/village.js', 500_000), 'use', 'the 3D village only on a phone that used it');
+  assert.equal(groupOf('_astro/glb.js', 500_000), 'use', 'Three.js only on a phone that used it');
+  for (const f of ['galudiyu.glb', 'bowl.glb']) assert.equal(groupOf(`models/${f}`, 90_000), 'use', `${f}: a lesson model only after it was seen once`);
   assert.equal(groupOf('village/still-phone.webp', 56_000), 'shared', 'the still village is on every phone');
   for (const f of ['still-tall.webp', 'still-wide.webp']) assert.equal(groupOf(`village/${f}`, 120_000), 'gu', `${f}: a phone can be turned without internet too. Saved after the lessons`);
   assert.equal(groupOf('village/land-phone.webp', 20_000), 'shared', 'the field stands at the end of every page');

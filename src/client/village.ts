@@ -4,35 +4,17 @@ import { height } from '../lib/path.ts';
 import { shapeFor, type MapPlace, type Shape } from '../three/view.ts';
 import type { Village } from '../three/village.ts';
 import { get3d, lastAnimal, load, set3d } from './store.ts';
+import { calm, deviceMemory, pace, strongEnough, test, type Pace } from './strong.ts';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const hero = $('[data-map]'), frames = $('[data-frames]'), kite = $<HTMLAnchorElement>('[data-main]'), sail = $('[data-turn]');
-/** Test site only: ?3d=keep shows 3D on any phone or computer, also when it is slow. */
-const test = document.documentElement.dataset.mode === 'test';
-const keep = test && new URLSearchParams(location.search).get('3d') === 'keep';
-const calm = matchMedia('(prefers-reduced-motion: reduce)'), mouse = matchMedia('(hover: hover) and (pointer: fine)');
-type Phone = Navigator & { deviceMemory?: number; connection?: { saveData?: boolean; effectiveType?: string } };
-const { deviceMemory, connection } = navigator as Phone;
+const mouse = matchMedia('(hover: hover) and (pointer: fine)');
 
-/** Asked beside the page (chip.ts), so the page never waits for the answer. No answer means no. */
-const goodChip = () => new Promise<boolean>((done) => {
-  try {
-    const w = new Worker(new URL('./chip.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e: MessageEvent<boolean>) => { done(e.data); w.terminate(); }; w.onerror = () => done(false);
-  } catch { done(false); }
-});
-async function strongEnough(): Promise<boolean> {
-  if (calm.matches) return false;
-  if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== '4g')) return false;
-  if (deviceMemory !== undefined && deviceMemory < 2) return false;
-  return goodChip();
-}
-
-let village: Village | undefined, watching: (() => void) | undefined, dots = 1;
+let village: Village | undefined, watching: Pace | undefined, dots = 1;
 /** Is 3D wanted now, and which of the two villages (for an upright or a wide window) is loading or running? */
 let wanted = false, shape: Shape | undefined;
 /** The next page is opening: nothing is drawn any more, so the phone has all its strength for that page. */
-let leaving = false, look = () => {};
+let leaving = false; const look = () => watching?.look();
 /** Counts every switch. A village that is still loading when the child taps again is thrown away, so there is never more than one. */
 let turn = 0;
 function buttons(on: boolean) {
@@ -42,7 +24,7 @@ function buttons(on: boolean) {
 /** Stops what runs or loads, and shows the still picture. */
 function rest() {
   turn++;
-  watching?.(); watching = undefined; village?.stop(); village = undefined;
+  watching?.stop(); watching = undefined; village?.stop(); village = undefined;
   hero.classList.remove('in-3d', 'flying'); frames.hidden = true; sail.style.transform = ''; buttons(false);
   $('[data-village]').hidden = true;
 }
@@ -69,30 +51,10 @@ async function to3d() {
   el.hidden = false; v.resize(hero.clientWidth, hero.clientHeight, dots); v.draw(performance.now()); show(); hero.classList.add('in-3d'); buttons(true);
   if (test) { hero.dataset.triangles = String(v.triangles); hero.dataset.shape = wish; frames.hidden = false; }
 
-  // Draws only while the picture can be seen. Under 30 frames a second for 3 seconds: fewer dots first, then the still picture, and remember it.
-  // Very slow from the start (fewer than 10 frames in the first 0.66 seconds): back at once, so the phone is not kept busy.
-  // A fast screen (90 or 120 a second) is drawn every second time, so the phone stays cool.
-  let running = 0, since = 0, count = 0, seen = false, first = true, drawn = 0;
-  const step = (now: number) => {
-    running = requestAnimationFrame(step); if (now - drawn < 13) return;
-    drawn = now; v.draw(now); show();
-    if (!since) { since = now; count = 0; return; }
-    count++;
-    if (first && now - since > 660) { first = false; if (count <= 10 && !keep) { set3d('slow'); to2d(); return; } }
-    if (now - since < 3000) return;
-    const rate = Math.round((count * 1000) / (now - since)); frames.textContent = String(rate); since = now; count = 0;
-    if (rate >= 30 || keep) return;
-    if (dots > 1) { dots = 1; size(); } else { set3d('slow'); to2d(); }
-  };
-  const check = () => {
-    const go = seen && !document.hidden && !leaving;
-    if (go && !running) { since = 0; running = requestAnimationFrame(step); }
-    if (!go && running) { cancelAnimationFrame(running); running = 0; }
-  };
-  look = check;
-  const eye = new IntersectionObserver(([e]) => { seen = e.isIntersecting; check(); });
-  eye.observe(hero); document.addEventListener('visibilitychange', check);
-  watching = () => { look = () => {}; eye.disconnect(); cancelAnimationFrame(running); running = 0; seen = false; document.removeEventListener('visibilitychange', check); };
+  watching = pace(hero, {
+    draw: (now) => { v.draw(now); show(); }, may: () => !leaving, rate: (n) => { frames.textContent = String(n); },
+    fewer: () => { if (dots === 1) return false; dots = 1; size(); return true; }, slow: () => { set3d('slow'); to2d(); },
+  });
 }
 const size = () => village?.resize(hero.clientWidth, hero.clientHeight, dots);
 /** The phone is turned, or the window gets another size: also while the village is still loading. */
@@ -131,7 +93,7 @@ function back() { hero.classList.remove('flying'); village?.home(); leaving = fa
 addEventListener('pageshow', back);
 
 async function start() {
-  if (!keep && !(await strongEnough())) return;
+  if (!(await strongEnough())) return;
   buttons(false);
   $('[data-to-3d]').addEventListener('click', () => { set3d(null); void to3d(); });
   $('[data-to-2d]').addEventListener('click', () => { set3d('off'); to2d(); });

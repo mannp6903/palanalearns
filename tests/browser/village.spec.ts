@@ -8,7 +8,7 @@ test.describe.configure({ mode: 'default' });
 test.use({ launchOptions: { args: DRAW_3D } });
 const child = { start: 'ga', done: ['ga', 'ma'], traces: {} };
 /** Everything that belongs to 3D: its code, its models and its pictures. The still picture is for everybody. */
-const files = (page: Page) => { const seen: string[] = []; page.on('request', (r) => { if (/\/village\.[^/]*\.js$|\/village\/(?!still-)/.test(r.url())) seen.push(r.url()); }); return seen; };
+const files = (page: Page) => { const seen: string[] = []; page.on('request', (r) => { if (/\/(village|glb)\.[^/]*\.js$|\/village\/(?!still-)/.test(r.url())) seen.push(r.url()); }); return seen; };
 const in3d = /in-3d/, map = (page: Page) => page.locator('[data-map]'), still = (page: Page) => page.locator('.still img');
 /** The still picture is really there, not only its place. */
 const stillShows = async (page: Page) => { await expect(still(page)).toBeVisible(); expect(await still(page).evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(500); };
@@ -43,7 +43,7 @@ test('3D: tapping while it loads never starts two villages, and none is left run
   await page.addInitScript(() => { const w = window as unknown as { drawn: number }; w.drawn = 0; const p = WebGL2RenderingContext.prototype, one = p.drawElements, two = p.drawArrays; p.drawElements = function (...a) { w.drawn++; return one.apply(this, a); }; p.drawArrays = function (...a) { w.drawn++; return two.apply(this, a); }; });
   // The big 3D file comes slowly, as in a village with a weak signal. It arrives after the second tap, however slow this computer is.
   let tapped = () => {}; const twoTaps = new Promise<void>((ok) => { tapped = ok; }); let held = 0;
-  await page.route(/\/village\.[^/]*\.js$/, async (r) => { const res = await r.fetch(); if ((await res.body()).length > 100_000) { held++; await twoTaps; } await r.fulfill({ response: res }); });
+  await page.route(/\/(village|glb)\.[^/]*\.js$/, async (r) => { const res = await r.fetch(); if ((await res.body()).length > 100_000) { held++; await twoTaps; } await r.fulfill({ response: res }); });
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await page.locator('[data-to-3d]').click(); await page.locator('[data-to-3d]').click();
   await expect.poll(() => held).toBe(1); await expect(page.locator('[data-map]')).not.toHaveClass(in3d); tapped();
   await expect(page.locator('[data-map]')).toHaveClass(in3d); await page.waitForTimeout(500); await expect(page.locator('[data-village]')).toHaveCount(1);

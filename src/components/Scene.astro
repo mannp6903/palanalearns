@@ -2,9 +2,13 @@
 // A big picture made of our own small ones (src/lessons/scenes.ts). Decoration: the line under it says what happens.
 import { SCENES } from '../lessons/scenes.ts';
 import { drawing } from '../lib/art.ts';
-interface Props { name: string }
-const scene = SCENES[Astro.props.name];
-if (!scene) throw new Error(`No scene called ${Astro.props.name}`);
-const pieces = scene.on.map(([pic, x, y, size, flip]) => `<g transform="translate(${flip ? x + size : x} ${y}) scale(${flip ? '-' : ''}${size / 120} ${size / 120})">${drawing(pic)}</g>`).join('');
+import { SCENE_MODELS } from '../three/models.ts';
+/** turn: one thing in the picture becomes a 3D model on phones that can do it (src/client/turn.ts). The drawn thing stays for all others. */
+interface Props { name: string; turn?: boolean }
+const { name, turn } = Astro.props, scene = SCENES[name], model = turn ? SCENE_MODELS[name] : undefined;
+if (!scene) throw new Error(`No scene called ${name}`);
+const place = model && (([x, y, w, h]) => `left:${x / 3.2}%;top:${y / 2}%;width:${w / 3.2}%;height:${h / 2}%`)(model.box);
+const pieces = scene.on.map(([pic, x, y, size, flip]) => `<g${model?.piece === pic ? ' class="piece"' : ''} transform="translate(${flip ? x + size : x} ${y}) scale(${flip ? '-' : ''}${size / 120} ${size / 120})">${drawing(pic)}</g>`).join('');
 ---
-<svg class="scene" viewBox="0 0 320 200" aria-hidden="true" focusable="false" set:html={drawing(scene.bg) + pieces} />
+{model ? <div class="scene has-model"><svg viewBox="0 0 320 200" aria-hidden="true" focusable="false" set:html={drawing(scene.bg) + pieces} /><span class="model" data-model={model.model} data-own={model.own ? '' : undefined} style={place}></span></div>
+  : <svg class="scene" viewBox="0 0 320 200" aria-hidden="true" focusable="false" set:html={drawing(scene.bg) + pieces} />}

@@ -31,7 +31,7 @@ const ready = () => next.classList.add('ready');
 function show(card: HTMLElement, speak = true) {
   for (const c of [...game, ...cards]) c.hidden = c !== card;
   if (speak) { card.focus({ preventScroll: true }); say(read(card, 'auto')); }
-  box.scrollTop = 0;
+  box.scrollTop = 0; card.dispatchEvent(new Event('card', { bubbles: true })); // turn.ts brings the 3D model of this card, if there is one
 }
 function openPaper(card: HTMLElement) {
   const el = card.querySelector<HTMLCanvasElement>('[data-paper]');
@@ -211,3 +211,7 @@ onVoices(() => {
   if (!card || !read(card, 'auto').some((x) => canSay([x]))) return;
   spoken = true; say(read(card, 'auto'));
 });
+
+// Models that a finger turns: later, by themselves, only in lessons that have one and only on phones that can do it easily (src/client/turn.ts).
+const later = () => ('requestIdleCallback' in window ? requestIdleCallback(() => import('./turn.ts'), { timeout: 3000 }) : setTimeout(() => import('./turn.ts'), 600));
+if (box.querySelector('[data-model]')) { if (document.readyState === 'complete') later(); else addEventListener('load', later); }

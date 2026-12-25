@@ -8,7 +8,7 @@ import { ALL_LESSONS } from '../src/lib/path.ts';
 
 /** The address of a file, after the base: lesson/ga/index.html is lesson/ga/ */
 export const pathOf = (file: string) => file.replace(/(^|\/)index\.html$/, '$1');
-/** Bigger code than this is the 3D village. A phone saves it, and the models and pictures in village/, only after it has used them. */
+/** Bigger code than this is Three.js, for the village and the lesson models. A phone saves it, and the models and pictures in village/ and models/, only after it has used them. */
 const BIG = 200 * 1024;
 /**
  * Where a file belongs, or null when it is never saved. Pages before an outside link are never saved,
@@ -21,7 +21,7 @@ export function groupOf(file: string, size: number): keyof SavedList | null {
   // The still village: the picture for a phone comes first, the two for wider windows after the lessons (a phone can be turned without internet too).
   // The field at the bottom of every page goes the same way, and so do the places on top of the stages: their wide pictures only after a computer has used them.
   if (file.startsWith('village/')) return /^village\/(still|land)-phone\./.test(file) ? 'shared' : /^village\/(still-|land-|place-\w+-phone)/.test(file) ? 'gu' : 'use';
-  return size > BIG ? 'use' : 'shared';
+  return size > BIG || file.startsWith('models/') ? 'use' : 'shared';
 }
 /** What a child needs first comes first: Home, the animals, Help, the page for "no internet", then the lessons in their order. */
 const FIRST = ['', 'animals/', 'help/', 'offline/', ...ALL_LESSONS.map((id) => `lesson/${id}/`), 'road/', 'stage/', 'make/', 'love/', 'school/', 'explore/', 'parents/'];

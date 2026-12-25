@@ -130,9 +130,9 @@ export async function show(canvas: HTMLCanvasElement, from: string): Promise<Tur
   const HOURS = 74 * TURN, sunAt = (q: number) => new Vector3(Math.sin(q * HOURS), Math.cos(q * HOURS) * 0.88, -Math.cos(q * HOURS) * 0.48).normalize();
   /** The camera stands so that the model fits, however it is turned. */
   const frame = () => {
-    if (!now) return; const { name } = now, aspect = w / h, whole = isSun() || name === 'bowl', grow = MODELS[name]!.grow ?? 1, half = Math.tan((eye.fov / 2) * TURN), r = isSun() ? 1.62 : now.radius;
-    const low = isSun() ? -0.42 : now.low, high = isSun() ? 2.05 : name === 'bowl' ? 1.35 : name === 'bridge' ? 1.0 : now.high, pitch = (name === 'bowl' ? 27 : name === 'bridge' ? 25 : isSun() ? 17 : 13) * TURN, tall = ((high - low) / 2) * Math.cos(pitch) + r * Math.sin(pitch) * 0.8;
-    const d = Math.max(tall / half, r / half / aspect) * (whole ? 1.04 : 1.1) / grow + r * 0.72; centre = (low + high) / 2;
+    if (!now) return; const { name } = now, aspect = w / h, grow = MODELS[name]!.grow ?? 1, half = Math.tan((eye.fov / 2) * TURN), r = isSun() ? 1.62 : now.radius;
+    const low = isSun() ? -0.42 : name === 'bowl' ? -0.2 : now.low, high = isSun() ? 2.05 : name === 'bowl' ? 1.35 : name === 'bridge' ? 1.0 : now.high, pitch = (name === 'bowl' ? 27 : name === 'bridge' ? 25 : isSun() ? 17 : 13) * TURN, tall = ((high - low) / 2) * Math.cos(pitch) + r * Math.sin(pitch) * 0.8;
+    const d = Math.max(tall / half, r / half / aspect) * (isSun() ? 0.94 : 1.07) / grow + r * 0.66; centre = (low + high) / 2;
     eye.aspect = aspect; eye.position.set(0, centre + Math.sin(pitch) * d, Math.cos(pitch) * d); eye.lookAt(0, centre, 0); eye.updateProjectionMatrix();
   };
   const put = (thing: Thing | undefined, into: Object3D | null) => { if (thing) for (const g of [thing.all, thing.shadow]) { if (into) into.add(g); else g.removeFromParent(); } };
@@ -144,7 +144,7 @@ export async function show(canvas: HTMLCanvasElement, from: string): Promise<Tur
       put(now, null); put(guest, null); guest = undefined; now = build(name, file); put(now, scene);
       if (own && animal) { guest = build(own, animal); put(guest, scene); now.parts.stick!.visible = now.parts.stones!.visible = false; now.shadow.visible = false; }
       angle = MODELS[name]!.turn * TURN; speed = 0; tilt = 0; held = false; tapped = PLAYS.has(name) ? 0 : 99; intro = 0; rest = 0; hint = 1; hour = -0.85; goal = 0.3;
-      const under = Math.min(now.radius, 1.25); disc.scale.setScalar(under * 1.18); disc.visible = !MODELS[name]!.flies && !isSun(); arrows.scale.setScalar(Math.min(now.radius * 1.02, 1.28)); sky.visible = isSun() || name === 'bowl'; arrows.visible = !isSun();
+      const under = Math.min(now.radius, 1.25); disc.scale.setScalar(under * 1.18); disc.visible = !MODELS[name]!.flies && !isSun(); arrows.scale.setScalar(Math.min(now.radius * 1.02, name === 'bowl' ? 0.86 : 1.28)); sky.visible = isSun() || name === 'bowl'; arrows.visible = !isSun();
       path.clear(); if (isSun()) for (let i = 0; i <= 20; i++) { const s = sunAt(-1 + i / 10).multiplyScalar(1.78), o = add(dot, dots, path); o.position.copy(s); }
       frame();
     },
