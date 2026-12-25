@@ -16,5 +16,5 @@ export function startMoving() {
   });
   // Back on this page from the phone's memory: the picture flies home, and everything is as it was.
   addEventListener('pageshow', () => { going = ''; });
-  addEventListener('pagereveal', (e) => { const t = (e as PageRevealEvent).viewTransition; if (t) void t.finished.then(() => fly(own)); else fly(own); });
+  addEventListener('pagereveal', (e) => { const t = (e as PageRevealEvent).viewTransition, home = () => fly(own); if (t) t.finished.then(home, home); else home(); });
 }

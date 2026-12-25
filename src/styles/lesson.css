@@ -52,6 +52,8 @@ html:has(.lesson) { height: 100%; }
 .string i { width: 12px; height: 12px; border-radius: 50%; background: var(--sky); border: 3px solid var(--ink); }
 .string i.past { background: var(--field); }
 .string i.here { width: 22px; height: 22px; border-radius: 3px; transform: rotate(45deg); background: var(--pink); }
+/* A very narrow window, such as a phone with the page zoomed to 150% or 200%: the dots give way, so Back and Next stay in sight */
+@media (max-width: 330px) { .string { display: none; } .arrows { justify-content: flex-end; } .arrow { flex: 0 1 92px; min-width: 0; } .arrow.back { margin-right: auto; } }
 
 .party { position: relative; width: 100%; height: 330px; overflow: hidden; }
 .party-kite { position: absolute; left: 50%; top: 6px; width: 150px; margin-left: -75px; }

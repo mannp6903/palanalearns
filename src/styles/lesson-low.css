@@ -1,0 +1,61 @@
+/* The lessons in a low, wide window: a phone that lies on its side, or a small laptop with a zoomed page. The rows above and below are thin,
+   and the answers stand beside the question, so nobody has to scroll. The phone's own styles are in lesson.css. */
+@media (min-width: 560px) and (max-height: 539px) {
+  .lesson .land { display: none; }
+  .lesson .top { padding-block: 2px 0; } .lesson .top-item { min-height: 48px; flex-direction: row; gap: 10px; } .lesson .top .mini { right: -8px; } .lesson .brand { top: 2px; min-height: 48px; } @media (max-width: 799px) { .lesson .brand { left: 12px; gap: 6px; font-size: 19px; } .lesson .brand img { width: 34px; height: 34px; } }
+  .arrows { padding-top: 2px; } .arrow { width: auto; min-width: 124px; min-height: 52px; flex-direction: row; gap: 8px; } .arrow .pic { width: 30px; }
+  .lesson main { max-width: 1000px; padding: 0 24px 6px; } .cards { margin: 0 -24px; padding: 0 24px; }
+
+  /* --free is the height of a card */
+  .card { --free: calc(100vh - 140px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; align-content: center; align-items: center; justify-items: center; align-content: safe center; align-items: safe center; } /* safe: too tall sticks out below, where it can be scrolled to, never above */
+  .draft ~ .cards .card { --free: calc(100vh - 168px); }
+  .lesson .card > * { margin: 0; grid-column: 1 / -1; }
+  .card .ask { min-height: 50px; } .card .ask h2 { font-size: 21px; } .card .ask h2.story-line, .card .ask h2.en-line { font-size: 24px; } .mean { font-size: 20px; }
+  .note { font-size: 19px; min-height: 27px; } .note.long { font-size: 18px; line-height: 1.3; }
+
+  /* A question: what to look at on the left, the answers and the hint on the right */
+  .card:has(> [data-options]) { grid-template-rows: auto minmax(0, 1fr) auto auto; align-content: stretch;
+    & > .ask { grid-area: 1 / 1; } & > :is(.scene, .hear, .message, .letter, .read-word, .things, .sum) { grid-area: 2 / 1 / 5 / 2; } &:not(:has(> :is(.scene, .hear, .message, .letter, .read-word, .things, .sum))) > .ask { grid-area: 1 / 1 / 5 / 2; }
+    & > [data-options] { grid-area: 1 / 2 / 3 / 3; } & > .note { grid-area: 3 / 2; } & > .show-me { grid-area: 4 / 2; } }
+  .options { max-width: calc(var(--free) * 2.2); } .letters .option { font-size: clamp(56px, 7vw, 84px); }
+  /* Two answers leave room for a long question over both halves, three do not */
+  .card:has(> .answers) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .card:has(> .message) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-height: 340px) { .card:has(> .answers):has(> :is(.scene, .hear, .message)):not(:has(> .answers > :nth-child(3))) { row-gap: 2px; & > .ask { grid-area: 1 / 1 / 2 / 3; min-height: 48px; } & > :is(.scene, .hear, .message) { grid-area: 2 / 1 / 5 / 2; } & > .answers { grid-area: 2 / 2 / 3 / 3; align-self: start; } } }
+  .answers { gap: 4px; } .answers .tile { border-bottom-width: 3px; } .answers .tile-main { min-height: 48px; padding-block: 0; gap: 8px; } .answers .tile-main > .pic { width: 36px; } .answers .tile .word { font-size: 18px; line-height: 1.2; }
+  .card > .scene { width: min(100%, calc((var(--free) - 6px) * 1.6)); height: auto; }
+  /* The picture takes what the question leaves */
+  .card-pick > .scene, .card-pick:has(.answers > :nth-child(3)) > .scene { display: block; width: auto; max-width: 100%; height: 100%; max-height: calc((min(100vw, 1000px) - 72px) * 5 / 19.2); min-height: 0; }
+  .card > .letter.mid { font-size: calc((var(--free) - 56px) * .7); } .read-word { font-size: 60px; } .read-word.long { font-size: 30px; } .hear { min-height: 0; } .card .message p { font-size: 18px; line-height: 1.35; padding: 8px 12px; }
+  .things.lots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; } .things > *, .things.lots > span { min-height: 46px; padding: 2px; } .things.lots .pic { max-width: 42px; } .card-howmany .things:not(.lots) .pic { max-width: min(78px, calc((var(--free) - 70px) * .4)); }
+  .sum { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; } .heap { max-width: 40%; } .heap span { width: 34px; } .heap:nth-last-child(2):first-child { max-width: 100%; } .sum .mark { width: 28px; } .written { width: 100%; justify-content: center; font-size: 38px; }
+
+  /* A story */
+  .card-tell { grid-template-rows: 1fr auto auto 1fr; & > .scene { grid-area: 1 / 1 / 5 / 2; } & > .ask { grid-area: 2 / 2; } & > .mean { grid-area: 3 / 2; } }
+
+  /* Something to say, to do or to write: the picture or the sheet on the left, everything else on the right */
+  .card:has(> .say-card, > .paper) { grid-template-rows: 1fr repeat(5, auto) 1fr; & > .ask { grid-area: 2 / 2; }
+    & > :is(.say-card, .paper) { display: contents; & > * { grid-column: 2; } & > :first-child { grid-area: 1 / 1 / 8 / 2; } & > :nth-child(2) { grid-row: 3; } & > :nth-child(3) { grid-row: 4; } & > :nth-child(4) { grid-row: 5; } } }
+  .paper canvas { width: min(100%, calc(var(--free) - 8px)); } .paper .row { flex-wrap: wrap; justify-content: center; }
+  .card:has(> .say-card > .scene) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .say-card > .scene { width: min(100%, calc((var(--free) - 6px) * 1.6)); } .say-card .btn { min-height: 48px; padding-block: 2px; } .card:has(> .say-card) { row-gap: 1px; } .say-card .mean { font-size: 18px; line-height: 1.3; } .say-card .letter { font-size: calc(var(--free) * .72); }
+  .big-pic { padding: 8px 20px; } .big-pic .pic { width: min(240px, calc(var(--free) - 82px)); } .how .pic { width: 46px; } .big-word { font-size: 27px; line-height: 1.3; } .how .big-word { font-size: 22px; line-height: 1.25; } .act-line { font-size: 19px; line-height: 1.3; margin: 0; }
+
+  /* A letter and its word, letters to tap, things to count, the kite */
+  :is(.card-meet, .card-see) { & > .ask { grid-area: 1 / 1; } & > :not(.ask) { grid-area: 1 / 2; } } .card-see .letter { font-size: calc(var(--free) * .6); } .see-pic { width: 76px; }
+  .sign .letter { font-size: calc((var(--free) - 60px) * .62); min-width: 130px; }
+  .chart.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .chart.five { grid-template-columns: repeat(5, minmax(0, 1fr)); } .chart.many { grid-template-columns: repeat(6, minmax(0, 1fr)); } .chart button { min-height: calc((var(--free) - 80px) * .45); font-size: 34px; } .chart.four button { min-height: calc((var(--free) - 80px) * .85); font-size: 60px; }
+  .count-card { grid-template-columns: 110px minmax(0, 1fr) 110px; align-items: center; } .count-card .things { grid-column: 2; } .count-card .things.lots { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; } .count-card .things.lots > * { min-height: 52px; } .count-card .things:not(.lots) .pic { max-width: min(78px, calc((var(--free) - 90px) * .42)); } .total { min-height: 0; font-size: 64px; }
+  .party { height: calc(var(--free) - 58px); } .party-kite { width: calc((var(--free) - 58px) * .46); margin: 0; translate: -50%; } .party-face { width: 60px; height: 60px; margin-left: -30px; }
+
+  /* Words in order, typing, safety, a program */
+  .card:has(> .order, > .type-card) > .ask { grid-area: 1 / 1; } .order, .type-card { display: contents; & > * { grid-column: 2; } }
+  .order { & > .order-pic { grid-area: 2 / 1; width: 66px; } & > .mean { grid-area: 3 / 1; } & > .mid-say { grid-area: 4 / 1; } & > .line { grid-area: 1 / 2; min-height: 46px; font-size: 24px; } & > .words { grid-area: 2 / 2 / 4 / 3; gap: 8px; } & > .note { grid-area: 4 / 2; } } .word-button { min-height: 50px; min-width: 52px; font-size: 23px; padding: 2px 13px; }
+  .type-card > .order-pic { grid-area: 2 / 1 / 6 / 2; width: min(180px, calc(var(--free) - 70px)); } .type-card > .pair { grid-area: 1 / 2; } .type-card input { min-height: 56px; }
+  .card:has(> .safe > .scene) { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } .safe { display: contents; & > ul { grid-column: 2; width: 100%; } & > .scene { grid-area: 2 / 1 / 4 / 2; width: min(100%, calc((var(--free) - 68px) * 1.6)); } }
+  .card:has(> .safe):not(:has(.scene)) { grid-template-rows: auto auto; & > .ask { grid-area: 1 / 1; } & .lines { grid-area: 2 / 1; } & .safe > ul:first-child { grid-area: 1 / 2 / 3 / 3; } }
+  .safe ul { gap: 4px; } .safe li { padding: 3px 12px; font-size: 18px; line-height: 1.25; gap: 8px; } .safe li .pic { width: 26px; }
+  .lesson .card .safe .lines li { padding: 0 8px 0 0; } .lesson .card .safe .lines a { grid-template-columns: 34px 1fr auto; gap: 6px; min-height: 58px; padding: 3px 0 3px 8px; } .lesson .card .safe .lines b { font-size: 28px; } .lesson .card .safe .lines .call { width: 74px; min-height: 52px; gap: 0; padding: 2px; }
+  .card:has(> .program) { grid-template-columns: minmax(214px, auto) minmax(0, 1fr); & > .ask { grid-area: 1 / 2; } & > .program, & .play { display: contents; } & .board { --cell: calc((var(--free) - 64px) / 4); grid-area: 1 / 1 / 5 / 2; } & .pad { grid-area: 2 / 2; display: flex; gap: 10px; } & .pad button { width: 56px; height: 48px; padding: 9px 13px; } & .steps { grid-area: 3 / 2; min-height: 50px; padding: 0; } & .run-row { grid-area: 4 / 2 / 6 / 3; } & > .note { grid-area: 5 / 1; width: 0; min-width: 100%; min-height: 44px; font-size: 18px; line-height: 1.25; } }
+}
+/* With all the bars of a browser only about 290px are left. Then a card may scroll a little, but every answer is in sight. */
+@media (min-width: 560px) and (max-height: 339px) { .lesson main { padding-bottom: 0; } .arrows { padding-top: 0; } .arrow { min-height: 48px; } .answers { gap: 2px; } .answers .tile { border-bottom-width: 1px; } .say-card .note:empty { min-height: 0; }
+  .card:has(> .say-card) { row-gap: 0; } .how .pic { width: 24px; } .how .big-word { font-size: 19px; line-height: 1.2; } .say-card .mean { line-height: 1.1; } .card:has(> .say-card) .ask { min-height: 48px; } }

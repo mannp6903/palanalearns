@@ -30,6 +30,16 @@ test.describe('on a computer', () => {
 test('a phone on its side takes the small picture, because only that one is saved for later @online', async ({ page }) => {
   await page.setViewportSize({ width: 780, height: 360 }); await page.goto('stage/2/'); await expect.poll(() => page.locator('.place-top img').evaluate((i: HTMLImageElement) => i.currentSrc)).toContain('place-lake-phone.webp');
 });
+test('in a low window the picture is low too, so the lessons can be seen @online', async ({ page }) => {
+  await pretendVoices(page); await remember(page, 'mor', child);
+  for (const [width, height] of [[740, 360], [1280, 600], [1093, 520]] as const) { await page.setViewportSize({ width, height });
+    for (const n of STAGES) { await page.goto(`stage/${n}/`); const first = (await page.locator('.path a:visible').first().boundingBox())!; expect(first.y + 40, `Stage ${n} at ${width}x${height}`).toBeLessThanOrEqual(height); } }
+});
+test('the wide picture is not saved and does not come: the small one takes its place, and without both there is no broken picture @online', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 }); await page.route('**/place-*-wide.webp', (r) => r.abort()); await page.goto('stage/1/'); const img = page.locator('.place-top img');
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => [i.naturalWidth, i.currentSrc.replace(/.*\//, '')])).toEqual([960, 'place-school-phone.webp']);
+  await page.route('**/place-*.webp', (r) => r.abort()); await page.goto('stage/2/'); await expect(img).toBeHidden();
+});
 test('without the picture there are still sky, grass and the name @online', async ({ page }) => {
   await page.route('**/village/**', (r) => r.abort()); await page.goto('stage/2/'); await expect(page.locator('h1')).toBeVisible();
   expect(await page.locator('.place-top').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('linear-gradient'); await expect(page.locator('.path a').first()).toBeVisible();

@@ -17,6 +17,11 @@ const { lang, all = false, only } = Astro.props;
   .what { font-size: 18px; line-height: 1.35; font-weight: 600; } .what b { display: block; font-size: 32px; line-height: 1.15; font-weight: 800; }
   .call { display: grid; justify-items: center; align-content: center; gap: 2px; width: 76px; min-height: 76px; border-radius: 18px; background: var(--field); color: var(--white); font-size: 18px; line-height: 1.2; font-weight: 700; padding: 6px 2px; text-align: center; }
   .call :global(.pic) { width: 32px; }
+  /* A very narrow window, such as a phone with the page zoomed to 150% or 200%: the call button stands under the number, so nothing is cut off */
+  @media (max-width: 330px) {
+    .lines li { flex-wrap: wrap; justify-content: center; padding: 0 8px 10px; } .lines a { flex: 1 0 100%; grid-template-columns: 34px minmax(0, 1fr); gap: 8px; padding: 10px 0 0; }
+    .lines .call { grid-column: 1 / -1; width: 100%; min-height: 60px; }
+  }
   /* The Help page from a tablet on: one tall card for each number, side by side */
   @media (min-width: 700px) {
     :global(.helping) .lines { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } :global(.helping) .lines li { flex-direction: column; padding: 0 0 16px; gap: 10px; }

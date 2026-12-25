@@ -69,7 +69,8 @@ A computer cannot check these. Please write yes or no.
 | **Tap the school on Home.** Does the village turn softly into the picture of the school? Do the same in Explore: does the tapped picture fly to the next page? On an older phone the page just opens, and that is fine | |
 | **Does it feel quick on a cheap phone?** Tap from page to page for a minute. If it is slower than before, please tell Claude | |
 | **On a tablet and a computer:** open a lesson, a stage, "My own story" and Help. Is everything big and easy to find? | |
-| **Turn a phone on its side in a lesson.** Is the button for the next card in sight? | |
+| **Turn a phone on its side in a lesson.** Do the question, all answers and the button for the next card fit on the screen? | |
+| **Big letters:** in the phone's settings make the text as big as it goes, then open a lesson and Help. Is any word cut off? (Claude could only try a zoomed page, not this setting) | |
 | Does the phone get warm, or does the battery drop fast, with the 3D village open for 5 minutes? | |
 | **Kakko song:** play it to the very end. Does the player go away and show "Well done", with no suggested videos? Tap the video title and the YouTube logo: do you stay on our page? | |
 | **Matra videos and Sameer's playlist:** the same with number 1 and number 9. Does the next video stay off? | |

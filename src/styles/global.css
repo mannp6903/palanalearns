@@ -138,7 +138,6 @@ dialog > [data-face] img { display: block; width: 100%; height: 100%; }
 /* One page melts into the next in a quarter of a second. The top buttons stay where they are, the tapped picture flies to its place
    (src/client/move.ts), and the village on Home becomes the picture on top of the stage page. An older browser just opens the page. */
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
   .top { view-transition-name: top; } .flies { view-transition-name: chosen; } .home .hero, .place-top { view-transition-name: place; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: .25s; }
   ::view-transition-group(*) { animation-timing-function: cubic-bezier(.3, .7, .2, 1); }

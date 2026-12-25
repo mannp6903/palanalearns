@@ -26,6 +26,8 @@ const rules = [
     <meta charset="utf-8" />
     <meta http-equiv="Content-Security-Policy" content={rules} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Switches the soft change between pages on. It stands before all style files: when another one comes first, the browser gives up the change. */}
+    <style is:inline>@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}</style>
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#8DCEF1" />
     {MODE === 'test' && <meta name="robots" content="noindex, nofollow" />}

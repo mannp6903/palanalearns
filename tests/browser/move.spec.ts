@@ -1,7 +1,7 @@
 // Pages change softly: the browser melts one page into the next, and the tapped picture flies to its place (src/client/move.ts, src/styles/global.css).
-import { expect, test, type Page } from '@playwright/test';
 import { pretendVoices, remember } from './helpers.ts';
 import { PAGES } from './pages.ts';
+import { expect, keepAll, test, type Page } from './test.ts';
 
 const child = { start: 'ga', done: ['ga', 'ma'], traces: {} };
 type Seen = { names: string[]; moved: boolean; ready: string };
@@ -31,9 +31,10 @@ test('from Home the village becomes the picture on top of the stage page @online
   expect(count(await noted(page, 'left'), 'place')).toBe(1); expect(count(await noted(page, 'came'), 'place')).toBe(1);
 });
 
-test('no page uses a name twice, or the browser would not move at all @online', async ({ page }) => {
+for (const part of [0, 1, 2, 3]) test(`no page uses a name twice, or the browser would not move at all (${part + 1} of 4) @online`, async ({ page }) => {
+  test.setTimeout(60_000);
   for (const width of [360, 1366]) { await page.setViewportSize({ width, height: 768 });
-    for (const p of PAGES) { await page.goto(p); const { names } = await noted(page, 'came'); expect(new Set(names).size, `${p} at ${width}: ${names}`).toBe(names.length); } }
+    for (const p of PAGES.filter((_, i) => i % 4 === part)) { await page.goto(p); const { names } = await noted(page, 'came'); expect(new Set(names).size, `${p} at ${width}: ${names}`).toBe(names.length); } }
 });
 
 test('Back: the page is complete and can be tapped again @online', async ({ page }) => {
@@ -51,6 +52,20 @@ test('an impatient child who taps again and again opens the page once, and can t
 test('a page that does not come: after 3 seconds the same button works again @online', async ({ page }) => {
   let asked = 0; await page.goto('explore/'); await page.route('**/explore/stories/', async (r) => { asked++; if (asked > 1) await r.continue(); });
   await page.locator('a.tile-main[href$="explore/stories/"]').evaluate((a: HTMLElement) => { for (const ms of [0, 3200]) setTimeout(() => a.click(), ms); }); await page.waitForURL(/stories\/$/); expect(asked).toBe(2);
+});
+
+// Saved pages come so quickly that one style file can be there before the others. Every change must still be soft, and never report a mistake.
+test.describe('on a phone that saved our pages', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('every page change is soft, with and without internet', async ({ page, context }) => {
+    test.setTimeout(90_000); const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message)); await keepAll(context, 'http://localhost:4322/');
+    await page.goto('./');
+    for (const off of [false, true]) { await context.setOffline(off);
+      for (const [tap, to] of [['a[href$="/explore/"]', /explore\/$/], ['a.tile-main[href$="explore/stories/"]', /stories\/$/], ['.top-item[href="/"]', /4322\/$/], ['[data-main]', /lesson/], ['.top-item[href="/"]', /4322\/$/]] as const) {
+        await page.locator(tap).first().click(); await page.waitForURL(to); await expect.poll(async () => (await noted(page, 'came')).ready, { message: `to ${to}` }).toBe('yes');
+      } }
+    expect(errors).toEqual([]);
+  });
 });
 
 test('with "reduce motion" pages open without any movement @online', async ({ page }) => {

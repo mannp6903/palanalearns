@@ -1,14 +1,6 @@
-/* The lessons where there is more room than on a phone that stands upright. The phone's own styles are in lesson.css. */
+/* The lessons where there is more room than on a phone that stands upright. The phone's own styles are in lesson.css,
+   those of a phone on its side in lesson-low.css. */
 @media (max-width: 699px) { .lesson .land { display: none; } }
-
-/* ---- A phone that lies on its side: thin rows above and below, the card scrolls between them */
-@media (min-width: 560px) and (max-height: 500px) {
-  .lesson .land { display: none; }
-  .lesson .top { padding-block: 2px 0; } .lesson .top-item { min-height: 48px; flex-direction: row; gap: 10px; } .lesson .top .mini { right: -8px; }
-  .lesson .brand { top: 2px; min-height: 48px; }
-  .arrows { padding-top: 2px; } .arrow { width: auto; min-width: 124px; min-height: 52px; flex-direction: row; gap: 8px; } .arrow .pic { width: 30px; }
-  .lesson main { padding-bottom: 6px; }
-}
 
 /* ---- Tablet, upright: the same card, bigger. --free is what the question and the arrows leave of the height. */
 @media (min-width: 700px) and (min-height: 540px) {

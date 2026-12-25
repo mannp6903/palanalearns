@@ -5,6 +5,10 @@ import { drawGlyph, drawTraced, FONT } from './paper.ts';
 import { sayKeys, text } from './sound.ts';
 import { startMadeIt } from './made-it.ts';
 
+// The wide picture of the place is saved only after it was seen once. Without it the small one, which every phone saves, takes its place. Without both there are still sky and grass.
+const place = document.querySelector<HTMLImageElement>('.place-top img'), noPlace = () => { const wide = place!.parentElement!.querySelector('source'); if (wide) wide.remove(); else place!.hidden = true; };
+place?.addEventListener('error', noPlace); if (place?.complete && !place.naturalWidth) noPlace();
+
 const animal = lastAnimal();
 const child = load(animal);
 const next = nextFor(child);
