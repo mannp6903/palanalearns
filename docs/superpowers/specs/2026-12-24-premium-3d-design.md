@@ -36,6 +36,25 @@ The owner said yes on 24 December 2026 ("Yes", to "Shall I start part 2, the com
 
 What stays: the colours, the kite as the only loud thing, the phone's own Gujarati letters, big buttons with picture, word and speaker, no new Gujarati lines, no new package. Home stays under 200 KB, and all pages together under 3.4 MB on the phone.
 
+## Part 3: what the visitor sees
+The owner said yes on 25 December 2026 ("Start part 3", to "Shall I start part 3, the 3D models in the lessons and the 3D celebration after each stage?").
+
+- **A drawn picture comes to life.** On some lesson cards the picture of the thing (puppy, crocodile, ship, ball, duck, kite, drum, spinning top, rickshaw, rocket, elephant, cat, dog, lion) becomes a 3D model at the same place. The child turns it with a finger, also a little up and down, and it turns on softly. It shows once by itself that it can be turned, with two small arrows on the ground. The arrows go when the child has turned it.
+- **A tap still does what it did:** the word is spoken. The model also does its own thing: the puppy wags its tail, the crocodile opens its mouth, the top spins, the rocket lifts off and lands.
+- **Models that explain something** stand in the pictures of Stages 4 to 8: things float and sink in a bowl of water, a finger moves the sun and the shadow grows and shrinks, a folded paper bridge carries coins, a computer and a robot to look at from all sides, a signpost with many ways. Never before the child has made a guess, so they give no answer away.
+- **A celebration at the end of each stage,** on a page of its own with one button to go on. The camera comes from the place of that stage, the kite makes a loop and climbs, flowers rain, the child's own animal jumps, and the cloud over the next place goes away. From Stage 4 on, the thing of that stage stands beside the animal (boat, computer, spinning top, robot, rocket). It plays once, then all is calm. No points, no numbers, no "do it again". The stage page keeps a button to show it to somebody at home.
+- **On a weak phone** the drawn picture stays on the card, and the celebration is the still village with the drawn kite rising and flowers falling. With "reduce motion" nothing moves.
+- **Stages 4 to 8 get their own place too:** laboratory, computer house, workshop, robot house and the globe, drawn with Blender and lit by the same sun as the village.
+
+What stays: words, speakers, swiping and order of the cards. No new Gujarati line. No new package. A model is loaded only on a strong phone, after the page is ready, and only for the card that needs it. A swipe on the model turns it; a swipe beside it changes the card.
+
+### Limits of part 3
+| | |
+|---|---|
+| One model | under 8,000 triangles and under 200 KB |
+| The celebration on a phone | under 25,000 triangles, model included |
+| Saved on the phone | models only after they were seen once, like the village |
+
 ## Goals and limits
 | | Phone | Computer |
 |---|---|---|
