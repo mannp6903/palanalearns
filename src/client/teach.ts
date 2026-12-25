@@ -6,6 +6,7 @@ import { finish, lastAnimal, load, save, type Learned } from './store.ts';
 import { read, say, sayKeys, text } from './sound.ts';
 import { drawStrokes } from './paper.ts';
 import { maybeRest } from './day.ts';
+import { partyTime } from './party-time.ts';
 
 const EACH = 3, TESTS = 5, MOST = 40;
 const animal = lastAnimal();
@@ -95,7 +96,7 @@ all('[data-thing]').forEach((b) => { b.onclick = () => {
 $('[data-begin]').onclick = () => { learned = { pair: [picked[0], picked[1]], seen: [] }; begin(false); };
 $('[data-more]').onclick = () => begin(true);
 $('[data-new]').onclick = () => { screen('pick'); sayKeys('teach.pick'); };
-$('[data-told]').onclick = () => { finish(animal, 'teach'); $('[data-last-note]').textContent = text('yes.1'); sayKeys('yes.1'); maybeRest(15); };
+$('[data-told]').onclick = () => { finish(animal, 'teach'); $('[data-last-note]').textContent = text('yes.1'); sayKeys('yes.1'); maybeRest(15); partyTime(); };
 addEventListener('resize', () => { if (paper.clientWidth) size(); });
 // A phone that has already learned goes straight to the test, so the child can show it at home.
 if (good) begin(true);

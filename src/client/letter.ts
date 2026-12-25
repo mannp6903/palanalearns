@@ -3,6 +3,7 @@ import { $, all, choose } from './choose.ts';
 import { finish, lastAnimal, load, save } from './store.ts';
 import { sayKeys, text } from './sound.ts';
 import { maybeRest } from './day.ts';
+import { partyTime } from './party-time.ts';
 
 const animal = lastAnimal();
 const box = $<HTMLTextAreaElement>('[data-text]');
@@ -26,4 +27,4 @@ for (const b of all('[data-idea]')) b.onclick = () => {
   box.value = `${start}${start ? '\n' : ''}${text(b.dataset.idea!)} `;
   box.focus(); box.setSelectionRange(box.value.length, box.value.length); box.oninput!(new Event('input') as InputEvent);
 };
-$('[data-read-it]').onclick = () => { finish(animal, 'letter'); $('[data-note]').textContent = text('yes.1'); sayKeys('yes.1'); maybeRest(15); };
+$('[data-read-it]').onclick = () => { finish(animal, 'letter'); $('[data-note]').textContent = text('yes.1'); sayKeys('yes.1'); maybeRest(15); partyTime(); };

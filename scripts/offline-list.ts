@@ -24,7 +24,7 @@ export function groupOf(file: string, size: number): keyof SavedList | null {
   return size > BIG || file.startsWith('models/') ? 'use' : 'shared';
 }
 /** What a child needs first comes first: Home, the animals, Help, the page for "no internet", then the lessons in their order. */
-const FIRST = ['', 'animals/', 'help/', 'offline/', ...ALL_LESSONS.map((id) => `lesson/${id}/`), 'road/', 'stage/', 'make/', 'love/', 'school/', 'explore/', 'parents/'];
+const FIRST = ['', 'animals/', 'help/', 'offline/', ...ALL_LESSONS.map((id) => `lesson/${id}/`), 'party/', 'road/', 'stage/', 'make/', 'love/', 'school/', 'explore/', 'parents/'];
 export function placeInLine(path: string): number {
   const p = path.replace(/^en\//, ''), exact = FIRST.indexOf(p);
   if (exact >= 0) return exact;

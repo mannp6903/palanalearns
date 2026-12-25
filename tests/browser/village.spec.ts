@@ -1,4 +1,5 @@
 // The 3D village on Home (SPEC section 18). Here the computer draws 3D. Everywhere else in the tests 3D is off.
+import { readdirSync, statSync } from 'node:fs';
 import { expect, test, type Page } from './test.ts';
 import { problemsOn } from './controls.ts';
 import { CHIP, DRAW_3D, goodChip, pretendVoices, remember } from './helpers.ts';
@@ -7,8 +8,11 @@ import { CHIP, DRAW_3D, goodChip, pretendVoices, remember } from './helpers.ts';
 test.describe.configure({ mode: 'default' });
 test.use({ launchOptions: { args: DRAW_3D } });
 const child = { start: 'ga', done: ['ga', 'ma'], traces: {} };
+/** Three.js, found by its size: the builder gives the file another name whenever the code is divided in another way. */
+const DIR = 'site-for-tests/_astro/', BIG = readdirSync(DIR).filter((f) => f.endsWith('.js') && statSync(DIR + f).size > 300_000);
+if (BIG.length !== 1) throw new Error(`Three.js must be one file of its own, found: ${BIG.join(', ') || 'none'}`);
 /** Everything that belongs to 3D: its code, its models and its pictures. The still picture is for everybody. */
-const files = (page: Page) => { const seen: string[] = []; page.on('request', (r) => { if (/\/(village|glb)\.[^/]*\.js$|\/village\/(?!still-)/.test(r.url())) seen.push(r.url()); }); return seen; };
+const files = (page: Page) => { const seen: string[] = []; page.on('request', (r) => { if (BIG.some((f) => r.url().endsWith(f)) || /\/(village|model)\.[^/]*\.js$|\/village\/(?!still-)/.test(r.url())) seen.push(r.url()); }); return seen; };
 const in3d = /in-3d/, map = (page: Page) => page.locator('[data-map]'), still = (page: Page) => page.locator('.still img');
 /** The still picture is really there, not only its place. */
 const stillShows = async (page: Page) => { await expect(still(page)).toBeVisible(); expect(await still(page).evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(500); };
@@ -43,7 +47,7 @@ test('3D: tapping while it loads never starts two villages, and none is left run
   await page.addInitScript(() => { const w = window as unknown as { drawn: number }; w.drawn = 0; const p = WebGL2RenderingContext.prototype, one = p.drawElements, two = p.drawArrays; p.drawElements = function (...a) { w.drawn++; return one.apply(this, a); }; p.drawArrays = function (...a) { w.drawn++; return two.apply(this, a); }; });
   // The big 3D file comes slowly, as in a village with a weak signal. It arrives after the second tap, however slow this computer is.
   let tapped = () => {}; const twoTaps = new Promise<void>((ok) => { tapped = ok; }); let held = 0;
-  await page.route(/\/(village|glb)\.[^/]*\.js$/, async (r) => { const res = await r.fetch(); if ((await res.body()).length > 100_000) { held++; await twoTaps; } await r.fulfill({ response: res }); });
+  await page.route((u) => BIG.some((f) => u.pathname.endsWith(f)), async (r) => { const res = await r.fetch(); held++; await twoTaps; await r.fulfill({ response: res }); });
   await remember(page, 'mor', child); await page.goto('./?3d=keep'); await page.locator('[data-to-3d]').click(); await page.locator('[data-to-3d]').click();
   await expect.poll(() => held).toBe(1); await expect(page.locator('[data-map]')).not.toHaveClass(in3d); tapped();
   await expect(page.locator('[data-map]')).toHaveClass(in3d); await page.waitForTimeout(500); await expect(page.locator('[data-village]')).toHaveCount(1);

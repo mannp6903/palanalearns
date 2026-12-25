@@ -158,7 +158,8 @@ test('projects without a phone: four steps, and "I made it"', async ({ page }) =
 });
 test('when everything is done, Home still has something to make', async ({ page }) => {
   const all = [...ALL_LESSONS, 'hand', 'school', 'made', 'kite', 'story', 'talk', 'experiment', 'letter', 'game', 'teach', 'plan'];
-  await remember(page, 'mor', big(all)); await page.goto('./'); await expect(page.locator('[data-main]')).toHaveAttribute('href', '/love/'); await expect(page.locator('.place.now')).toHaveCount(0); await expect(page.locator('.place-cloud:visible')).toHaveCount(0);
+  await remember(page, 'mor', big(all)); await page.goto('./'); await expect(page.locator('[data-main]')).toHaveAttribute('href', '/party/'); // the last celebration comes first
+  await page.goto('party/'); await expect(page.locator('[data-on]')).toHaveAttribute('href', '/love/'); await page.goto('./'); await expect(page.locator('[data-main]')).toHaveAttribute('href', '/love/'); await expect(page.locator('.place.now')).toHaveCount(0); await expect(page.locator('.place-cloud:visible')).toHaveCount(0);
 });
 
 for (const lang of ['', 'en/']) {

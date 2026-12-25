@@ -8,6 +8,9 @@ import {
 import { CAST, drawnAs, here, planted, pond, spool } from './cast.ts';
 import { read, type Parts } from './glb.ts';
 import { flight as flightOf, REST, stepKite, stepTail, stringBend, stringOf, tailWind, type Kite } from './kite.ts';
+import { LIT_F, LIT_V, SUN, SUNLIGHT } from './light.ts';
+import { move, type Body } from './moves.ts';
+import { flowers, LOW, momentAt, near, STAR, type Party } from './party.ts';
 import { arrive, project, VIEWS, type MapPlace, type Point, type Shape } from './view.ts';
 
 ColorManagement.enabled = false; // our colours are colours of the screen already (glb.ts), so nothing is changed on the way
@@ -26,7 +29,7 @@ export interface Village {
   /** Places the child has not reached yet: a cloud lies over them. */ far(places: readonly MapPlace[]): void;
   stop(): void;
 }
-export interface Wish { shape: Shape; /** A computer: fuller trees and grass. */ rich: boolean; /** Name of the child's animal, or null for a new child. */ animal: string | null; /** How far the child has come, 0 to 1: the kite flies a little higher. */ up?: number; /** Address of public/village/ */ from: string; /** Without kite and child: for the still pictures (scripts/stills.ts). */ bare?: boolean; /** Another camera, for the pictures of the places. */ camera?: { fov: number; eye: Point; look: Point } }
+export interface Wish { shape: Shape; /** A computer: fuller trees and grass. */ rich: boolean; /** Name of the child's animal, or null for a new child. */ animal: string | null; /** How far the child has come, 0 to 1: the kite flies a little higher. */ up?: number; /** Address of public/village/ */ from: string; /** Without kite and child: for the still pictures (scripts/stills.ts). */ bare?: boolean; /** Another camera, for the pictures of the places. */ camera?: { fov: number; eye: Point; look: Point }; /** The celebration at the end of a stage. */ party?: Party }
 
 const HAZE = '.80, .91, .95';
 const FOG = `uniform float haze; varying float deep; vec3 far(vec3 c) { return mix(c, vec3(${HAZE}), clamp((deep - 46.) * .0125, 0., .55) * haze); }`;
@@ -103,10 +106,10 @@ async function picture(address: string): Promise<Texture> {
   const t = new Texture(i); t.flipY = false; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true; return t;
 }
 
-export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up = 0.5, from, bare = false, camera }: Wish): Promise<Village> {
-  const [still, things, more, figure, land, walls] = await Promise.all([
+export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up = 0.5, from, bare = false, camera, party }: Wish): Promise<Village> {
+  const [still, things, more, figure, land, walls, star] = await Promise.all([
     get(`${from}${shape}.glb`), get(`${from}things.glb`), rich ? get(`${from}more.glb`) : null, animal ? get(`${from}animal-${animal}.glb`) : null,
-    picture(`${from}ground-${shape}.webp`), picture(`${from}town-${shape}.webp`),
+    picture(`${from}ground-${shape}.webp`), picture(`${from}town-${shape}.webp`), party?.star ? get(`${party.models}${party.star}.glb`) : null,
   ]);
   let paper: WebGLRenderer; try { paper = new WebGLRenderer({ canvas, antialias: true, alpha: false }); } catch { throw Object.assign(new Error('This phone cannot draw in 3D'), { name: 'No3D' }); }
   paper.outputColorSpace = LinearSRGBColorSpace; land.anisotropy = walls.anisotropy = Math.min(4, paper.capabilities.getMaxAnisotropy());
@@ -178,19 +181,31 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
     return { mesh, lay };
   };
   const string = line(26, '.078, .153, .29'), cord = line(9, '.078, .153, .29'), bows = [2, 3, 5, 6, 8, 4].map((_, i) => add(things.meshes[i % 2 ? 'bow2' : 'bow1']!, sail.material));
-  let kite: Kite = { ...REST }, hand: { x: number; y: number } | null = null, tail = Array.from({ length: 8 }, (_, i) => ({ x: 0, y: -span * 0.62 - piece * (i + 1) }));
+  const start = party?.from ? LOW.place : LOW.near; let kite: Kite = { ...REST, y: party ? start : 0 }, hand: { x: number; y: number } | null = null, tail = Array.from({ length: 8 }, (_, i) => ({ x: 0, y: -span * 0.62 - piece * (i + 1) }));
+
+  // ---- The celebration at the end of a stage (party.ts): flowers rain, and the thing of Stages 4 to 8 stands beside the animal
+  let trick = (_t: number, _since: number) => {};
+  if (party) { const f = flowers(shape, spots.child, rich ? 150 : star ? 45 : 60, time); add(f.shape, f.colour); }
+  if (star) {
+    const { at, turn, size } = STAR[shape], g = stand(at, turn, size), all = new Group(), parts: Body = {}, lit = new ShaderMaterial({ uniforms: { sun: { value: SUN }, sunlight: { value: SUNLIGHT } }, vertexShader: LIT_V, fragmentShader: LIT_F, side: 2 }); g.add(all); under(1.1, 0.75, g);
+    for (const [part, shapeOf] of Object.entries(star.meshes)) { parts[part] = add(shapeOf, lit, all); parts[part].position.set(...star.at[part]!); }
+    trick = (t, since) => { all.position.set(0, 0, 0); all.rotation.set(0, Math.sin(t * 0.7) * 0.25, 0); move(party!.star!, parts, t, since, all); if (parts.top) { parts.top.rotation.y = -t * 9; all.rotation.set(Math.cos(t * 1.7) * 0.07, 0, Math.sin(t * 1.7) * 0.07); } };
+  }
+
+  // The bus is on its way then: it would stand before the camera. A phone also leaves out the hens (the words lie over them), the ducks and the small people, so it stays under 25,000 triangles.
+  if (star) for (const o of [bus, ...(rich ? [] : [...hens.map((x) => x.h.parent!), ...people.map((x) => x.p.parent!), ...ducks.map((x) => x.g)])]) o.visible = false;
 
   if (bare) for (const o of [child, paperKite, ...bows, string.mesh, cord.mesh]) o.visible = false;
 
   // ---- The camera
   const eyeAt = new Vector3(...(camera ?? view).eye), lookAt = new Vector3(...(camera ?? view).look), nowEye = eyeAt.clone(), nowLook = lookAt.clone(), goEye = new Vector3(), goLook = new Vector3();
   let mouse = { x: 0, y: 0 }, lean = { x: 0, y: 0 }, fly = 0, flying = false, there: (() => void) | undefined, w = 1, h = 1, last = 0, seconds = 0;
-  const FLIGHT = 0.7;
+  const FLIGHT = 0.7, begin = party && (party.from ? arrive(shape, party.from) : near(shape, innerHeight > innerWidth)), beginEye = new Vector3(...(begin?.eye ?? [0, 0, 0])), beginLook = new Vector3(...(begin?.look ?? [0, 0, 0]));
 
   const village: Village = {
     triangles: 0,
     draw(now) {
-      const dt = last ? Math.min((now - last) / 1000, 0.12) : 0; last = now; seconds += dt; const t = (time.value = seconds);
+      const dt = last ? Math.min((now - last) / 1000, 0.12) : 0; last = now; seconds += dt; const t = (time.value = seconds), feast = party && momentAt(t, room.side, start); if (feast) { hand = feast.hand; trick(t, feast.show); }
       drive(t, dt);
       looks = Math.max(0, looks - dt); nod.position.set(0.86, 1.2, 0); nod.rotation.set(0, Math.sin(t * 0.4) * 0.25, looks ? 0.35 * Math.sin(Math.min(1, looks) * Math.PI * 0.5) : -0.18 + Math.sin(t * 0.8) * 0.12);
       for (const { g, start, dive } of ducks) {
@@ -205,20 +220,21 @@ export async function load(canvas: HTMLCanvasElement, { shape, rich, animal, up 
       for (let i = 0; i < cast.birds; i++) { const lag = Math.abs(i - 2) * 1.1; flock.put(i, -side + f * side * 2 - lag * 1.2, (shape === 'tall' ? 12.4 : 11) + f * 3 + Math.sin(t * 0.9 + i) * 0.35 + (i % 2) * 0.6, -16 + (i - 2) * 0.9, 1.25, 0.25, i); }
       flock.mesh.visible = f < 1.15;
       white.forEach(({ at: [x, y, z], size }, i) => { const reach = Math.abs(z) * 0.5 + (shape === 'tall' ? 12 : 44); clouds.put(i, ((x + reach + t * 0.16 * (1 + i * 0.2)) % (reach * 2)) - reach, y, z, size); });
-      over.forEach((p, i) => { cover[i] += ((covered.includes(p) ? 1 : 0) - cover[i]!) * Math.min(1, dt * 3 || 1); const [x, , z] = spots[p], g = grow[p]; clouds.put(white.length + i, x + Math.sin(t * 0.35 + i * 2) * 0.25, 2.7 * g + Math.sin(t * 0.5 + i) * 0.12, z - 1.2 * g, cover[i]! * 1.36 * g + 0.0001); });
+      over.forEach((p, i) => { cover[i] += ((covered.includes(p) || (p === party?.opens && !feast!.open) ? 1 : 0) - cover[i]!) * Math.min(1, dt * 3 || 1); const [x, , z] = spots[p], g = grow[p]; clouds.put(white.length + i, x + Math.sin(t * 0.35 + i * 2) * 0.25, 2.7 * g + Math.sin(t * 0.5 + i) * 0.12, z - 1.2 * g, cover[i]! * 1.36 * g + 0.0001); });
 
-      kite = stepKite(kite, dt, t, hand, room); const kx = px + kite.x, ky = py + kite.y;
-      paperKite.position.set(kx, ky, pz); paperKite.rotation.set(-0.12 + kite.vy * 0.02, kite.vx * 0.035 + Math.sin(t * 0.9) * 0.1, kite.roll);
-      const sin = Math.sin(kite.roll), cos = Math.cos(kite.roll), low = { x: kite.x + sin * span * 0.62, y: kite.y - cos * span * 0.62 };
+      kite = stepKite(kite, dt, t, hand, room); const roll = kite.roll + (feast?.spin ?? 0); const kx = px + kite.x, ky = py + kite.y;
+      paperKite.position.set(kx, ky, pz); paperKite.rotation.set(-0.12 + kite.vy * 0.02, kite.vx * 0.035 + Math.sin(t * 0.9) * 0.1, roll);
+      const sin = Math.sin(roll), cos = Math.cos(roll), low = { x: kite.x + sin * span * 0.62, y: kite.y - cos * span * 0.62 };
       tail = stepTail(tail, low, piece, dt || 0.12, t, tailWind(kite.x, room), room); cord.lay([low, ...tail].map((p) => ({ x: px + p.x, y: py + p.y, z: pz })), 1.1 / (metre * h));
       bows.forEach((b, i) => { const p = tail[i + 1]!, q = tail[i + 2] ?? p, o = tail[i]!; b.position.set(px + p.x, py + p.y, pz + 0.05); b.rotation.set(0, Math.sin(t * 2 + i) * 0.5, Math.atan2(q.x - o.x, -(q.y - o.y))); b.scale.setScalar(span * 0.13 * (i % 2 ? 0.85 : 1)); });
-      hop = Math.max(0, hop - dt); const held = hand ? 1 : 0, jump = hop ? Math.abs(Math.sin(hop * 9)) * 0.45 * hop : 0;
+      hop = Math.max(0, hop - dt); const held = hand ? 1 : 0, jump = feast?.hop || (hop ? Math.abs(Math.sin(hop * 9)) * 0.45 * hop : 0);
       child.position.y = jump; child.rotation.set(0, Math.sin(t * 0.8) * 0.06 + kite.x * 0.05, Math.sin(t * 1.6) * 0.02 - kite.x * 0.012 * (1 + held)); reel.rotation.x -= dt * (kite.vy * 1.4 + (hand ? 2 : 0));
       const [hx, hy, hz] = hold.string;
       string.lay(stringOf([hx, hy + jump, hz], [kx + sin * span * 0.4, ky - cos * span * 0.4, pz - 0.25], stringBend(kite.x, t)).map(([x, y, z]) => ({ x, y, z })), 1.0 / (metre * h));
 
       lean.x += (mouse.x - lean.x) * Math.min(1, dt * 3); lean.y += (mouse.y - lean.y) * Math.min(1, dt * 3);
       nowEye.copy(eyeAt); nowEye.x += lean.x * 0.55; nowEye.y -= lean.y * 0.3; nowLook.copy(lookAt);
+      if (feast && feast.back < 1) { nowEye.lerpVectors(beginEye, nowEye, feast.back); nowLook.lerpVectors(beginLook, nowLook, feast.back); }
       if (flying) { fly = Math.min(1, fly + dt / FLIGHT); const q = smooth(fly); nowEye.lerp(goEye, q); nowLook.lerp(goLook, q); }
       eye.position.copy(nowEye); eye.lookAt(nowLook); paper.render(scene, eye); village.triangles = paper.info.render.triangles;
       if (flying && fly >= 1) { there?.(); there = undefined; }

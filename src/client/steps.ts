@@ -1,5 +1,5 @@
 // Turns a step on the path into one of our own addresses.
-import { nextStep, partyFor, type Child } from '../lib/path.ts';
+import { finishedStages, nextStep, partyFor, type Child } from '../lib/path.ts';
 
 const { base, lang, has } = document.documentElement.dataset;
 const root = base! + (lang === 'en' ? 'en/' : '');
@@ -11,6 +11,8 @@ const here = (has ?? '').split(' ');
 export const stepFor = (child: Child) => nextStep(child, here);
 /** The stage that this child has just finished and not celebrated yet. */
 export const owed = (child: Child) => partyFor(child, here);
+/** What counts as celebrated from now on: every finished stage, also the ones below the highest. */
+export const celebrated = (child: Child) => [...new Set([...(child.party ?? []), ...finishedStages(child, here)])].sort((a, b) => a - b);
 /** Where the big button leads: first the celebration, if one is owed, then the next step. */
 export const nextFor = (child: Child) => (owed(child) === null ? stepFor(child) : 'party');
 export const home = root;

@@ -1,7 +1,7 @@
 import { easierFor, height } from '../lib/path.ts';
 import { paintPlaces } from './places.ts';
 import { lastAnimal, load, mark, save, savedLang, today } from './store.ts';
-import { nextFor, stepAddress } from './steps.ts';
+import { nextFor, stepAddress, stepFor } from './steps.ts';
 import { line, say, sayKeys } from './sound.ts';
 
 const root = document.documentElement;
@@ -26,7 +26,7 @@ if (animal) {
   easier.querySelector('a')!.href = stepAddress(nextFor(easierFor(child)));
   easier.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) save(animal, (s) => { Object.assign(s, easierFor(s)); }); });
 
-  paintPlaces(child, step);
+  paintPlaces(child, stepFor(child)); // also when the kite leads to a celebration
 
   // Today: one thing to do away from the phone for each day of the week.
   $(`[data-day-line="${new Date().getDay() || 7}"]`).hidden = false;

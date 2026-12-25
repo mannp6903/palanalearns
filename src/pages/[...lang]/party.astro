@@ -1,0 +1,45 @@
+---
+// The celebration at the end of a stage (design of 24 December 2026, part 3): the kite climbs over the village, the child's animal jumps and flowers rain.
+// One page for all stages: the phone shows the right one (src/client/party.ts). It plays once. On phones that can do it, the village plays it in 3D.
+import Page from '../../layouts/Page.astro';
+import '../../styles/home.css';
+import '../../styles/party.css';
+import Kite from '../../components/Kite.astro';
+import Pic from '../../components/Pic.astro';
+import Say from '../../components/Say.astro';
+import { asset, bothLanguages, href, langOf, sounds, t } from '../../lib/site.ts';
+import { kite, spot } from '../../lib/spots.ts';
+import { STAGES } from '../../lib/path.ts';
+import { VIEWS } from '../../three/view.ts';
+import { STARS } from '../../lib/stars.ts';
+export const getStaticPaths = bothLanguages;
+const lang = langOf(Astro.params.lang);
+const child = spot((s) => VIEWS[s].spots.child), stages = Object.keys(STAGES);
+/** Falling flowers: where, when, how fast. Spread evenly. */
+const petals = Array.from({ length: 16 }, (_, i) => `--x:${Math.round(((i * 0.618) % 1) * 96) + 2}%;--late:${((i * 0.37) % 1 * 4 + 1).toFixed(2)}s;--long:${(2.6 + ((i * 0.53) % 1) * 1.6).toFixed(2)}s;--lean:${Math.round(((i * 0.71) % 1) * 720 - 360)}deg`);
+---
+<Page lang={lang} title="lesson.up" path="party/" plain class="home party">
+  <div class="hero" data-party data-file={asset('village/')} data-models={asset('models/')}>
+    <picture class="still">
+      <source media="(min-width: 700px)" srcset={asset('village/still-wide.webp')} width="2688" height="960" />
+      <source media="(min-width: 481px)" srcset={asset('village/still-tall.webp')} width="1416" height="1200" />
+      <img src={asset('village/still-phone.webp')} width="960" height="1200" alt="" fetchpriority="high" />
+    </picture>
+    <canvas class="scene" data-village hidden aria-hidden="true"></canvas>
+    {stages.filter((n) => STARS[n]).map((n) => <span class="party-star" data-stage={n} hidden style={child}><Pic name={STARS[n]!.pic} /></span>)}
+    <span class="flyer" data-face style={child}></span>
+    <div class="kite-place party-kite" data-kite style={kite}>
+      <svg class="kite-string" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M20 0Q50 52 34 100" fill="none" stroke="#14274A" stroke-width="2" vector-effect="non-scaling-stroke" /></svg>
+      <span class="kite-button"><span class="kite-turn"><Kite /></span></span>
+    </div>
+    <div class="petals" aria-hidden="true">{petals.map((style, i) => <svg viewBox="-12 -12 24 24" style={style} class={['gold', 'rose', 'white'][i % 3]}><path d="M0-11Q5-8 4-4 8-5 10-1 8 4 4 4 5 8 1 11-4 9-4 4-8 5-11 1-9-4-4-4-5-8 0-11z" /><circle r="3.6" /></svg>)}</div>
+  </div>
+  <section class="party-board" data-board data-auto={sounds(lang, 'lesson.up')} data-after={sounds(lang, 'made.show')}>
+    <div class="party-words"><h1>{t(lang, 'lesson.up')}</h1>
+      {stages.map((n) => <p class="party-stage" data-stage={n} data-name={sounds(lang, `stage${n}.title`)} hidden><Pic name="i-yes" /><span>{t(lang, `stage${n}.title`)}</span></p>)}
+      <p class="party-show">{t(lang, 'made.show')}</p></div>
+    <Say lang={lang} keys={['lesson.up', 'made.show']} />
+    <div class="pair"><a class="btn main" href={href(lang)} data-on data-read={sounds(lang, 'ui.next')}><Pic name="i-next" /><span>{t(lang, 'ui.next')}</span></a></div>
+  </section>
+  <script>import '../../client/party.ts';</script>
+</Page>

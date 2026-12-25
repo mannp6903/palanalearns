@@ -3,6 +3,7 @@ import { finish, lastAnimal, load, save, type Frame } from './store.ts';
 import { read, say, sayKeys, text } from './sound.ts';
 import { FONT } from './paper.ts';
 import { maybeRest } from './day.ts';
+import { partyTime } from './party-time.ts';
 
 const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const all = <T extends HTMLElement>(s: string, from: ParentNode = document) => [...from.querySelectorAll<T>(s)];
@@ -71,7 +72,7 @@ $('[data-on]').onclick = () => {
   poster().catch(() => {}); sayKeys('tale.tell');
 };
 $('[data-change]').onclick = () => { finished.hidden = true; build.hidden = false; go(0); };
-$('[data-told]').onclick = () => { finish(animal, 'story'); $('[data-note]').textContent = text('yes.1'); sayKeys('yes.1'); maybeRest(15); };
+$('[data-told]').onclick = () => { finish(animal, 'story'); $('[data-note]').textContent = text('yes.1'); sayKeys('yes.1'); maybeRest(15); partyTime(); };
 $('[data-keep]').onclick = () => $<HTMLCanvasElement>('[data-poster]').toBlob((b) => {
   if (!b) return;
   const a = document.createElement('a');

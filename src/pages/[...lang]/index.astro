@@ -17,7 +17,7 @@ const names = JSON.stringify(Object.fromEntries(ANIMALS.map((a) => [a, t(lang, `
 // What the kite shows for each step: the letter, or a picture.
 const sign = (id: string) => (ALL_LETTERS.includes(id) ? `letter.${id}` : id.startsWith('bara-') && id !== 'bara-all' ? `letter.k-${id.slice(5)}` : null);
 const made: Record<string, string> = { kite: 'i-star', made: 'i-pencil', hand: 'stop', story: 'i-story', talk: 'i-mouth', school: 'i-school',
-  experiment: 'rocketBalloon', letter: 'letter', game: 'gameBoard', teach: 'robot', plan: 'plan', love: 'i-make' };
+  experiment: 'rocketBalloon', letter: 'letter', game: 'gameBoard', teach: 'robot', plan: 'plan', love: 'i-make', party: 'gulab' };
 const faces = JSON.stringify({
   ...Object.fromEntries(lessonsShown.map(({ id }) => [id, sign(id) ? { l: t(lang, sign(id)!) } : { p: pictureUrl(lesson(id).pic) }])),
   ...Object.fromEntries(Object.entries(made).map(([id, pic]) => [id, { p: pictureUrl(pic) }])),

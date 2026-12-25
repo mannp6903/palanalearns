@@ -84,9 +84,9 @@ function end() {
 // The starting game: at most 6 cards. It stops at the first miss and starts teaching at once.
 function place(card: number) {
   const start = placeFor(card);
-  save(animal, (s) => { s.start = start; });
+  const child = save(animal, (s) => { s.start = start; });
   if (start === 'ga') { arrows.hidden = false; go(0, false); say([line('start.begin'), ...read(cards[0], 'auto')]); }
-  else location.replace(stepAddress(nextFor({ start, done: load(animal).done })));
+  else location.replace(stepAddress(nextFor(child)));
 }
 game.forEach((card, i) => {
   $('[data-show-me]', card).onclick = () => place(i + 1);

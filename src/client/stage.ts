@@ -1,5 +1,5 @@
 import { isOpen } from '../lib/path.ts';
-import { nextFor } from './steps.ts';
+import { stepFor } from './steps.ts';
 import { finish, lastAnimal, load } from './store.ts';
 import { drawGlyph, drawTraced, FONT } from './paper.ts';
 import { sayKeys, text } from './sound.ts';
@@ -11,7 +11,7 @@ place?.addEventListener('error', noPlace); if (place?.complete && !place.natural
 
 const animal = lastAnimal();
 const child = load(animal);
-const next = nextFor(child);
+const next = stepFor(child);
 const note = document.querySelector('[data-path-note]')!;
 const all = <T extends HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
 // The next step shines. When that step is somewhere else (the kite game, Stage 0), the first lesson here that the child can do shines instead.
@@ -34,6 +34,9 @@ const groups = all('[data-group]');
 const fold = (g: HTMLElement, open: boolean) => { g.querySelector<HTMLElement>('[data-path]')!.hidden = !open; g.querySelector('[data-fold]')?.setAttribute('aria-expanded', String(open)); };
 const here = groups.find((g) => g.querySelector('.now')) ?? [...groups].reverse().find((g) => g.querySelector('li:not(.shut)')) ?? groups[0];
 if (groups.length > 1) for (const g of groups) { fold(g, g === here); g.querySelector('[data-fold]')!.addEventListener('click', () => fold(g, !!g.querySelector<HTMLElement>('[data-path]')!.hidden)); }
+
+// A stage that was celebrated can be celebrated again (src/client/party.ts).
+const again = document.querySelector<HTMLElement>('[data-party-again]'); if (again && child.party?.includes(Number(again.dataset.partyAgain))) again.hidden = false;
 
 // Stage 0 and Stage 4: made with real hands, away from the phone.
 startMadeIt();

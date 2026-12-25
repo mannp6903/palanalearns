@@ -73,7 +73,7 @@ for (let part = 0; part < PARTS; part++) test(`every lesson can be finished and 
     if (n % PARTS !== part) continue;
     // A child who has done everything before this lesson.
     const steps = stepsFor('ga'), done = steps.slice(0, Math.max(0, steps.indexOf(id)));
-    await page.evaluate((d) => { localStorage.setItem('palana:last', 'unt'); localStorage.setItem('palana:a:unt', JSON.stringify({ start: 'ga', done: d, traces: {} })); }, done);
+    await page.evaluate((d) => { localStorage.setItem('palana:last', 'unt'); localStorage.setItem('palana:a:unt', JSON.stringify({ start: 'ga', done: d, traces: {}, party: [0, 1, 2, 3, 4, 5, 6, 7, 8] })); }, done); // the celebrations: party.spec.ts
     await page.goto(`lesson/${id}/`);
     await finishLesson(page);
     const s = await saved(page, 'unt');

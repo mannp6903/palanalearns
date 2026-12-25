@@ -62,7 +62,7 @@ html:not(.known) [data-back], .known [data-new] { display: none !important; }
 @media (min-width: 700px) {
   .home { --h: max(clamp(520px, min(62vw, 100vh), 1440px), 36vw); --h: max(clamp(520px, min(62vw, 100svh), 1440px), 36vw); }
   .hero { background: linear-gradient(#8DCEF1, #C5E9F7 30%, #F6F6E6 50%, #7CC05A 50%); }
-  .home .top { justify-content: end; grid-auto-columns: minmax(104px, max-content); padding: 14px 28px 4px; }
+  .home .top { max-width: none; } .home:not(.party) .top { justify-content: end; grid-auto-columns: minmax(104px, max-content); padding: 14px 28px 4px; }
   .title { left: 32px; right: auto; top: 26px; text-align: left; padding: 0; }
   .home h1, .known .home h1 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-size: clamp(32px, 3.4vw, 54px); font-weight: 800; }
   .hello { font-size: clamp(20px, 1.8vw, 28px); }
