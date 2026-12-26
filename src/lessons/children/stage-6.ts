@@ -12,7 +12,7 @@ const which = (line: string, right: string, ...others: string[]): Card => ({ typ
 
 export const STAGE6_LESSONS: Lesson[] = [
   { id: 'code-1', pic: 'arrows', cards: [tell('robotRow', 'code.1.1'), ask('code.1.2', ['digHole code.1.2a', '!waterCan code.1.2b', '!fal code.1.2c']),
-    way('saslu', 'kamal', [[0, 2], [2, 2]]), way('vandro', 'keri', [[0, 3], [2, 1], [1, 3], [1, 1]]), act('code.1.3', 'robotGame'), party('robot')] },
+    way('saslu', 'pan', [[0, 2], [2, 2]]), way('vandro', 'keri', [[0, 3], [2, 1], [1, 3], [1, 1]]), act('code.1.3', 'robotGame'), party('robot')] },
   { id: 'code-2', pic: 'i-again', cards: [tell('robotAgain', 'code.2.1'), ask('code.2.2', ['jump code.2.2a', '!ek code.2.2b']), ask('code.2.3', ['suraj code.2.3a', 'i-clock code.2.3b', '!ghar code.2.3c']),
     again('kidi', 'gulab', [[0, 0], [3, 0]]), again('kachbo', 'talav', [[0, 3], [3, 0]]), act('code.2.4', 'clapping'), party('bhamardo')] },
   { id: 'code-3', pic: 'chhatri', cards: [tell('ifRain', 'code.3.1'), which('code.3.2', 'keri', 'tametu', 'jamrukh'), which('code.3.3', 'chakli', 'kutro', 'kachbo'),

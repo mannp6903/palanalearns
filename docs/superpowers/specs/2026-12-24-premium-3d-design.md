@@ -69,7 +69,7 @@ What stays: words, speakers, swiping and order of the cards. No new Gujarati lin
 
 ## Never
 - Kites near roofs, roads or wires, glass thread, kite cutting. No electric wires in the picture at all.
-- Religious or political symbols, real names, real photos, letters or words inside the models (they could not be approved line by line).
+- Religious or political symbols (so no lotus in the lake: the owner, 26 December 2026), real names, real photos, letters or words inside the models (they could not be approved line by line).
 - New Gujarati lines, where it can be avoided. Lines already checked stay as they are.
 - Other people's code, fonts or models on the page.
 

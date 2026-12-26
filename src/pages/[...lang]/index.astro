@@ -16,7 +16,7 @@ const lang = langOf(Astro.params.lang);
 const names = JSON.stringify(Object.fromEntries(ANIMALS.map((a) => [a, t(lang, `animal.${a}`)])));
 // What the kite shows for each step: the letter, or a picture.
 const sign = (id: string) => (ALL_LETTERS.includes(id) ? `letter.${id}` : id.startsWith('bara-') && id !== 'bara-all' ? `letter.k-${id.slice(5)}` : null);
-const made: Record<string, string> = { kite: 'i-star', made: 'i-pencil', hand: 'stop', story: 'i-story', talk: 'i-mouth', school: 'i-school',
+const made: Record<string, string> = { kite: 'i-star', made: 'i-pencil', hand: 'handPaper', story: 'i-story', talk: 'i-mouth', school: 'i-school',
   experiment: 'rocketBalloon', letter: 'letter', game: 'gameBoard', teach: 'robot', plan: 'plan', love: 'i-make', party: 'gulab' };
 const faces = JSON.stringify({
   ...Object.fromEntries(lessonsShown.map(({ id }) => [id, sign(id) ? { l: t(lang, sign(id)!) } : { p: pictureUrl(lesson(id).pic) }])),

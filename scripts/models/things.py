@@ -72,7 +72,7 @@ def bush(more=False):
 
 def rose(more=False):
     p = bush(more); r = np.random.default_rng(3)
-    for i in range(11 if more else 6): a, h = r.uniform(0, 6.3), r.uniform(0.35, 0.85); w = 0.62 * math.sqrt(max(0.05, 1 - (h / 0.98) ** 2)); p.add(ball(0.08, 5, 3) if more else ball(0.09, 4, 2), 'lotus' if i % 3 else 'marigold', w * math.cos(a), h, w * math.sin(a) * 0.8)
+    for i in range(11 if more else 6): a, h = r.uniform(0, 6.3), r.uniform(0.35, 0.85); w = 0.62 * math.sqrt(max(0.05, 1 - (h / 0.98) ** 2)); p.add(ball(0.08, 5, 3) if more else ball(0.09, 4, 2), 'blush' if i % 3 else 'marigold', w * math.cos(a), h, w * math.sin(a) * 0.8)
     return p
 
 
@@ -104,7 +104,7 @@ def tuft(more=False): return blades(9 if more else 5, 0.24, 0.05, 0.13, 'blade',
 
 def bloom(more=False):
     p = blades(5, 0.22, 0.05, 0.12, 'blade', 6)
-    for i, (x, z, h) in enumerate(((-0.1, 0.03, 0.3), (0.08, 0.08, 0.24), (0.04, -0.1, 0.34))): p.add(ball(0.055, 5, 3) if more else ball(0.06, 4, 2), ('marigold', 'lotus', 'white')[i], x, h, z)
+    for i, (x, z, h) in enumerate(((-0.1, 0.03, 0.3), (0.08, 0.08, 0.24), (0.04, -0.1, 0.34))): p.add(ball(0.055, 5, 3) if more else ball(0.06, 4, 2), ('marigold', 'blush', 'white')[i], x, h, z)
     return p
 
 

@@ -49,7 +49,7 @@ const title = `stage${n}.title`;
 
   <div class="beside"><section id="made" class="made" data-made={n}>
     <div class="lead"><h2>{t(lang, 'made.title')}</h2><Say lang={lang} keys={n === '1' ? ['made.title', 'made.show'] : ['made.title']} /></div>
-    {n === '0' && <div class="hand"><span class="hand-pic"><Pic name="stop" /><span class="f1"><Pic name="s-big" /></span><span class="f2"><Pic name="s-big2" /></span><span class="f3"><Pic name="s-teach" /></span><span class="f4"><Pic name="s-kid" /></span><span class="f5"><Pic name="s-kid2" /></span></span>
+    {n === '0' && <div class="hand"><span class="hand-pic"><Pic name="handPaper" /><span class="f1"><Pic name="s-big" /></span><span class="f2"><Pic name="s-big2" /></span><span class="f3"><Pic name="s-teach" /></span><span class="f4"><Pic name="s-kid" /></span><span class="f5"><Pic name="s-kid2" /></span></span>
       <h3>{t(lang, 'made.hand')}</h3>
       <ol>{['made.hand.1', 'made.hand.2', 'made.hand.3'].map((k) => <li><span>{t(lang, k)}</span><Say lang={lang} keys={[k]} /></li>)}</ol>
       <div class="pair"><button type="button" class="btn main" data-made-it="hand"><Pic name="i-yes" /><span>{t(lang, 'made.did')}</span></button><Say lang={lang} keys={['made.did']} /></div><p class="path-note" data-made-note role="status"></p></div>}
@@ -93,7 +93,7 @@ const title = `stage${n}.title`;
     .hand { background: var(--white); border-radius: 24px; border-bottom: 5px solid var(--line); padding: 12px 14px 8px; display: grid; justify-items: center; gap: 8px; }
     .hand h3 { margin: 0; font-size: 24px; font-weight: 800; }
     .hand-pic { position: relative; width: 210px; } .hand-pic span { position: absolute; width: 44px; background: var(--sky); border: 3px solid var(--ink); border-radius: 50%; padding: 2px; }
-    .hand-pic .f1 { left: 4px; top: 88px; } .hand-pic .f2 { left: 54px; top: 14px; } .hand-pic .f3 { left: 96px; top: -8px; } .hand-pic .f4 { left: 134px; top: 14px; } .hand-pic .f5 { left: 156px; top: 66px; }
+    .hand-pic .f1 { left: 78px; top: 4px; } .hand-pic .f2 { left: 152px; top: 54px; } .hand-pic .f3 { left: 174px; top: 96px; } .hand-pic .f4 { left: 152px; top: 134px; } .hand-pic .f5 { left: 100px; top: 156px; }
     .hand ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; width: 100%; } .hand li { display: flex; align-items: center; gap: 10px; font-weight: 600; } .hand li span { flex: 1; }
     .made-name { margin: 0; font-size: 24px; font-weight: 800; text-align: center; }
     .skills { list-style: none; display: grid; gap: 10px; }

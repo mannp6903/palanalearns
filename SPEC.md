@@ -106,7 +106,7 @@ Six speakers side by side do not fit on a 360px phone, so:
 - **Every page stands in Palana:** the sky of Home on top, our own trees and fields at the bottom (`public/village/land-*.webp`), the Parents link on the grass. In a lesson only a plain green hill, so nothing draws the eye away from the card.
 - **A stage page opens with its place:** Stages 0 to 3 with a photograph of our own 3D village (home, school, lake, bus stand), Stages 4 to 8 with a picture of their own 3D place on the road to the world (science house, computer house, workshop, robot house, the globe).
 - **Kite safety:** never show glass thread (માંજો), kite cutting, or kite flying on rooftops, roads or near wires.
-- **For all families:** no religious or political symbols on the map or in lessons.
+- **For all families:** no religious or political symbols on the map or in lessons. The owner on 26 December 2026: "I don't want to relate to any political party". So no lotus, no open raised hand and no broom anywhere, in no picture, word or model. `tests/unit/no-party.test.ts` checks the words and the old pictures; a person has to look at every new picture. Help is a question mark, the letter ક has a pigeon, and the lake has only green leaves. The kite is the site's theme and the elephant one of eight animals; smaller parties use these signs, and the owner decides about them (`docs/review-list.md`, section 1).
 - **Teenagers must not feel it is a baby site.** Animals and sky for everyone, but no baby talk, and older projects look like tools.
 
 ## 7. Pages
@@ -274,7 +274,7 @@ Choose a big number from 1 to 12, then see at most 6 cards. The class filters by
 | ગ | ગલૂડિયું | puppy | ર | રમકડાં | toys |
 | મ | મગર | crocodile | સ | સસલું | rabbit |
 | ન | નળ | water tap | દ | દડો | ball |
-| જ | જમરૂખ | guava | ક | કમળ | lotus |
+| જ | જમરૂખ | guava | ક | કબૂતર | pigeon |
 | વ | વહાણ | ship | બ | બતક | duck |
 
 **Words they can now read** (word cards after each group): મગ; then વન, રમ, નવ, દસ, મગર, નગર, ગરમ, સરસ; then બસ.

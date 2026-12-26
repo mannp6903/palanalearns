@@ -1,6 +1,6 @@
 # Review list for the owner
 
-Updated at the end of every phase. Last update: 3D in the lessons and the celebration, 25 December 2026.
+Updated at the end of every phase. Last update: no sign of a political party, 26 December 2026.
 Use initials only, because this project is public.
 
 **The easy way:** open the test site, then the page `check/` at the end of its address. Only you do this, never Claude:
@@ -10,7 +10,13 @@ Use initials only, because this project is public.
 3. Press "Copy the block".
 4. On GitHub, press the pencil, paste the block over everything, and press "Commit changes".
 
-**New: 3D in the lessons, and a celebration after each stage (part 3 of the premium look):**
+**New: nothing on the site is the sign of a big political party any more:**
+- **No lotus.** The lake has only green leaves. The picture word for **ક is now કબૂતર (pigeon)**, no longer કમળ (lotus). In counting, in a puzzle and in "My own game" other pictures took its place.
+- **No open raised hand.** The Help button on every page is now a question mark. "Stop" is the round red road sign. Only "My helping hand" (also as its small picture on Home) and "Count your fingers" still show a hand, because they are about one: it is drawn around with a pencil on paper and lies on its side.
+- **One new Gujarati word to approve and record: કબૂતર.** (Lists in sections 6 and 7.)
+- **One question for you** about the kite and the elephant (section 1).
+
+**3D in the lessons, and a celebration after each stage (part 3 of the premium look):**
 - There are **no new words, no new links and nothing new to record** in this part.
 - On some lesson cards the picture is now a model that the child turns with a finger. After the last lesson of a stage the kite climbs, flowers rain and the child's animal jumps. The pages of Stages 4 to 8 open with a picture of their own place too.
 - **Please try it** on a real phone (section 2).
@@ -23,7 +29,6 @@ Use initials only, because this project is public.
 **The 3D village on Home (part 1):**
 - There are **no new words, no new links and nothing new to record** in this part.
 - **Please look at the village** on your phone and on a computer, and say what is not like Palana (section 2). Every place was drawn by itself, so one can be changed alone.
-- **Question for you: the flowers in the lake.** Claude drew pink lotus flowers, because they grow in village ponds. But the lotus is also the sign of a political party in India. Keep them, or shall Claude draw plain green leaves or white water lilies?
 - **If you can, send Claude photos** of the real school, the lake with its big tree, the dairy and the bus stand, **without people in them**. Claude only looks at them to draw the places more like Palana. They never go into this public project.
 
 **New in Phase 5:**
@@ -49,6 +54,7 @@ Use initials only, because this project is public.
   - NCPCR: now `https://ncpcr.gov.in/public/`
 - [ ] **Question for you: StoryWeaver in English.** Your learning path uses StoryWeaver for English (Stage 3), but the resource file has only its Gujarati and Hindi pages. Please open the English story page yourself and add it to `docs/palana-resources.md`, or tell Claude to leave it out. Until then it is left out of Stage 3.
 
+- [ ] **Question for you: the kite and the elephant.** Two smaller parties use these as their signs: the kite is the sign of AIMIM, the elephant the sign of BSP. Claude kept both, because the kite is the theme you chose and stands for Uttarayan, and the elephant is one of eight animals a child can pick. Nearly every everyday thing in India is the sign of some party (also the lion, the sun, the bicycle and the clock). Keep both, or change one?
 - [ ] **Look at the picks for Explore (section 5b)** and say which ones you want to change, before they are final.
 - [ ] **Please agree: small changes to your button rule.** Your rule is a picture, a word and a speaker on every button. On a few new screens there is no room, so some buttons speak when they are tapped instead: the choices in "What do you love?", "My own game" and "Teach the phone", the puzzle arrows, and the runs in the cricket score. The squares of the field and the three answers in the cricket sum rely on the speaker of the line above them. The list is in `SPEC.md`, section 5. Yes, or change them?
 - [ ] **Please agree: our own projects come first.** Your plan had a Scratch game, a ScratchJr cartoon and a Chrome Music Lab tune as the projects for games, drawing and music. Now the site has its own project for each of these, which needs no other website, and Scratch, ScratchJr and Chrome Music Lab are the next step after it. The table is in `SPEC.md`, section 9. Yes, or change it?
@@ -250,7 +256,7 @@ Everything below is Claude's draft. Is each word right, well known in Palana, an
 | ર | રમકડાં | toys (blocks, a star and a spinning top) | |
 | સ | સસલું | rabbit | |
 | દ | દડો | ball | |
-| ક | કમળ | lotus | |
+| ક | કબૂતર | pigeon | |
 | બ | બતક | duck | |
 
 Reading words: મગ, જગ, વન, રમ, રસ, નવ, દસ, મગર, નગર, ગરમ, સરસ, બસ.
@@ -302,7 +308,7 @@ Reading words: મગ, જગ, વન, રમ, રસ, નવ, દસ, મગર
 
 **Please also check by ear:** Claude believes that કિ and કી sound the same in everyday speech, and so do કુ and કૂ. So "listen and tap" never asks a child to choose between them. Is that right for Palana?
 
-New reading words: અજગર (python), પગ (foot), વડ (banyan tree), છત (roof), પવન (wind), લસણ (garlic), બટન (button), નખ (nail), ઘર (house), મધ (honey), હરણ (deer), કમળ (lotus), જળ (water drop), ફળ (fruit), થડ (tree trunk), પાન (leaf), રિક્ષા (rickshaw), બિલાડી (cat), ગુલાબ (rose), દૂધ (milk), ખેતર (field), પૈસા (money), મોર (peacock), ચૌદ (fourteen), રંગ (colours), સૂરજ (sun), પાણી (water).
+New reading words: અજગર (python), પગ (foot), વડ (banyan tree), છત (roof), પવન (wind), લસણ (garlic), બટન (button), નખ (nail), ઘર (house), મધ (honey), હરણ (deer), જળ (water drop), ફળ (fruit), થડ (tree trunk), પાન (leaf), રિક્ષા (rickshaw), બિલાડી (cat), ગુલાબ (rose), દૂધ (milk), ખેતર (field), પૈસા (money), મોર (peacock), ચૌદ (fourteen), રંગ (colours), સૂરજ (sun), પાણી (water).
 
 ### Safety lessons: a teacher or health worker AND a Gujarati speaker
 Five lessons: **my body, my phone, teasing, when I am sad, and spot a fake message.** On the page `check/`, part "Safety lessons", every line is shown in Gujarati and English, with a button to see the lesson with its pictures. The teacher or health worker types their own initials there and chooses "teacher" or "health worker". Please ask them:
@@ -571,7 +577,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | રમકડાં | રમકડાં |
 | સસલું | સસલું |
 | દડો | દડો |
-| કમળ | કમળ |
+| કબૂતર | કબૂતર |
 | બતક | બતક |
 | મગ | મગ |
 | જગ | જગ |
@@ -771,7 +777,7 @@ Tick them on the page `check/`. If a line is wrong, send Claude the better line.
 | રમકડાં | toys |
 | સસલું | rabbit |
 | દડો | ball |
-| કમળ | lotus |
+| કબૂતર | pigeon |
 | બતક | duck |
 | મગ | mung beans |
 | જગ | jug |

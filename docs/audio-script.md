@@ -191,7 +191,7 @@ There are 1208 Gujarati lines, about 58 minutes of speaking in all. **Record the
 | 177 | `gu/word.ramakda.m4a` | રમકડાં | Picture words and reading words | no |
 | 178 | `gu/word.saslu.m4a` | સસલું | Picture words and reading words | no |
 | 179 | `gu/word.dado.m4a` | દડો | Picture words and reading words | no |
-| 180 | `gu/word.kamal.m4a` | કમળ | Picture words and reading words | no |
+| 180 | `gu/word.kabutar.m4a` | કબૂતર | Picture words and reading words | no |
 | 181 | `gu/word.batak.m4a` | બતક | Picture words and reading words | no |
 | 182 | `gu/word.mag.m4a` | મગ | Picture words and reading words | no |
 | 183 | `gu/word.jag.m4a` | જગ | Picture words and reading words | no |

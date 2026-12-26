@@ -11,7 +11,7 @@ export const getStaticPaths = bothLanguages;
 const lang = langOf(Astro.params.lang);
 // The order is saved on the phone as a number, so new ones go at the end.
 const who = ['saslu', 'hathi', 'biladi', 'kutro', 'mor', 'batak'];
-const goal = ['keri', 'ghar', 'dado', 'kamal', 'patang', 'kulfi'];
+const goal = ['keri', 'ghar', 'dado', 'gulab', 'patang', 'kulfi'];
 /** The recording of the picture word is the same as in the lessons. */
 const heard = (id: string) => sounds(lang, `${lang === 'gu' ? 'word' : 'pic'}.${id}`);
 const urls = JSON.stringify({ who: who.map(pictureUrl), goal: goal.map(pictureUrl), tree: pictureUrl('zaad') });

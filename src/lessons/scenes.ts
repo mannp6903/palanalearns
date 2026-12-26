@@ -25,7 +25,7 @@ export const SCENES: Record<string, SceneArt> = {
   breathe: { bg: 'bg-plain', on: [['s-kidBreathe', 92, 48, 138], ['i-wind', 214, 62, 76]] },
   // Things to do
   counting: { bg: 'bg-room', on: [['s-kid2', 34, 54, 132], ['s-spoons', 172, 78, 108]] },
-  fingers: { bg: 'bg-plain', on: [['s-kidUp', 34, 52, 134], ['stop', 176, 46, 118]] },
+  fingers: { bg: 'bg-plain', on: [['s-kidUp', 24, 52, 134], ['handPaper', 158, 48, 136]] },
   steps: { bg: 'bg-field', on: [['s-kidWalk', 40, 44, 128], ['s-step', 164, 80, 120]] },
   stones: { bg: 'bg-plain', on: [['s-kid', 30, 52, 134], ['s-stones', 162, 62, 130]] },
   beans: { bg: 'bg-room', on: [['s-kid2', 12, 50, 132], ['s-beans', 132, 42, 176]] },

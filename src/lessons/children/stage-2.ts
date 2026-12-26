@@ -16,10 +16,10 @@ const story = (n: number, pic: string, question: Omit<Extract<Card, { type: 'pic
 ];
 export const STAGE2_LESSONS: Lesson[] = [
   { id: 'num-1', pic: 'n3', cards: [count('dado', 1), count('batak', 2), count('keri', 3), trace(2), find(3, 1, 2), how('fuggo', 2, 1, 3), act('num.do.1', 'counting'), party('keri')] },
-  { id: 'num-2', pic: 'n5', cards: [count('kamal', 4), count('fuggo', 5), trace(4), trace(5), find(5, 3, 4), how('chakli', 4, 3, 5), act('num.do.2', 'fingers'), party('fuggo')] },
+  { id: 'num-2', pic: 'n5', cards: [count('jamrukh', 4), count('fuggo', 5), trace(4), trace(5), find(5, 3, 4), how('chakli', 4, 3, 5), act('num.do.2', 'fingers'), party('fuggo')] },
   { id: 'num-3', pic: 'n7', cards: [count('patang', 6), count('tametu', 7), trace(6), trace(7), find(6, 5, 7), how('tametu', 7, 5, 6), act('num.do.3', 'steps'), party('tametu')] },
   { id: 'num-4', pic: 'n10', cards: [count('pan', 8), count('gulab', 9), count('keri', 10), trace(8), find(9, 6, 8), how('pan', 10, 8, 9), row(1, 10), party('gulab')] },
-  { id: 'num-5', pic: 'plus', cards: [sum('keri', 2, 1, 2, 4), sum('dado', 2, 2, 3, 5), sum('kamal', 3, 2, 4, 6), act('num.do.5', 'stones'), sum('chakli', 4, 3, 6, 8), act('num.explain', 'explaining'), party('chakli')] },
+  { id: 'num-5', pic: 'plus', cards: [sum('keri', 2, 1, 2, 4), sum('dado', 2, 2, 3, 5), sum('gulab', 3, 2, 4, 6), act('num.do.5', 'stones'), sum('chakli', 4, 3, 6, 8), act('num.explain', 'explaining'), party('chakli')] },
   { id: 'num-6', pic: 'minus', cards: [sum('fuggo', 3, -1, 1, 3), sum('keri', 5, -2, 2, 4), act('num.do.6', 'stones'), sum('patang', 6, -1, 4, 6), sum('tametu', 7, -3, 3, 5), act('num.explain', 'explaining'), party('patang')] },
   { id: 'num-7', pic: 'n20', cards: [row(11, 20), count('fuggo', 12), find(15, 14, 5), how('batak', 13, 12, 11), find(20, 12, 10), trace(12), act('num.do.7', 'beans'), party('fuggo')] },
   { id: 'story-1', pic: 'hathi', cards: story(1, 'dado', { options: [{ pic: 'talav', right: true }, { pic: 'zaad' }, { pic: 'ghar' }] }) },

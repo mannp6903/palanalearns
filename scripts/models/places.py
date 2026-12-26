@@ -69,7 +69,7 @@ paint('tiles_small', '#CF6B40', '#AC4F2B', 'tiles', 1.25, bump=0.04)
 
 paint('ochre', '#F2BE72', '#E3A552', bump=0.012); paint('geru', '#B5472E', '#A03C26', bump=0.01); paint('mud', '#D9A877', '#C59261', bump=0.02); paint('straw', '#E8C368', '#CFA345', 'straw', bump=0.05)
 paint('cot', '#F1E3BF', '#D9C594', 'straw', 0.7, bump=0.01); paint('quilt', PINK, MARIGOLD, 'planks', 1.6); paint('brass', '#E0A63A', '#C98F2A'); paint('mango', '#FFC23D', '#F2A51F'); paint('awning', '#FBF7EC', '#2D8FC4', 'planks', 0.9)
-paint('pad', '#3F9B57', '#2E8449'); paint('lotus', '#F48FB8', '#EE6FA3'); paint('reed', '#6DA84F', '#4B8A3E'); paint('concrete', '#D8D2C4', '#C5BEAE', bump=0.01); paint('bench', '#2D8FC4', '#2379AB')
+paint('pad', '#3F9B57', '#2E8449'); paint('blush', '#F48FB8', '#EE6FA3'); paint('reed', '#6DA84F', '#4B8A3E'); paint('concrete', '#D8D2C4', '#C5BEAE', bump=0.01); paint('bench', '#2D8FC4', '#2379AB')
 
 
 def post(p, x, y, z, h, colour='wood'):
@@ -125,7 +125,7 @@ def can(p, x, y, z, s=1.0):
 
 
 def lake():
-    """Steps, lotus, reeds and the dairy. The water and the hollow in the ground come from village.py, the trees from things.py."""
+    """Steps, green leaves on the water, reeds and the dairy. No flowers in the water: the big ones that grow there are the sign of a party. The water and the hollow in the ground come from village.py, the trees from things.py."""
     p = Pile(); p.put(dairy(), 2.15, 0, -4.7, ry=-9, grow=0.92)
     for i in range(3): p.add(box(2.1 - i * 0.12, 0.16, 0.42, 0.02), 'stone', 0.1, -0.04 - i * 0.13, -0.42 - i * 0.36)
     for s in (-1, 1): p.add(box(0.26, 0.42, 1.25, 0.04), 'white', 0.1 + s * 1.2, -0.12, -0.72).add(ball(0.17, 8, 5), 'line', 0.1 + s * 1.2, 0.42, -0.3)
@@ -134,10 +134,6 @@ def lake():
     rng = np.random.default_rng(4)
     for x, z, s in ((-1.5, -1.95, 1), (-1.05, -2.35, 0.8), (-1.95, -2.4, 0.7), (1.7, -1.75, 0.9), (2.05, -2.1, 0.7)):
         p.add(cyl(0.30, 0.02, 9), 'pad', x, -0.17, z, grow=s)
-    for x, z in ((-1.42, -2.0), (1.76, -1.8)):
-        for ring, tilt, n in ((0.0, 34, 6), (0.0, 62, 6)):
-            for i in range(n): p.add((np.array([(0, 0, 0), (0.07, 0.14, 0.02), (0, 0.27, 0), (-0.07, 0.14, 0.02)]), [[0, 1, 2, 3]]), 'lotus', x, -0.13, z, rx=tilt, ry=i * 60 + tilt)
-        p.add(ball(0.05, 6, 4), 'marigold', x, -0.08, z)
     for x, z in ((3.15, -1.5), (3.3, -1.9), (-2.95, -1.75), (3.0, -2.2)):
         for i in range(6):
             a, h = rng.uniform(0, 6.3), rng.uniform(0.6, 1.05); p.add(tube([(0, 0, 0), (0.05 * math.cos(a), h * 0.6, 0.05 * math.sin(a)), (0.22 * math.cos(a), h, 0.22 * math.sin(a))], (0.035, 0.028, 0.004), 3, False), 'reed', x + 0.13 * math.cos(a), -0.1, z + 0.13 * math.sin(a))
@@ -158,5 +154,5 @@ def bus():
     p.add(box(0.56, 0.34, 0.05), 'white', 2.85, 2.80, -0.80).add(box(0.46, 0.13, 0.05), 'bench', 2.85, 2.95, -0.78)
     for x in (-0.16, 0.16): p.add(cyl(0.07, 0.05, 8), 'white', 2.85 + x, 2.78, -0.80, rx=90)
     p.add(box(0.6, 0.62, 0.5, 0.03), 'stone', -2.75, 0, -0.55); pot(p, -2.75, 0.62, -0.55, 1.15)
-    flowers(p, 0.9, -0.62, 5, 'lotus')
+    flowers(p, 0.9, -0.62, 5, 'blush')
     return p
